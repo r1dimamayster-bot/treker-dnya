@@ -628,6 +628,18 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
 .z-dark .step b{color:#232b1c}
 .z-dark .step p{color:#3a4529 !important}
 
+
+/* демо: спалах нового звання */
+.mock-promo{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0;z-index:3;border-radius:inherit;overflow:hidden}
+.mock-promo::before{content:'';position:absolute;inset:-40%;background:repeating-conic-gradient(from 0deg,rgba(232,201,92,.22) 0 10deg,transparent 10deg 30deg);animation:promoSpin 3s linear infinite}
+.mock-promo span{position:relative;font-weight:900;font-size:19px;color:#f4d76a;letter-spacing:.06em;text-shadow:0 0 22px rgba(232,201,92,.8);transform:scale(.6);transition:transform .3s cubic-bezier(.34,1.6,.64,1)}
+.mock-promo.go{opacity:1;transition:opacity .12s}
+.mock-promo.go span{transform:scale(1)}
+.mock-promo.out{opacity:0;transition:opacity .5s}
+@keyframes promoSpin{to{transform:rotate(360deg)}}
+.mock-rank b{transition:color .3s,text-shadow .3s}
+.mock-rank b.top{color:#f4d76a;text-shadow:0 0 14px rgba(232,201,92,.55)}
+
 </style>
 </head>
 <body>
@@ -655,7 +667,7 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
     <div class="mock-row"><span class="mock-check"></span><span class="mock-name">Планування завтрашнього дня</span><span class="mock-chip">Дисципліна</span></div>
     <div class="mock-foot">
       <div class="mock-ring" style="--p:50"><i>50%</i></div>
-      <div class="mock-rank"><b>🎖 Штаб-сержант</b>серія 12 днів · 🛡 2 щити<br>⚔ квест дня: ×2 бали</div>
+      <div class="mock-promo"><span>✦ НОВЕ ЗВАННЯ ✦</span></div><div class="mock-rank"><b>🎖 Штаб-сержант</b>серія 12 днів · 🛡 2 щити<br>⚔ квест дня: ×2 бали</div>
     </div>
   </div>
 </header>
@@ -1494,6 +1506,22 @@ renderAccList();
     }
     animId=requestAnimationFrame(step);
   }
+  var LADDER=[[0,'🪖 Рекрут'],[25,'🎖 Солдат'],[50,'🎖 Штаб-сержант'],[75,'⭐ Лейтенант'],[100,'👑 Володар Всесвіту']];
+  var rankEl=document.querySelector('.mock-rank b');
+  var promoEl=document.querySelector('.mock-promo');
+  var curRank=2, promoT=null;
+  function promo(pct){
+    var idx=0;
+    LADDER.forEach(function(l,k){if(pct>=l[0])idx=k});
+    var up=idx>curRank;
+    curRank=idx;
+    if(rankEl){rankEl.textContent=LADDER[idx][1];rankEl.classList.toggle('top',idx===4)}
+    if(up&&promoEl){
+      promoEl.classList.remove('out');promoEl.classList.add('go');
+      if(promoT)clearTimeout(promoT);
+      promoT=setTimeout(function(){promoEl.classList.add('out');setTimeout(function(){promoEl.classList.remove('go','out')},520)},1300);
+    }
+  }
   rows.forEach(function(row){
     row.addEventListener('click',function(){
       var chk=row.querySelector('.mock-check'),nm=row.querySelector('.mock-name');
@@ -1501,6 +1529,7 @@ renderAccList();
       chk.textContent=on?'✓':'';
       nm.classList.toggle('done',on);
       anim(target());
+      promo(target());
       var hint=document.querySelector('.mock-hint');
       if(hint)hint.style.display='none';
     });
