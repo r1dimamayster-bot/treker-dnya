@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Трекер дня — гра твого розвитку</title>
+<meta name="description" content="Перетвори свій день на гру: завдання, звання від Рекрута до Генерала, серії, досягнення, мрії й статистика.">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --lime:#a8c530; --lime-d:#8aa822; --lime-soft:#d5e8a0;
+  --gold:#c9a23e;
+  --ink:#232b1c; --mut:#4e5840;
+  --card:#ffffff; --line:#e2e7d5;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{
+  font-family:"Inter","Segoe UI",system-ui,sans-serif;color:var(--ink);
+  background:#f7f9f2;                     /* старт — біла; далі JS плавно веде у салатову і темну */
+  overflow-x:hidden;
+}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+
+/* ---------- навігація (теж морфає разом із темою) ---------- */
+nav{position:relative;z-index:50;backdrop-filter:blur(14px);
+  background:rgba(247,249,242,.85);border-bottom:1px solid var(--line);transition:background .6s,border-color .6s}
+body.z-dark nav{background:rgba(16,21,14,.85);border-bottom-color:rgba(255,255,255,.09)}
+.nav-in{display:flex;align-items:center;gap:12px;padding:14px 0}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:18px;letter-spacing:-.01em;transition:color .6s}
+body.z-dark .logo{color:#eef3e6}
+.logo-badge{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:17px;
+  background:linear-gradient(135deg,#c8e34e,#8fbf2e);color:#1c2413;box-shadow:0 4px 18px rgba(168,197,48,.35)}
+.nav-links{margin-left:auto;display:flex;gap:10px}
+.btn{display:inline-block;border:none;cursor:pointer;font:700 13.5px/1 inherit;font-family:inherit;
+  padding:12px 24px;border-radius:999px;text-decoration:none;transition:.18s}
+.btn-lime{background:linear-gradient(135deg,#c8e34e,#9ec32e);color:#1c2413;box-shadow:0 5px 22px rgba(168,197,48,.35)}
+.btn-lime:hover{transform:translateY(-2px);box-shadow:0 9px 28px rgba(168,197,48,.5)}
+.btn-ghost{background:rgba(42,51,36,.06);color:var(--ink);border:1px solid var(--line)}
+.btn-ghost:hover{background:rgba(42,51,36,.12)}
+body.z-dark .btn-ghost{background:rgba(255,255,255,.07);color:#eef3e6;border-color:rgba(255,255,255,.12)}
+body.z-dark .btn-ghost:hover{background:rgba(255,255,255,.13)}
+
+/* ---------- герой (біла зона) ---------- */
+.hero{padding:76px 0 60px;display:grid;grid-template-columns:1.05fr .95fr;gap:50px;align-items:center}
+.hero h1{font-size:clamp(34px,4.6vw,56px);font-weight:900;line-height:1.08;letter-spacing:-.025em}
+.hero h1 em{font-style:normal;background:linear-gradient(135deg,#8aa822,#5e8c1e);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin-top:18px;font-size:16.5px;line-height:1.65;color:var(--mut);max-width:480px}
+.hero p b{color:#4d5a3e}
+.hero-cta{margin-top:30px;display:flex;gap:12px;flex-wrap:wrap}
+.hero-note{margin-top:16px;font-size:12px;color:#8b9578}
+.hero-note b{color:#5e6b4c}
+
+/* макет програми — темна картка-віконце в світлій зоні */
+.mock{position:relative;border-radius:24px;padding:22px;background:linear-gradient(160deg,#232c1c,#161c11);
+  border:1px solid rgba(213,242,78,.18);box-shadow:0 30px 70px rgba(42,51,36,.28),inset 0 1px 0 rgba(255,255,255,.07);
+  transform:rotate(1.2deg);color:#eef3e6}
+.mock-top{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.mock-dot{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.15)}
+.mock-title{font-size:12px;font-weight:700;color:#8b9977;letter-spacing:.06em}
+.mock-row{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;background:rgba(255,255,255,.045);margin-bottom:8px}
+.mock-check{width:22px;height:22px;border-radius:7px;border:1.5px solid rgba(255,255,255,.2);display:grid;place-items:center;font-size:11px;flex:none}
+.mock-check.on{background:#c8e34e;border-color:#c8e34e;color:#1c2413;font-weight:900}
+.mock-name{flex:1;font-size:13px}
+.mock-name.done{text-decoration:line-through;color:#77825f}
+.mock-chip{font-size:10px;padding:3px 9px;border-radius:20px;background:rgba(213,242,78,.14);color:#d5f24e;font-weight:600}
+.mock-foot{display:flex;align-items:center;gap:16px;margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,.09)}
+.mock-ring{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;flex:none;
+  background:conic-gradient(#c8e34e 0 78%,rgba(255,255,255,.1) 78% 100%)}
+.mock-ring i{width:46px;height:46px;border-radius:50%;background:#1a2113;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:14px;color:#d5f24e}
+.mock-rank{font-size:12px;line-height:1.5;color:#aeb8a0}
+.mock-rank b{display:block;font-size:14px;color:var(--gold)}
+
+/* ---------- секції ---------- */
+section{padding:64px 0}
+.sec-cap{font-size:11px;font-weight:800;letter-spacing:.34em;text-transform:uppercase;color:#7a9a1e;text-align:center;transition:color .6s}
+.sec-t{font-size:clamp(24px,3vw,34px);font-weight:900;text-align:center;margin:12px 0 10px;letter-spacing:-.02em;transition:color .6s}
+.sec-sub{text-align:center;color:var(--mut);font-size:14.5px;max-width:560px;margin:0 auto 40px;line-height:1.6;transition:color .6s}
+
+/* темна зона — перефарбовування заголовків */
+body.z-dark .sec-cap{color:#d5f24e}
+body.z-dark .sec-t{color:#eef3e6}
+body.z-dark .sec-sub{color:#9aa78d}
+
+/* ---------- фічі: темно-скляні картки з reveal ---------- */
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:880px){.feats{grid-template-columns:1fr;max-width:440px;margin:0 auto}}
+.feat{border-radius:20px;padding:22px;position:relative;overflow:hidden;
+  background:linear-gradient(160deg,rgba(28,36,20,.94),rgba(18,23,13,.96));
+  border:1px solid rgba(213,242,78,.2);color:#eef3e6;
+  box-shadow:0 18px 44px rgba(20,30,10,.28);
+  opacity:0;transform:translateY(34px);
+  transition:opacity .6s ease,transform .65s cubic-bezier(.22,1,.36,1),border-color .25s,box-shadow .25s}
+.inview .feat{opacity:1;transform:translateY(0)}
+.feat::before{content:'';position:absolute;top:-40%;right:-30%;width:70%;height:90%;border-radius:50%;
+  background:radial-gradient(circle,rgba(213,242,78,.13),transparent 70%);pointer-events:none}
+.feat:hover{border-color:rgba(213,242,78,.5);box-shadow:0 26px 60px rgba(20,30,10,.42)}
+.feat-i{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:21px;margin-bottom:13px;
+  background:rgba(213,242,78,.12);border:1px solid rgba(213,242,78,.32)}
+.feat b{font-size:15px;display:block;margin-bottom:8px;color:#eef3e6}
+.feat p{font-size:11.5px;line-height:1.55;color:#93a27e;margin:6px 0 0}
+.f-ranks{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;margin:10px 0 4px;letter-spacing:.02em;color:#c8e34e}
+.f-ranks span:not(:last-child)::after{content:'›';margin-left:6px;color:rgba(213,242,78,.5)}
+.f-bar{height:8px;border-radius:6px;background:rgba(255,255,255,.09);margin:8px 0 4px;overflow:hidden}
+.f-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#a8c530,#d5f24e);box-shadow:0 0 10px rgba(213,242,78,.5)}
+.f-days{display:flex;gap:5px;margin:12px 0 6px}
+.f-days span{flex:1;text-align:center;font-size:9.5px;font-weight:800;padding:5px 0;border-radius:7px;
+  background:rgba(255,255,255,.05);color:#6d7c5c;border:1px solid rgba(255,255,255,.08)}
+.f-days span.on{background:rgba(168,197,48,.2);color:#c8e34e;border-color:rgba(168,197,48,.45)}
+.f-days span.now{background:#d5f24e;color:#1c2313;border-color:#d5f24e;box-shadow:0 0 0 3px rgba(213,242,78,.25)}
+.f-jars{display:flex;gap:10px;margin:12px 0 6px}
+.f-jar{position:relative;width:34px;height:46px;border-radius:7px 7px 9px 9px;border:1.5px solid rgba(213,242,78,.35);overflow:hidden;
+  font-size:7.5px;font-weight:800;color:#c9d6a8;display:flex;align-items:flex-end;justify-content:center;padding-bottom:2px;text-transform:uppercase}
+.f-jar i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#d5f24e,#a8c530);opacity:.85}
+.f-jar.dim{border-style:dashed;border-color:rgba(255,255,255,.18);color:#5c6850}
+.f-dream{display:flex;align-items:center;gap:9px;margin:12px 0 6px}
+.f-dream span{font-size:20px}
+.f-dream-bar{flex:1;height:9px;border-radius:6px;background:rgba(255,255,255,.09);overflow:hidden}
+.f-dream-bar i{display:block;height:100%;background:linear-gradient(90deg,#d4af37,#f4d76a);border-radius:6px;box-shadow:0 0 10px rgba(232,201,92,.5)}
+.f-dream em{font-style:normal;font-size:11px;font-weight:800;color:#e8c95c}
+.f-radar{margin:8px 0 2px}
+.f-quote{font-size:13px;font-weight:700;font-style:italic;color:#e8c95c;margin:10px 0 6px;line-height:1.4;
+  padding:10px 12px;border-radius:12px;background:rgba(232,201,92,.1);border:1px solid rgba(212,175,55,.3)}
+
+
+/* ---------- fxscroll: фічі по одній ---------- */
+.fxscroll{height:620vh;position:relative}
+.fx-pin{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;overflow:hidden;max-width:1150px;margin:0 auto;padding:0 22px}
+.fx-head{display:flex;align-items:baseline;gap:16px;padding:26px 0 4px}
+.fx-hint{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.fx-body{flex:1;display:grid;grid-template-columns:1fr 1.25fr;gap:36px;align-items:center;min-height:0}
+.fx-texts{position:relative;height:270px}
+.fx-t{position:absolute;inset:0;opacity:0;transform:translateY(40px);transition:opacity .45s ease,transform .55s cubic-bezier(.22,1,.36,1);pointer-events:none}
+.fx-t.on{opacity:1;transform:translateY(0)}
+.fx-t.off{opacity:0;transform:translateY(-36px)}
+.fx-num{font-size:11px;font-weight:900;letter-spacing:.3em;color:#a8c530;margin-bottom:12px}
+.z-dark .fx-num{color:#c8e34e}
+.fx-emo{font-size:34px;margin-bottom:10px}
+.fx-t h3{font-size:clamp(26px,3.6vw,42px);font-weight:900;letter-spacing:-.02em;margin:0 0 14px;line-height:1.06}
+.fx-t p{font-size:13.5px;line-height:1.65;color:var(--mut);max-width:380px;margin:0}
+.fx-stage{position:relative;height:min(56vh,440px);overflow:visible}
+.fx-stage::before{display:none}
+.fx-v{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transform:scale(.93) translateY(12px);
+  transition:opacity .45s,transform .6s cubic-bezier(.22,1,.36,1);pointer-events:none}
+.fx-v.on{opacity:1;transform:scale(1) translateY(0)}
+.fx-vin{width:100%;padding:18px;text-align:center}
+.fx-dots{display:flex;gap:8px;justify-content:center;padding:14px 0 20px}
+.fx-dots span{width:26px;height:4px;border-radius:3px;background:rgba(127,150,90,.25);transition:.3s}
+.fx-dots span.on{background:#a8c530}
+.z-dark .fx-dots span.on{background:#c8e34e}
+/* елементи візуалів */
+.fxv-epls{display:flex;align-items:flex-end;gap:20px;justify-content:center}
+.fxv-epls svg{filter:drop-shadow(0 6px 12px rgba(0,0,0,.55));transition:transform .5s cubic-bezier(.34,1.4,.64,1),opacity .5s}
+.fx-v .fxv-up{opacity:0;transform:translateY(22px);transition:opacity .5s ease,transform .55s cubic-bezier(.34,1.4,.64,1)}
+.fx-v.on .fxv-up{opacity:1;transform:translateY(0)}
+.fx-v .fxv-scale{opacity:0;transform:scale(.4);transition:opacity .4s,transform .5s cubic-bezier(.34,1.4,.64,1)}
+.fx-v.on .fxv-scale{opacity:1;transform:scale(1)}
+.fxv-week{display:flex;gap:10px;justify-content:center}
+.fxv-wd{width:48px;height:48px;border-radius:13px;display:grid;place-items:center;font-size:11px;font-weight:800;
+  background:rgba(168,197,48,.16);color:#c8e34e;border:1.5px solid rgba(168,197,48,.4)}
+.fxv-flame{margin-top:26px;font-size:36px}
+.fxv-flame b{font-size:28px;font-weight:900;color:#d5f24e;margin-left:6px;vertical-align:6px}
+.fxv-flame small{display:block;font-size:10.5px;color:#93a27e;margin-top:6px}
+.fxv-jars{display:flex;gap:18px;justify-content:center;align-items:flex-end}
+.fxv-jar{width:50px;height:70px;border-radius:9px 9px 12px 12px;border:2px solid rgba(213,242,78,.4);position:relative;overflow:hidden;
+  display:flex;align-items:flex-end;justify-content:center;font-size:8px;font-weight:800;color:#c9d6a8;padding-bottom:3px;text-transform:uppercase;z-index:1}
+.fxv-jar i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#d5f24e,#7a9a1e);height:0;
+  transition:height .9s cubic-bezier(.22,1,.36,1);z-index:-1}
+.fx-v.on .fxv-jar i{height:var(--h)}
+.fxv-jar.dim{border-style:dashed;border-color:rgba(255,255,255,.2);color:#5c6850}
+.fxv-jar.dim i{display:none}
+.fxv-dream{display:flex;align-items:center;gap:15px;max-width:360px;margin:0 auto;text-align:left;
+  background:rgba(232,201,92,.07);border:1px solid rgba(212,175,55,.3);border-radius:16px;padding:17px 19px}
+.fxv-dream-emo{font-size:36px}
+.fxv-dream-info{flex:1}
+.fxv-dream-info b{font-size:13px;color:#e8c95c}
+.fxv-dream-bar{height:11px;border-radius:6px;background:rgba(255,255,255,.09);overflow:hidden;margin:9px 0 5px}
+.fxv-dream-bar i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#d4af37,#f4d76a);box-shadow:0 0 12px rgba(232,201,92,.5);
+  transition:width 1.1s cubic-bezier(.22,1,.36,1) .25s}
+.fx-v.on .fxv-dream-bar i{width:38%}
+.fxv-dream-info small{font-size:9.5px;color:#93a27e}
+.fxv-dream-pct{font-style:normal;font-weight:800;color:#e8c95c}
+.fxv-coins{margin-top:20px;font-size:20px}
+.fxv-coins span{display:inline-block;margin:0 6px}
+.fxv-quote{font-size:clamp(17px,2.2vw,23px);font-weight:800;line-height:1.45;font-style:italic;
+  background:linear-gradient(120deg,#f4d76a,#d4af37 60%,#f4e29a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fxv-quote small{display:block;font-size:11px;color:#a8842a;font-style:normal;margin-top:9px;-webkit-text-fill-color:#a8842a}
+.fxv-quest{margin-top:24px;display:inline-block;padding:11px 22px;border-radius:14px;font-size:12.5px;font-weight:700;color:#dfe8ce;
+  background:rgba(168,197,48,.12);border:1px solid rgba(168,197,48,.35)}
+.fxv-quest b{color:#d5f24e}
+.fxv-cap{display:flex;align-items:center;gap:10px;justify-content:center;margin-top:30px}
+.fxv-cap i{width:36px;height:2px;background:#a8c530;display:inline-block}
+.fxv-cap span{font-size:10.5px;font-weight:700;color:#93a27e}
+@media(max-width:880px){
+  .fxscroll{height:540vh}
+  .fx-body{grid-template-columns:1fr;gap:10px;align-content:center}
+  .fx-texts{height:190px}
+  .fx-t p{font-size:12px;max-width:none}
+  .fx-stage{height:35vh}
+}
+
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:st}
+.step{position:relative;border-radius:20px;padding:26px 24px 24px;background:var(--card);border:1px solid var(--line);counter-increment:st;
+  box-shadow:0 4px 20px rgba(42,51,36,.05)}
+.step::before{content:counter(st);position:absolute;top:-16px;left:22px;width:34px;height:34px;border-radius:50%;
+  display:grid;place-items:center;font-weight:900;font-size:15px;color:#1c2413;
+  background:linear-gradient(135deg,#c8e34e,#9ec32e);box-shadow:0 5px 18px rgba(168,197,48,.45)}
+.step b{display:block;font-size:15px;margin:8px 0 7px}
+.step p{font-size:12.8px;line-height:1.6;color:var(--mut)}
+
+/* золота цитата */
+.quote-band{margin:20px 0 0;border-radius:24px;padding:44px 30px;text-align:center;
+  background:linear-gradient(160deg,#fdf6e0,#f5e9c8);border:1px solid rgba(201,162,62,.35)}
+.quote-cap{font-size:10.5px;letter-spacing:.4em;color:#a8956a;text-transform:uppercase;margin-bottom:18px}
+.quote-txt{font-size:clamp(19px,2.6vw,27px);font-weight:600;line-height:1.55;max-width:720px;margin:0 auto;
+  background:linear-gradient(135deg,#a8801f,#c9a23e 45%,#8a6a1a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.quote-auth{margin-top:14px;font-size:14px;color:#a8956a}
+
+/* ---------- авторизація (темна зона) ---------- */
+.auth-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+.auth-card{border-radius:24px;padding:30px;background:#1a2115;border:1px solid rgba(213,242,78,.22);
+  box-shadow:0 24px 70px rgba(0,0,0,.4);color:#eef3e6}
+.tabs{display:flex;gap:8px;margin-bottom:22px;background:rgba(255,255,255,.05);padding:5px;border-radius:14px}
+.tab{flex:1;text-align:center;padding:10px;border-radius:10px;font-weight:700;font-size:13.5px;cursor:pointer;color:#9aa78d;transition:.15s;border:none;background:none;font-family:inherit}
+.tab.on{background:linear-gradient(135deg,#c8e34e,#9ec32e);color:#1c2413}
+.f-row{margin-bottom:14px}
+.f-row label{display:block;font-size:11.5px;font-weight:700;color:#8b9977;margin-bottom:6px;letter-spacing:.03em}
+.f-row input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.06);color:#eef3e6;font:500 14px/1.2 inherit;font-family:inherit;outline:none;transition:.15s}
+.f-row input:focus{border-color:#c8e34e;box-shadow:0 0 0 3px rgba(213,242,78,.15)}
+.f-row input::placeholder{color:#5c6850}
+.auth-err{display:none;margin:4px 0 10px;font-size:12.5px;color:#ff9c8a;font-weight:600}
+.auth-err.show{display:block}
+.auth-btn{width:100%;padding:14px;font-size:14.5px;margin-top:6px}
+.acc-list{display:flex;flex-direction:column;gap:10px;margin-bottom:6px}
+.acc-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;cursor:pointer;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);transition:.15s}
+.acc-item:hover{border-color:rgba(213,242,78,.4);background:rgba(213,242,78,.07)}
+.acc-av{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:17px;flex:none;
+  background:linear-gradient(135deg,#3a4730,#242c1d)}
+.acc-nm{flex:1;font-weight:700;font-size:14px}
+.acc-go{color:#d5f24e;font-weight:800;font-size:15px}
+.acc-empty{text-align:center;color:#9aa78d;font-size:13px;padding:22px 0;line-height:1.6}
+.pw-row{display:flex;gap:8px;margin-top:10px}
+.pw-row input{flex:1}
+.cont-banner{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:16px;margin-bottom:20px;
+  background:rgba(213,242,78,.09);border:1px solid rgba(213,242,78,.3)}
+.cont-banner b{font-size:14.5px;flex:1}
+.auth-side h3{font-size:clamp(22px,2.6vw,30px);font-weight:900;line-height:1.2;letter-spacing:-.02em;margin-bottom:16px;transition:color .6s}
+.auth-side p{font-size:14px;line-height:1.7;margin-bottom:14px;transition:color .6s;color:var(--mut)}
+.perk{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px;font-size:13.5px;line-height:1.5;transition:color .6s}
+.perk i{font-style:normal;color:#7a9a1e;font-weight:900}
+body.z-dark .auth-side h3{color:#eef3e6}
+body.z-dark .auth-side p{color:#9aa78d}
+body.z-dark .perk{color:#c6cfba}
+body.z-dark .perk i{color:#d5f24e}
+
+footer{border-top:1px solid var(--line);padding:28px 0 34px;text-align:center;color:#8b9578;font-size:12px;line-height:1.8;transition:.6s}
+body.z-dark footer{border-top-color:rgba(255,255,255,.09);color:#5c6850}
+
+
+/* ---------- вітрина: скляні картки + кільця прогресу ---------- */
+.vitrine{position:relative;padding:70px 0 90px}
+.vit-stage{display:grid;grid-template-columns:1fr auto 1fr;gap:18px;align-items:center;max-width:1060px;margin:40px auto 0}
+.vit-col{display:flex;flex-direction:column;gap:18px}
+.vit-col-l .glass:nth-child(2){margin-left:34px}
+.vit-col-l .glass:nth-child(3){margin-left:10px}
+.vit-col-r .glass:nth-child(1){margin-right:26px}
+.vit-col-r .glass:nth-child(2){margin-right:6px}
+.vit-col-r .glass:nth-child(3){margin-right:40px}
+.vit-center{position:relative;width:330px;height:330px;flex:none}
+.vit-rings{position:absolute;inset:0;animation:vitSpin 40s linear infinite}
+@keyframes vitSpin{to{transform:rotate(360deg)}}
+.vit-core{position:absolute;inset:58px;border-radius:50%;display:grid;place-items:center;text-align:center;
+  background:radial-gradient(circle at 35% 30%,#2c3a1e,#161c10 70%);
+  border:1px solid rgba(213,242,78,.25);
+  box-shadow:0 0 90px rgba(168,197,48,.3),inset 0 0 50px rgba(213,242,78,.06)}
+.vit-core b{font-size:58px;font-weight:900;color:#eef3e6;line-height:1;letter-spacing:-.03em}
+.vit-core span{display:block;margin-top:8px;font-size:11px;font-weight:700;letter-spacing:.24em;color:#c8e34e;text-transform:uppercase}
+.glass{border-radius:18px;padding:15px 17px;
+  background:rgba(22,29,16,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid rgba(213,242,78,.18);box-shadow:0 18px 50px rgba(0,0,0,.35);color:#eef3e6;
+  animation:vitFloat 7s ease-in-out infinite;transition:border-color .2s}
+.glass:hover{border-color:rgba(213,242,78,.45)}
+@keyframes vitFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.vit-col .glass:nth-child(1){animation-delay:-1s}
+.vit-col .glass:nth-child(2){animation-delay:-3.4s}
+.vit-col .glass:nth-child(3){animation-delay:-5.2s}
+.glass .g-cap{font-size:9px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#93a27e;margin-bottom:5px}
+.glass .g-num{font-size:30px;font-weight:900;line-height:1;letter-spacing:-.02em}
+.glass .g-num i{font-style:normal;font-size:14px;font-weight:700;color:#93a27e;margin-left:4px}
+.glass .g-sub{font-size:10px;color:#93a27e;margin-top:6px;line-height:1.5}
+.glass .g-chip{display:inline-block;margin-left:8px;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:800;vertical-align:6px;
+  background:rgba(200,227,78,.16);color:#d5f24e;border:1px solid rgba(200,227,78,.3)}
+.glass.gold .g-chip{background:rgba(232,201,92,.14);color:var(--gold);border-color:rgba(232,201,92,.35)}
+.vit-bars{display:flex;align-items:flex-end;gap:5px;height:48px;margin-top:10px}
+.vit-bars i{flex:1;border-radius:4px 4px 2px 2px;background:linear-gradient(180deg,#d5f24e,#7a9a1e)}
+.vit-bars i.dim{background:rgba(255,255,255,.13)}
+.vit-spark{margin-top:8px;display:block}
+.g-achs{display:flex;gap:7px;margin-top:9px}
+.g-achs span{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-size:15px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.g-achs span.lock{opacity:.35;filter:grayscale(1)}
+@media(max-width:1000px){
+  .vit-center{width:270px;height:270px}
+  .vit-core{inset:46px}
+  .vit-core b{font-size:46px}
+}
+@media(max-width:860px){
+  .vit-stage{grid-template-columns:1fr;max-width:420px}
+  .vit-center{margin:0 auto;order:-1}
+  .vit-col-l .glass,.vit-col-r .glass{margin:0 !important}
+}
+
+@media(max-width:860px){
+  .hero{grid-template-columns:1fr;padding:52px 0 40px;gap:36px}
+  .feats{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr}
+  .auth-grid{grid-template-columns:1fr}
+  .mock{transform:none}
+}
+
+/* ---------- філософія 80%: нахилена секція ---------- */
+.philo{padding:90px 0 100px;overflow:visible}
+.philo-inner{transition:transform .1s linear;will-change:transform}
+.philo-big{font-size:clamp(22px,3.6vw,38px);font-weight:900;line-height:1.08;letter-spacing:-.02em;margin-bottom:14px}
+.philo-big .strike{position:relative;color:#b04a2f}
+.philo-big .strike::after{content:'';position:absolute;left:-2%;right:-2%;top:52%;height:5px;border-radius:4px;
+  background:#b04a2f;transform:rotate(-2deg)}
+.philo-big2{font-size:clamp(22px,3.6vw,38px);font-weight:900;line-height:1.08;letter-spacing:-.02em;margin-bottom:34px}
+.philo-big2 em{font-style:normal;color:#7a9a1e}
+.z-dark .philo-big2 em{color:#c8e34e}
+.philo-sub{font-size:14px;line-height:1.7;color:var(--mut);max-width:560px;margin-bottom:36px}
+.burn-wrap{border-radius:24px;padding:26px 26px 18px;background:rgba(20,26,15,.9);border:1px solid rgba(213,242,78,.16);
+  box-shadow:0 24px 70px rgba(0,0,0,.3)}
+.burn-legend{display:flex;gap:20px;margin-top:10px;flex-wrap:wrap}
+.burn-legend span{font-size:11px;font-weight:700;color:#aab89a;display:flex;align-items:center;gap:7px}
+.burn-legend i{width:22px;height:4px;border-radius:3px;display:inline-block}
+.burn-note{margin-top:14px;font-size:11.5px;color:#7d8b6e;line-height:1.6}
+/* лінії графіка — анімуються при доскролі */
+.burn-line{stroke-dasharray:1400;stroke-dashoffset:1400}
+.inview .burn-line{transition:stroke-dashoffset 2.2s cubic-bezier(.4,0,.2,1) .2s;stroke-dashoffset:0}
+.inview .burn-line.bl2{transition-delay:.7s;transition-duration:2.6s}
+.burn-dot{opacity:0}
+.inview .burn-dot{transition:opacity .4s ease 2.6s;opacity:1}
+.burn-lbl{opacity:0;font-size:11px;font-weight:800}
+.inview .burn-lbl{transition:opacity .5s ease 1.4s;opacity:1}
+.inview .burn-lbl.l2{transition-delay:2.8s}
+
+/* ---------- шлях звань ---------- */
+.rankpath{padding:80px 0 60px}
+.rp-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:26px;align-items:stretch;margin-top:10px}
+@media(max-width:880px){.rp-grid{grid-template-columns:1fr}}
+.rp-case{border-radius:24px;padding:26px 14px 8px;position:relative;overflow:hidden;
+  background:linear-gradient(165deg,rgba(26,33,19,.95),rgba(15,20,11,.97));
+  border:1px solid rgba(213,242,78,.18);box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.rp-case::before{content:'';position:absolute;top:-30%;left:20%;width:60%;height:70%;border-radius:50%;
+  background:radial-gradient(circle,rgba(213,242,78,.08),transparent 70%);pointer-events:none}
+.rp-case-cap{font-size:9px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#93a27e;padding:0 14px 10px}
+.rp-track{display:flex;align-items:flex-end;gap:0;overflow-x:auto;padding:14px 8px 12px;scrollbar-width:none}
+.rp-track::-webkit-scrollbar{display:none}
+.rp-node{flex:none;text-align:center;width:86px;opacity:0;transform:translateY(26px) scale(.85)}
+.inview .rp-node{transition:opacity .5s ease,transform .55s cubic-bezier(.34,1.56,.64,1);opacity:1;transform:translateY(0) scale(1)}
+.rp-epl{display:inline-block;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5));transition:filter .3s}
+.inview .rp-node.lit .rp-epl{filter:drop-shadow(0 0 14px rgba(200,227,78,.65))}
+.rp-node b{display:block;font-size:9.5px;letter-spacing:.02em;color:#dfe8ce;margin-top:6px;line-height:1.25}
+.rp-node small{display:block;font-size:8px;color:#93a27e;margin-top:2px}
+.rp-link{flex:none;width:30px;height:2px;margin:0 -2px 56px;background:repeating-linear-gradient(90deg,#a8c530 0 6px,transparent 6px 11px);
+  opacity:0;transform:scaleX(0);transform-origin:left}
+.inview .rp-link{transition:opacity .3s,transform .5s ease;opacity:.7;transform:scaleX(1)}
+.rp-groups{display:flex;gap:12px;flex-wrap:wrap;padding:14px 14px 12px;border-top:1px solid rgba(255,255,255,.06);margin-top:4px}
+.rp-groups span{font-size:8.5px;font-weight:700;color:#93a27e;display:flex;align-items:center;gap:5px}
+.rp-groups i{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+/* ---------- макети вікон програми ---------- */
+.screens{padding:70px 0 80px}
+.sc-row{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:44px}
+@media(max-width:920px){.sc-row{grid-template-columns:1fr;max-width:420px;margin-left:auto;margin-right:auto}}
+.screen{border-radius:20px;overflow:hidden;background:#131a0f;border:1px solid rgba(213,242,78,.2);
+  box-shadow:0 26px 70px rgba(0,0,0,.4);transition:transform .4s cubic-bezier(.34,1.4,.64,1),box-shadow .4s;position:relative}
+.sc-row .screen:nth-child(1){transform:rotate(-3deg)}
+.sc-row .screen:nth-child(2){transform:rotate(2.2deg) translateY(14px)}
+.sc-row .screen:nth-child(3){transform:rotate(-2deg)}
+.screen:hover{transform:rotate(0) translateY(-6px) scale(1.03) !important;box-shadow:0 34px 90px rgba(0,0,0,.55);z-index:3}
+.sc-bar{display:flex;gap:5px;padding:10px 12px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.06)}
+.sc-bar i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.14)}
+.sc-body{padding:20px 16px;min-height:230px;color:#dfe8ce}
+.sc-cap{font-size:8.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#93a27e;text-align:center;margin-bottom:8px}
+/* макет цитати */
+.sc-quote-txt{font-size:15px;font-weight:700;line-height:1.45;text-align:center;
+  background:linear-gradient(120deg,#f4d76a,#d4af37 60%,#f4e29a);-webkit-background-clip:text;background-clip:text;color:transparent;margin:14px 4px 6px}
+.sc-quote-au{text-align:center;font-size:10px;color:#a8842a;font-weight:700}
+.sc-week{display:flex;gap:4px;margin:16px 0 8px}
+.sc-week span{flex:1;border-radius:7px;padding:6px 0;text-align:center;font-size:8.5px;font-weight:800;color:#d9c98a;
+  background:rgba(232,201,92,.08);border:1px solid rgba(232,201,92,.2)}
+.sc-week span.on{background:rgba(232,201,92,.22);border-color:#d4af37;box-shadow:0 0 10px rgba(212,175,55,.35)}
+.sc-btn{margin:12px auto 0;display:block;width:max-content;padding:8px 22px;border-radius:20px;font-size:11px;font-weight:800;
+  background:linear-gradient(120deg,#d4af37,#f4d76a);color:#241c05;border:none}
+/* макет звання — промені */
+.sc-rays{position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent 0 20deg,rgba(200,227,78,.13) 20deg 40deg,transparent 40deg 60deg,rgba(200,227,78,.13) 60deg 80deg,transparent 80deg 100deg,rgba(200,227,78,.13) 100deg 120deg,transparent 120deg 140deg,rgba(200,227,78,.13) 140deg 160deg,transparent 160deg 180deg,rgba(200,227,78,.13) 180deg 200deg,transparent 200deg 220deg,rgba(200,227,78,.13) 220deg 240deg,transparent 240deg 260deg,rgba(200,227,78,.13) 260deg 280deg,transparent 280deg 300deg,rgba(200,227,78,.13) 300deg 320deg,transparent 320deg 340deg,rgba(200,227,78,.13) 340deg 360deg);
+  animation:spinRays 14s linear infinite;pointer-events:none}
+@keyframes spinRays{to{transform:rotate(360deg)}}
+.sc-rankname{font-size:27px;font-weight:900;color:#d5f24e;text-align:center;letter-spacing:.01em;
+  text-shadow:0 0 24px rgba(200,227,78,.6);margin:30px 0 4px;position:relative;animation:rankPulse 2.6s ease-in-out infinite}
+@keyframes rankPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.sc-rankgrp{text-align:center;font-size:9.5px;letter-spacing:.3em;color:#d4af37;font-weight:800;text-transform:uppercase;position:relative}
+.sc-btn-lime{margin:26px auto 0;display:block;width:max-content;padding:9px 26px;border-radius:20px;font-size:11px;font-weight:800;
+  background:#d5f24e;color:#1c2313;border:none;position:relative}
+/* макет дня */
+.sc-ring{width:76px;height:76px;margin:6px auto 10px;position:relative}
+.sc-ring svg{transform:rotate(-90deg)}
+.sc-ring-num{position:absolute;inset:0;display:grid;place-items:center;font-size:17px;font-weight:900;color:#d5f24e}
+.sc-task{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:9px;background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.07);margin-bottom:6px;font-size:10.5px;color:#c6d2ae}
+.sc-task i{width:14px;height:14px;flex:none;border-radius:5px;display:grid;place-items:center;font-size:9px;font-style:normal;
+  border:1.5px solid rgba(213,242,78,.5)}
+.sc-task.done i{background:#a8c530;border-color:#a8c530;color:#131a0f}
+.sc-task.done{color:#7d8b6e;text-decoration:line-through}
+.sc-note{font-size:9px;color:#5c6850;text-align:center;margin-top:8px}
+.sc-title{margin-top:14px;font-size:12.5px;font-weight:800;text-align:center}
+.z-dark .sc-title{color:#eef3e6}
+.sc-desc{font-size:10.5px;color:var(--mut);text-align:center;margin-top:4px;line-height:1.5}
+
+/* ---------- скрол-гра ---------- */
+#scrollGame{position:fixed;right:18px;bottom:18px;z-index:90;width:64px;height:64px;cursor:pointer;
+  filter:drop-shadow(0 6px 18px rgba(0,0,0,.3));transition:transform .25s}
+#scrollGame:hover{transform:scale(1.1)}
+#scrollGame svg{transform:rotate(-90deg)}
+#sgRing{transition:stroke-dashoffset .15s linear,stroke .4s}
+#sgNum{position:absolute;inset:0;display:grid;place-items:center;font-size:11px;font-weight:900;color:#5d7a12;pointer-events:none}
+.z-dark #sgNum{color:#d5f24e}
+#scrollGame.done #sgNum{color:#a8842a}
+.sg-toast{position:fixed;right:92px;bottom:22px;z-index:91;width:250px;padding:13px 15px;border-radius:16px;
+  background:rgba(20,26,15,.94);border:1px solid rgba(213,242,78,.3);color:#eef3e6;
+  box-shadow:0 18px 50px rgba(0,0,0,.45);backdrop-filter:blur(10px);
+  transform:translateX(30px);opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.34,1.4,.64,1),opacity .4s}
+.sg-toast.show{transform:translateX(0);opacity:1}
+.sg-toast .sgt-h{display:flex;align-items:center;gap:9px}
+.sg-toast .sgt-i{width:34px;height:34px;flex:none;border-radius:10px;display:grid;place-items:center;font-size:16px;
+  background:rgba(200,227,78,.14);border:1px solid rgba(200,227,78,.3)}
+.sg-toast b{font-size:12.5px;display:block}
+.sg-toast small{font-size:9.5px;color:#93a27e;display:block;margin-top:2px}
+.sg-toast .sgt-cap{font-size:8px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#c8e34e;margin-bottom:6px}
+.sg-toast.gold{border-color:rgba(232,201,92,.5)}
+.sg-toast.gold .sgt-cap{color:#e8c95c}
+.sg-toast.gold .sgt-i{background:rgba(232,201,92,.14);border-color:rgba(232,201,92,.4)}
+.cf{position:fixed;width:8px;height:8px;z-index:99;pointer-events:none;border-radius:2px}
+@media(max-width:640px){#scrollGame{width:52px;height:52px}.sg-toast{right:80px;width:210px}}
+
+
+/* ---------- climb: липка секція зростання ---------- */
+.climb{height:300vh;position:relative}
+.climb-pin{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.climb-head{text-align:center;padding:0 20px}
+.climb-title{font-size:clamp(26px,4.4vw,46px);font-weight:900;letter-spacing:-.02em;line-height:1.1}
+.climb-title em{font-style:normal;color:#7a9a1e}
+.z-dark .climb-title em{color:#c8e34e}
+.climb-sub{font-size:13px;color:var(--mut);margin-top:8px}
+.climb-stage{position:relative;flex:1;max-height:62vh;margin-top:8px}
+.climb-svg{position:absolute;inset:0;width:100%;height:100%}
+.climb-dot{position:absolute;width:22px;height:22px;border-radius:50%;z-index:3;
+  background:radial-gradient(circle at 35% 30%,#eaffb0,#a8c530);box-shadow:0 0 26px rgba(200,227,78,.9),0 0 60px rgba(200,227,78,.4);
+  transform:translate(-50%,-50%);transition:none}
+.climb-dot::after{content:'';position:absolute;inset:-9px;border-radius:50%;border:2px solid rgba(200,227,78,.4);animation:dotPing 1.6s ease-out infinite}
+@keyframes dotPing{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.7);opacity:0}}
+.wp{position:absolute;transform:translate(-50%,-50%);text-align:center;opacity:.25;transition:opacity .4s,filter .4s;filter:grayscale(1);z-index:2}
+.wp.on{opacity:1;filter:none}
+.wp .wp-i{width:44px;height:44px;margin:0 auto 4px;border-radius:50%;display:grid;place-items:center;font-size:18px;
+  background:rgba(20,26,15,.9);border:2px solid rgba(213,242,78,.35)}
+.wp.on .wp-i{border-color:#c8e34e;box-shadow:0 0 18px rgba(200,227,78,.55)}
+.wp b{font-size:10px;display:block;white-space:nowrap}
+.z-dark .wp b{color:#eef3e6}
+.wp small{font-size:8px;color:var(--mut);display:block}
+.climb-stat{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);text-align:center;z-index:3}
+.climb-pct{font-size:clamp(40px,7vw,72px);font-weight:900;letter-spacing:-.03em;line-height:1;
+  color:#7a9a1e}
+.z-dark .climb-pct{color:#c8e34e}
+.climb-pct-lbl{font-size:10px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--mut)}
+.climb-endcap{position:absolute;right:6%;top:8%;text-align:right;opacity:0;transition:opacity .6s;z-index:3}
+.climb-endcap.on{opacity:1}
+.climb-endcap b{font-size:clamp(18px,2.6vw,28px);font-weight:900;color:#e8c95c;display:block;text-shadow:0 0 24px rgba(232,201,92,.5)}
+.climb-endcap small{font-size:11px;color:var(--mut)}
+
+
+.climb-title{color:#eef3e6 !important}
+.climb-title em{color:#c8e34e !important}
+.climb-sub{color:#93a27e !important}
+.climb .sec-cap{color:#c8e34e !important}
+.wp b{color:#eef3e6 !important}
+.wp small{color:#93a27e !important}
+.climb-endcap small{color:#93a27e !important}
+
+
+/* плавний перехід кольорів тексту при зміні теми скролом */
+body,.sec-t,.sec-sub,.sec-cap,.fx-t h3,.fx-t p,.fx-hint,.step,.step b,.step p,.philo-big,.philo-big2,.philo-sub,
+h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
+  transition:color .45s ease,background-color .45s ease,border-color .45s ease;
+}
+
+
+.sc-desc{color:#4e5840}
+.z-dark .sc-desc{color:#9aa78d}
+.z-dark .step{color:#c6cfba}
+.z-dark .step p{color:#93a27e}
+.z-dark .fx-t p{color:#9aa78d}
+.z-dark .fx-hint{color:#93a27e}
+
+
+/* fxscroll візуали — світла тема, без сцени-коробки */
+.fxv-wd{background:rgba(168,197,48,.14);color:#5d7a12;border-color:rgba(122,154,30,.4)}
+.fxv-flame b{color:#7a9a1e}
+.fxv-flame small{color:#6c7860}
+.fxv-jar{border-color:rgba(122,154,30,.55);color:#6c7860}
+.fxv-jar.dim{border-color:rgba(80,90,60,.3);color:#98a084}
+.fxv-cap span{color:#6c7860}
+.fxv-cap i{background:#a8c530}
+.fxv-dream{background:rgba(212,175,55,.1);border-color:rgba(180,140,40,.35)}
+.fxv-dream-info b{color:#a8842a}
+.fxv-dream-info small{color:#6c7860}
+.fxv-dream-bar{background:rgba(120,100,40,.14)}
+.fxv-dream-pct{color:#a8842a}
+.fxv-quest{color:#4e5840;background:rgba(168,197,48,.13);border-color:rgba(122,154,30,.35)}
+.fxv-quest b{color:#7a9a1e}
+.fxv-epls svg{filter:drop-shadow(0 6px 12px rgba(60,70,30,.35))}
+
+
+/* z-dark: повне покриття текстів у темній зоні */
+.z-dark .philo-big,.z-dark .philo-big2{color:#eef3e6}
+.z-dark .philo-big .strike{color:#e07a5a}
+.z-dark .philo-big .strike::after{background:#e07a5a}
+.z-dark .philo-sub{color:#9aa78d}
+.z-dark .step{color:#c6cfba;border-color:rgba(255,255,255,.09)}
+.z-dark .step b{color:#eef3e6}
+.z-dark .quote-txt{color:#e8c95c}
+.z-dark .quote-cap{color:#a8842a}
+
+
+/* z-dark: fxscroll візуали в темній зоні */
+
+
+/* z-dark: картки кроків стають темно-скляними, не білими */
+.z-dark .step{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1);box-shadow:none}
+.z-dark .step::before{background:var(--lime);color:#232b1c}
+
+
+/* z-dark: цитата морфається в темне скло */
+.z-dark .quote-band{background:rgba(22,29,16,.85);border-color:rgba(232,201,92,.28);box-shadow:0 18px 50px rgba(0,0,0,.3)}
+.z-dark .quote-cap,.z-dark .quote-auth{color:#93a27e}
+
+
+/* fxscroll: текст завжди темний — секція живе у світлій зоні */
+.fx-t h3{color:#232b1c !important}
+.fx-t p{color:#4e5840 !important}
+
+
+/* інтерактивний демо-макет у hero */
+.mock{position:relative}
+.mock-row{cursor:pointer;transition:background .18s,transform .18s;user-select:none;-webkit-user-select:none}
+.mock-row:hover{background:rgba(213,242,78,.08)}
+.mock-row:active{transform:scale(.985)}
+.mock-check{transition:background .18s,border-color .18s,transform .18s}
+.mock-name{transition:color .18s}
+.mock-ring{background:conic-gradient(#c8e34e 0 calc(var(--p,50)*1%),rgba(255,255,255,.1) calc(var(--p,50)*1%) 100%)}
+.mock-hint{position:absolute;top:-14px;right:-14px;background:var(--lime);color:#232b1c;font-size:11px;font-weight:800;
+  padding:7px 13px;border-radius:20px;box-shadow:0 6px 18px rgba(42,51,36,.25);animation:mockHint 2.2s ease-in-out infinite;pointer-events:none;z-index:2;white-space:nowrap}
+@keyframes mockHint{0%,100%{transform:rotate(3deg) scale(1)}50%{transform:rotate(3deg) scale(1.07)}}
+.mock-ring.flash{box-shadow:0 0 0 6px rgba(213,242,78,.25),0 0 30px rgba(213,242,78,.5)}
+
+
+/* fxscroll візуали: текст завжди темний — секція живе у світлій зоні */
+.fxv-quote{background:none;color:#232b1c !important;-webkit-text-fill-color:#232b1c}
+.fxv-quote small{color:#4e5840 !important;-webkit-text-fill-color:#4e5840}
+.fxv-jar{color:#2e3620 !important;border-color:rgba(122,154,30,.6) !important}
+.fxv-jar.dim{color:#6c7860 !important;border-color:rgba(80,90,60,.35) !important}
+.fxv-dream-info b{color:#7a5c10 !important}
+.fxv-dream-info small{color:#4e5840 !important}
+.fxv-dream-pct{color:#7a5c10 !important}
+.fxv-dream{background:rgba(212,175,55,.12) !important;border-color:rgba(150,115,30,.4) !important}
+.fxv-dream-bar{background:rgba(120,100,40,.16) !important}
+.fxv-cap span{color:#4e5840 !important}
+.fxv-wkcap,.fxv-stcap{color:#4e5840 !important}
+
+
+/* fxscroll: квест-чип читабельний на світлому */
+.fxv-quest{color:#3a4529 !important;background:rgba(168,197,48,.18) !important;border-color:rgba(122,154,30,.45) !important}
+.fxv-quest b{color:#4f6410 !important}
+
+
+/* fxscroll: нумерація кроків темна */
+.fx-num{color:#3a4529 !important}
+
+
+/* fxscroll: масштаб контенту ×1.5 */
+.fx-texts{height:400px}
+.fx-num{font-size:15px;margin-bottom:16px}
+.fx-emo{font-size:50px;margin-bottom:14px}
+.fx-t h3{font-size:clamp(38px,5.2vw,62px);margin:0 0 18px}
+.fx-t p{font-size:19px;line-height:1.6;max-width:520px}
+.fx-vin{transform:scale(1.35)}
+@media(max-width:900px){
+  .fx-texts{height:280px}
+  .fx-num{font-size:12px;margin-bottom:10px}
+  .fx-emo{font-size:34px;margin-bottom:8px}
+  .fx-t h3{font-size:clamp(28px,7vw,40px);margin:0 0 12px}
+  .fx-t p{font-size:14.5px;max-width:none}
+  .fx-vin{transform:scale(1)}
+}
+
+
+/* fxscroll: теплова мапа */
+.fxv-hm{display:inline-grid;grid-template-rows:repeat(7,13px);grid-auto-flow:column;gap:3.5px;padding:16px 18px;
+  background:rgba(255,255,255,.4);border:1px solid rgba(122,154,30,.25);border-radius:14px}
+.fxv-hm s{width:13px;height:13px;border-radius:3.5px;background:#e4e7da;opacity:0;transform:scale(.4);
+  transition:opacity .3s,transform .35s cubic-bezier(.34,1.4,.64,1);text-decoration:none}
+.fxv-hm s.on{opacity:1;transform:scale(1)}
+.fxv-hm s.g1{background:#d7e587}.fxv-hm s.g2{background:#aecf4e}.fxv-hm s.g3{background:#7fae35}
+.fxv-hm s.y{background:#d9c53e}.fxv-hm s.o{background:#e08840}.fxv-hm s.r{background:#e0574a}.fxv-hm s.tq{background:#2fbf9a}
+.fxv-hmleg{display:flex;gap:10px;justify-content:center;margin-top:12px;font-size:9.5px;color:#4e5840;font-weight:600}
+.fxv-hmleg u{width:10px;height:10px;border-radius:3px;display:inline-block;vertical-align:-1px;margin-right:3px;text-decoration:none}
+
+
+/* кроки: сірий текст — темний, картки світліші для контрасту */
+.z-dark .step{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.16)}
+.z-dark .step b{color:#232b1c}
+.z-dark .step p{color:#3a4529 !important}
+
+</style>
+</head>
+<body>
+
+<nav><div class="wrap nav-in">
+  <div class="logo"><span class="logo-badge">🎖️</span>Трекер дня</div>
+
+</div></nav>
+
+<header class="wrap hero" data-zone="light">
+  <div>
+    <h1>Ти не лінивий.<br><em>Тобі просто нудно.</em></h1>
+    <p>Сила волі програє нудьзі — завжди. Тому <b>Трекер дня</b> перетворює дисципліну на військову кампанію: виконуєш справи — ростеш у званнях від Рекрута до легендарних. Серії, щити, квести, мрії й чесна статистика. День за днем — і це затягує.</p>
+    <div class="hero-cta">
+      <a class="btn btn-lime" href="#auth" style="padding:16px 38px;font-size:16px">⚔ Почати гру</a>
+    </div>
+    <div class="hero-note">🔒 <b>Дані лише на твоєму пристрої</b> — ніяких серверів і реєстраційних пошт. Працює офлайн, встановлюється як застосунок.</div>
+  </div>
+  <div class="mock">
+    <div class="mock-top"><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span>
+      <span class="mock-title">ЗАВДАННЯ · СЬОГОДНІ</span><span class="mock-hint">👆 спробуй клікнути</span></div>
+    <div class="mock-row"><span class="mock-check on">✓</span><span class="mock-name done">Ранкова зарядка 15 хв</span><span class="mock-chip">Тіло</span></div>
+    <div class="mock-row"><span class="mock-check on">✓</span><span class="mock-name done">Читання — 20 сторінок</span><span class="mock-chip">Розум</span></div>
+    <div class="mock-row"><span class="mock-check"></span><span class="mock-name">Вивчення мови</span><span class="mock-chip">Розум</span></div>
+    <div class="mock-row"><span class="mock-check"></span><span class="mock-name">Планування завтрашнього дня</span><span class="mock-chip">Дисципліна</span></div>
+    <div class="mock-foot">
+      <div class="mock-ring" style="--p:50"><i>50%</i></div>
+      <div class="mock-rank"><b>🎖 Штаб-сержант</b>серія 12 днів · 🛡 2 щити<br>⚔ квест дня: ×2 бали</div>
+    </div>
+  </div>
+</header>
+
+
+
+
+
+<section class="fxscroll" id="fxSec"><div class="fx-pin"><div class="fx-head"><span class="sec-cap">що всередині</span><span class="fx-hint">скроль повільно — кожен крок оживає</span></div><div class="fx-body"><div class="fx-texts"><div class="fx-t" data-ft="radar"><div class="fx-num">01 / 07</div><div class="fx-emo">📊</div><h3>Радар сфер життя</h3><p>Дев&#x2019;ять категорій — від Ранку до Підсумків. Скроль — і дивись, як дихає система: щось просідає, щось проростає, але середнє завжди тримається біля 80.</p></div><div class="fx-t" data-ft="ranks"><div class="fx-num">02 / 07</div><div class="fx-emo">🎖️</div><h3>Звання</h3><p>Справжні погони: кутники сержантів, ромби офіцерів, булави генералів. Місяць 80%+ — і ти на сходинку вище.</p></div><div class="fx-t" data-ft="streak"><div class="fx-num">03 / 07</div><div class="fx-emo">🔥</div><h3>Серії та щити</h3><p>Нитка днів 80%+ горить вогнем. Пропустив день — щит рятує серію. Чесний тиск без жорстокості.</p></div><div class="fx-t" data-ft="jars"><div class="fx-num">04 / 07</div><div class="fx-emo">🏆</div><h3>98 досягнень</h3><p>Десять банок наповнюються прогресом: дух, тіло, воля, розум, фінанси — і навіть кумедні антидосягнення за чесні провали.</p></div><div class="fx-t" data-ft="dream"><div class="fx-num">05 / 07</div><div class="fx-emo">🌟</div><h3>Мрії зі скарбничкою</h3><p>Перевиконав день — надлишок балів капає в гривні й сам фінансує мрію. Прив&#x2019;яжи завдання до мрії — +10% ваги.</p></div><div class="fx-t" data-ft="heat"><div class="fx-num">06 / 07</div><div class="fx-emo">📅</div><h3>Теплова мапа року</h3><p>Кожен день року — клітинка: зеленіша, чим краще виконав план; бірюза — понад 100%, червона — провал. Рік дисципліни видно одним поглядом.</p></div><div class="fx-t" data-ft="ritual"><div class="fx-num">07 / 07</div><div class="fx-emo">✦</div><h3>Ритуали дня</h3><p>Золота цитата щоранку, квест дня з ×2 балами, помодоро під задачу. День має початок і фінал.</p></div></div><div class="fx-viswrap"><div class="fx-stage"><div class="fx-v" data-fv="radar"><div class="fx-vin" id="fv-radar"></div></div><div class="fx-v" data-fv="ranks"><div class="fx-vin" id="fv-ranks"></div></div><div class="fx-v" data-fv="streak"><div class="fx-vin" id="fv-streak"></div></div><div class="fx-v" data-fv="jars"><div class="fx-vin" id="fv-jars"></div></div><div class="fx-v" data-fv="dream"><div class="fx-vin" id="fv-dream"></div></div><div class="fx-v" data-fv="heat"><div class="fx-vin" id="fv-heat"></div></div><div class="fx-v" data-fv="ritual"><div class="fx-vin" id="fv-ritual"></div></div></div></div></div><div class="fx-dots"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div></section>
+
+<section><div class="wrap">
+  <div class="sec-cap">Як це працює</div>
+  <div class="sec-t">Три кроки до першої перемоги</div>
+  <div class="sec-sub">Від реєстрації до першого відсотка продуктивності — дві хвилини.</div>
+  <div class="steps">
+    <div class="step"><b>Додай 3–5 завдань</b><p>Дрібні щоденні дії — повзунки ваги, дні тижня, метрики в сторінках чи кілометрах.</p></div>
+    <div class="step"><b>Відмічай виконання</b><p>✓ виконано — і чесна оцінка 1–10. Кільце наповнюється, серія росте, квест дає ×2.</p></div>
+    <div class="step"><b>Рости в званнях</b><p>Місяці 80%+ піднімають звання. Рік завершується бойовою карткою в зал поваги.</p></div>
+  </div>
+  <div class="quote-band">
+    <div class="quote-cap">✦ цитата дня — щоранку в програмі ✦</div>
+    <div class="quote-txt">«Ви не піднімаєтесь до рівня своїх цілей. Ви опускаєтесь до рівня своїх систем.»</div>
+    <div class="quote-auth">— Джеймс Клір</div>
+  </div>
+</div></section>
+
+
+<section class="vitrine" id="vitSec"><div class="wrap">
+  <div class="sec-cap">Система в цифрах</div>
+  <div class="sec-t">Гра, у якій рахується все</div>
+  <div class="sec-sub">Справжні механіки — і справжня наука про звички, на якій вони побудовані.</div>
+  <div class="vit-stage">
+    <div class="vit-col vit-col-l">
+      <div class="glass">
+        <div class="g-cap">досягнень у грі</div>
+        <div class="g-num">98</div>
+        <div class="g-achs"><span>🏆</span><span>🔥</span><span>🎓</span><span class="lock">🔒</span><span class="lock">🔒</span></div>
+        <div class="g-sub">10 категорій-банок наповнюються в міру прогресу</div>
+      </div>
+      <div class="glass">
+        <div class="g-cap">сходинок кар'єри</div>
+        <div class="g-num">54 <i>звання</i></div>
+        <div class="g-sub">від Рекрута до міфічних вершин — рік завершується бойовою карткою</div>
+      </div>
+      <div class="glass gold">
+        <div class="g-cap">дослідження · dominican university</div>
+        <div class="g-num">+42%<span class="g-chip">до шансів</span></div>
+        <div class="g-sub">настільки записування цілей підвищує ймовірність успіху — тому тут усе записується</div>
+      </div>
+    </div>
+
+    <div class="vit-center">
+      <svg class="vit-rings" viewBox="0 0 340 340" width="100%" height="100%">
+        <circle cx="170" cy="170" r="164" fill="none" stroke="rgba(213,242,78,.1)" stroke-width="2"/>
+        <circle cx="170" cy="170" r="150" fill="none" stroke="rgba(213,242,78,.35)" stroke-width="7"
+          stroke-dasharray="700 242" stroke-linecap="round" transform="rotate(-90 170 170)"/>
+        <circle cx="170" cy="170" r="136" fill="none" stroke="rgba(232,201,92,.4)" stroke-width="4"
+          stroke-dasharray="520 335" stroke-linecap="round" transform="rotate(40 170 170)"/>
+        <circle cx="170" cy="170" r="164" fill="none" stroke="#d5f24e" stroke-width="5"
+          stroke-dasharray="120 911" stroke-linecap="round" transform="rotate(160 170 170)"/>
+      </svg>
+      <div class="vit-core"><div><b>80%</b><span>мета дня</span></div></div>
+    </div>
+
+    <div class="vit-col vit-col-r">
+      <div class="glass gold">
+        <div class="g-cap">дослідження · university college london</div>
+        <div class="g-num">66 <i>днів</i><span class="g-chip">в середньому</span></div>
+        <div class="g-sub">щоб дія стала автоматичною звичкою — тому серії важливіші за мотивацію</div>
+      </div>
+      <div class="glass">
+        <div class="g-cap">продуктивність тижня</div>
+        <div class="vit-bars">
+          <i class="dim" style="height:35%"></i><i style="height:60%"></i><i style="height:78%"></i><i class="dim" style="height:45%"></i><i style="height:88%"></i><i style="height:96%"></i><i style="height:70%"></i>
+        </div>
+        <div class="g-sub">щонеділі — підсумок із наставленням на наступний тиждень</div>
+      </div>
+      <div class="glass">
+        <div class="g-cap">форма за 3 дні</div>
+        <svg class="vit-spark" width="160" height="42" viewBox="0 0 170 46">
+          <polyline points="2,38 26,30 50,33 74,20 98,24 122,12 146,16 168,5" fill="none"
+            stroke="#d5f24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="168" cy="5" r="3.5" fill="#d5f24e"/>
+        </svg>
+        <div class="g-sub">зчитує вигорання раніше за тебе</div>
+      </div>
+    </div>
+</div>
+</div></section>
+
+
+<section class="philo" id="philoSec"><div class="wrap">
+  <div class="philo-inner" data-tilt>
+    <div class="sec-cap">філософія системи</div>
+    <div class="philo-big">100% щодня —<br><span class="strike">пряма дорога до вигорання</span></div>
+    <div class="philo-big2"><em>80% щодня</em> — це<br>результат назавжди</div>
+    <div class="philo-sub">Мета дня тут — чесні 80, а не ідеальні 100. Бо результат дає стабільність, а не спурти.</div>
+    <div class="burn-wrap" data-draw>
+      <svg viewBox="0 0 600 250" width="100%" style="display:block">
+        <line x1="40" y1="20" x2="40" y2="210" stroke="rgba(255,255,255,.12)" stroke-width="1"/>
+        <line x1="40" y1="210" x2="580" y2="210" stroke="rgba(255,255,255,.12)" stroke-width="1"/>
+        <line x1="40" y1="58" x2="580" y2="58" stroke="rgba(213,242,78,.18)" stroke-width="1" stroke-dasharray="4 5"/>
+        <line x1="40" y1="30" x2="580" y2="30" stroke="rgba(224,92,58,.16)" stroke-width="1" stroke-dasharray="4 5"/>
+        <text x="586" y="62" fill="#c8e34e" font-size="10" font-weight="700">80</text>
+        <text x="34" y="226" fill="#5c6850" font-size="9">дні →</text>
+        <!-- спринтер: стрімко вгору, плато, обвал у нуль -->
+        <path class="burn-line bl1" d="M40,200 L90,35 L125,33 L140,90 L155,160 L168,205 L580,206"
+          fill="none" stroke="#e05c3a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- рівний: повільне компаундне зростання вгору -->
+        <path class="burn-line bl2" d="M40,200 L110,120 L160,66 L230,60 L300,55 L370,62 L440,56 L510,60 L580,50"
+          fill="none" stroke="#c8e34e" stroke-width="3" stroke-linecap="round"/>
+        <circle class="burn-dot" cx="168" cy="205" r="5" fill="#e05c3a"/>
+        <text class="burn-lbl" x="98" y="26" fill="#e05c3a" font-size="12">100%</text>
+        <circle class="burn-dot" cx="580" cy="50" r="5" fill="#c8e34e"/>
+        <text class="burn-lbl" x="178" y="230" fill="#e05c3a">зрив уже на 5–6 день — і назад в нуль</text>
+        <text class="burn-lbl l2" x="330" y="30" fill="#c8e34e">80% щодня — стабільно, місяцями, без зривів</text>
+      </svg>
+      <div class="burn-legend">
+        <span><i style="background:#e05c3a"></i>спринт «все або нічого»</span>
+        <span><i style="background:#c8e34e"></i>80% щодня — система</span>
+      </div>
+      
+    </div>
+  </div>
+</div></section>
+
+<section class="rankpath" id="rankSec"><div class="wrap">
+  <div class="sec-cap">кар'єра</div>
+  <div class="sec-t">Шлях до генерала</div>
+  <div class="sec-sub">Кожен місяць із результатом 80%+ — сходинка вгору. Ось як виглядає твій маршрут.</div>
+  <div class="rp-grid">
+    <div class="rp-case" data-ranks>
+      <div class="rp-case-cap">сходинки кар'єри · реальні погони з програми</div>
+      <div class="rp-track" id="rpTrack"></div>
+      <div class="rp-groups">
+        <span><i style="background:#8a9678"></i>рядові</span>
+        <span><i style="background:#b0865b"></i>сержанти</span>
+        <span><i style="background:#5b9bd5"></i>молодші офіцери</span>
+        <span><i style="background:#9a7fd0"></i>старші офіцери</span>
+        <span><i style="background:#d5a41e"></i>генерали</span>
+        <span><i style="background:#ffdf6b"></i>…і далі в легенду</span>
+      </div>
+    </div>
+    <div>
+      <div class="glass" style="animation:none;position:static;height:100%;box-sizing:border-box">
+        <div class="g-cap">правило сходинок</div>
+        <div class="g-num">80%<span class="g-chip">= місяць заліковий</span></div>
+        <div class="g-sub">Не встиг — звання не падає, просто пауза. Жодних репресій: ти втрачаєш лише те, що ще не заробив. А на вершині року — бойова картка в зал поваги з усіма твоїми місяцями.</div>
+      </div>
+    </div>
+</div>
+</div></section>
+
+<section class="screens" id="scrSec"><div class="wrap">
+  <div class="sec-cap">вікна програми</div>
+  <div class="sec-t">Як це виглядає всередині</div>
+  <div class="sc-row">
+    <div>
+      <div class="screen">
+        <div class="sc-bar"><i></i><i></i><i></i></div>
+        <div class="sc-body">
+          <div class="sc-cap">✦ цитата дня ✦</div>
+          <div class="sc-quote-txt">«Дисципліна — це міст між цілями та досягненнями»</div>
+          <div class="sc-quote-au">— Джим Рон</div>
+          <div class="sc-week"><span>пн</span><span>вт</span><span class="on">ср</span><span>чт</span><span>пт</span><span>сб</span><span>нд</span></div>
+          <button class="sc-btn">Йти в день</button>
+        </div>
+      </div>
+      <div class="sc-title">Золотий ранковий ритуал</div>
+      <div class="sc-desc">Цитата + твій тиждень одним поглядом. Закривається лише кнопкою.</div>
+    </div>
+    <div>
+      <div class="screen">
+        <div class="sc-rays"></div>
+        <div class="sc-bar" style="position:relative"><i></i><i></i><i></i></div>
+        <div class="sc-body" style="position:relative">
+          <div class="sc-cap" style="color:#c8e34e">нове звання</div>
+          <div class="sc-rankname">ЛЕЙТЕНАНТ</div>
+          <div class="sc-rankgrp">· офіцери ·</div>
+          <button class="sc-btn-lime">Я молодець</button>
+        </div>
+      </div>
+      <div class="sc-title">Святкування звання</div>
+      <div class="sc-desc">Повноекранне, з променями й фанфарами. Не закривається випадковим кліком.</div>
+    </div>
+    <div>
+      <div class="screen">
+        <div class="sc-bar"><i></i><i></i><i></i></div>
+        <div class="sc-body">
+          <div class="sc-cap">сьогодні</div>
+          <div class="sc-ring">
+            <svg width="76" height="76"><circle cx="38" cy="38" r="32" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="7"/><circle cx="38" cy="38" r="32" fill="none" stroke="#c8e34e" stroke-width="7" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="44"/></svg>
+            <div class="sc-ring-num">78%</div>
+          </div>
+          <div class="sc-task done"><i>✓</i>вода 2л · читання 20 стор.</div>
+          <div class="sc-task done"><i>✓</i>тренування — оцінка 9/10</div>
+          <div class="sc-task"><i></i>вчити англійську 25 хв</div>
+          <div class="sc-note">ще одне завдання — і день заліковий ⚔</div>
+        </div>
+      </div>
+      <div class="sc-title">Твій день у цифрах</div>
+      <div class="sc-desc">Кільце наповнюється в реальному часі. 80% — і день зараховано.</div>
+    </div>
+  </div>
+</div></section>
+
+
+<section class="climb" id="climbSec">
+  <div class="climb-pin">
+    <div class="climb-head">
+      <div class="sec-cap">сила маленьких кроків</div>
+      <div class="climb-title">Ти скролиш вниз —<br>а прогрес іде <em>вгору</em></div>
+      <div class="climb-sub">так само і в житті: день за днем — непомітно, аж раптом уже вершина</div>
+    </div>
+    <div class="climb-stage" id="climbStage">
+      <svg class="climb-svg" viewBox="0 0 1000 500" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="cgGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#a8c530" stop-opacity=".25"/>
+            <stop offset="1" stop-color="#e8c95c"/>
+          </linearGradient>
+        </defs>
+        <!-- сітка -->
+        <g stroke="rgba(127,150,90,.14)" stroke-width="1">
+          <line x1="0" y1="420" x2="1000" y2="420"/><line x1="0" y1="330" x2="1000" y2="330"/>
+          <line x1="0" y1="240" x2="1000" y2="240"/><line x1="0" y1="150" x2="1000" y2="150"/>
+          <line x1="0" y1="60" x2="1000" y2="60"/>
+        </g>
+        <!-- шлях: спершу збоку-пласко, потім уверх зигзагом -->
+        <path id="climbPath" d="M30,440 L250,430 L380,400 L460,330 L540,350 L640,250 L720,270 L820,140 L900,160 L985,40"
+          fill="none" stroke="url(#cgGrad)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 8"/>
+      </svg>
+      <div class="climb-dot" id="climbDot"></div>
+      <div class="wp" data-wp="0.02" style="left:6%;top:82%"><div class="wp-i">🪖</div><b>Рекрут</b><small>день 1</small></div>
+      <div class="wp" data-wp="0.24" style="left:27%;top:80%"><div class="wp-i">🎖</div><b>Солдат</b><small>місяць 80%+</small></div>
+      <div class="wp" data-wp="0.42" style="left:46%;top:64%"><div class="wp-i">🔥</div><b>Серія ×7</b><small>тиждень без зривів</small></div>
+      <div class="wp" data-wp="0.58" style="left:63%;top:48%"><div class="wp-i">⭐</div><b>Сержант</b><small>вже звичка</small></div>
+      <div class="wp" data-wp="0.74" style="left:80%;top:28%"><div class="wp-i">🏆</div><b>Лейтенант</b><small>статистика вгору</small></div>
+      <div class="wp" data-wp="0.97" style="left:95%;top:9%"><div class="wp-i">👑</div><b>Генерал</b><small>вершина</small></div>
+      <div class="climb-endcap" id="climbEnd"><b>Це був лише скрол.<br>Уяви рік таких днів.</b><small>↓ твій хід — реєстрація нижче</small></div>
+    </div>
+    <div class="climb-stat">
+      <div class="climb-pct" id="climbPct">+0%</div>
+      <div class="climb-pct-lbl">твій ріст за цю подорож</div>
+    </div>
+  </div>
+</section>
+
+<section id="auth"><div class="wrap">
+  <div class="sec-cap">Твій штаб</div>
+  <div class="sec-t">Вхід у гру</div>
+  <div class="sec-sub">Один пристрої — скільки завгодно гравців: у кожного свій акаунт, свій прогрес і свої звання.</div>
+  <div class="auth-grid">
+    <div class="auth-card">
+      <div id="contBanner"></div>
+      <div class="tabs">
+        <button class="tab on" id="tabLogin">Увійти</button>
+        <button class="tab" id="tabReg">Реєстрація</button>
+      </div>
+
+      <div id="paneLogin">
+        <div class="acc-list" id="accList"></div>
+        <div id="pwBox" hidden>
+          <div class="f-row"><label id="pwLabel">Пароль</label>
+            <input type="password" id="pwIn" placeholder="пароль акаунта" autocomplete="off"></div>
+          <div class="auth-err" id="pwErr">невірний пароль</div>
+          <button class="btn btn-lime auth-btn" id="pwGo">Увійти ⚔</button>
+          <button class="btn btn-ghost auth-btn" id="pwBack" style="margin-top:8px;color:#c6cfba;background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12)">← до списку</button>
+        </div>
+      </div>
+
+      <div id="paneReg" hidden>
+        <div class="f-row"><label>Ім'я гравця</label>
+          <input type="text" id="rgName" maxlength="24" placeholder="Наприклад: Дмитро"></div>
+        <div class="f-row"><label>Пароль <span style="font-weight:400;color:#5c6850">— необов'язково, захист прогресу від чужих рук</span></label>
+          <input type="password" id="rgP1" placeholder="можна лишити порожнім" autocomplete="off"></div>
+        <div class="f-row"><label>Пароль ще раз</label>
+          <input type="password" id="rgP2" placeholder="повтори пароль" autocomplete="off"></div>
+        <div class="auth-err" id="rgErr">помилка</div>
+        <button class="btn btn-lime auth-btn" id="rgGo">⚔ Почати гру</button>
+      </div>
+    </div>
+
+    <div class="auth-side">
+      <h3>Що чекає після входу</h3>
+      <p>Короткий інтерактивний тур підсвітить кожен важливий елемент і за 2 хвилини навчить усьому, що треба знати.</p>
+      <div class="perk"><i>✓</i><span><b>Перше завдання за хвилину</b> — великі кнопки й підказки не дадуть загубитись</span></div>
+      <div class="perk"><i>✓</i><span><b>Золота цитата щоранку</b> — разом із оглядом твого тижня</span></div>
+      <div class="perk"><i>✓</i><span><b>Прогрес нікуди не дінеться</b> — все зберігається локально в браузері, працює без інтернету</span></div>
+      <div class="perk"><i>✓</i><span><b>Експорт й імпорт</b> — перенеси свою гру на інший пристрій одним файлом</span></div>
+    </div>
+  </div>
+</div></section>
+
+<footer>
+  <div class="wrap">
+    🎖️ <b>Трекер дня</b> — гра твого розвитку · зроблено з дисципліною й любов'ю до маленьких перемог<br>
+    дані зберігаються лише на твоєму пристрої
+  </div>
+</footer>
+
+<script>
+/* ---------- морфинг теми при скролі: біла → салатова → темна ---------- */
+const ZONES = [                            // ключові кольори фону по ходу сторінки
+  [247, 249, 242],   // біла
+  [190, 172, 132],   // світло-коричнева — поле/хакі
+  [76, 78, 52],      // темно-оливкова — перехідний щабель
+  [16, 21, 14]       // темна
+];
+function lerp(a, b, t) { return a + (b - a) * t; }
+function themeMorph() {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  const fr = max > 0 ? Math.min(1, scrollY / max) : 0;   // 0..1 внизу сторінки
+  const f = Math.pow(fr, 0.72);   // темнішає раніше — низ сторінки рівномірно темний
+  const seg = f * (ZONES.length - 1);
+  const zi = Math.min(ZONES.length - 2, Math.floor(seg));
+  const tr = seg - zi;
+  const t = tr * tr * (3 - 2 * tr);   // smoothstep — плавний розгін і гальмування кольору
+  const c = ZONES[zi].map((v, k) => Math.round(lerp(v, ZONES[zi + 1][k], t)));
+  document.body.style.background = `rgb(${c[0]},${c[1]},${c[2]})`;
+  document.body.classList.toggle('z-dark', f > 0.3);   // темна зона — перемикає текстові кольори
+}
+addEventListener('scroll', themeMorph, { passive: true });
+addEventListener('resize', themeMorph);
+themeMorph();
+
+/* ---------- авторизація ---------- */
+const LS_KEY = 'habitTracker.v1';
+const $ = id => document.getElementById(id);
+
+function loadStore() {
+  try { const d = JSON.parse(localStorage.getItem(LS_KEY)); if (d && d.accounts) return d; } catch {}
+  return { current: null, accounts: {} };
+}
+function persistStore(st) { localStorage.setItem(LS_KEY, JSON.stringify(st)); }
+
+/* той самий хеш, що й у програмі — паролі сумісні */
+const pwHash = async s => {
+  try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('tk' + s + 'v1'));
+    return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+  } catch { return s.split('').reduce((a, c) => ((a << 5) - a + c.charCodeAt(0)) | 0, 0).toString(16); }
+};
+
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+function enter(id) {
+  const st = loadStore();
+  if (!st.accounts[id]) return;
+  st.current = id;
+  persistStore(st);
+  location.href = 'app.html';
+}
+
+/* ---------- банер «продовжити» ---------- */
+(function contBanner() {
+  const st = loadStore();
+  const cur = st.current && st.accounts[st.current];
+  if (!cur) return;
+  const nm = (cur.profile && cur.profile.name) || 'Гравець';
+  $('contBanner').innerHTML = `<div class="cont-banner">
+    <span style="font-size:20px">⚔</span><b>Ти вже в грі як ${esc(nm)}</b>
+    <button class="btn btn-lime" onclick="enter('${st.current}')">Продовжити →</button></div>`;
+})();
+
+/* ---------- вкладки ---------- */
+function showPane(reg) {
+  $('tabLogin').classList.toggle('on', !reg);
+  $('tabReg').classList.toggle('on', reg);
+  $('paneLogin').hidden = reg;
+  $('paneReg').hidden = !reg;
+}
+$('tabLogin').onclick = () => showPane(false);
+$('tabReg').onclick = () => showPane(true);
+
+/* ---------- вхід ---------- */
+let pwTarget = null;
+function renderAccList() {
+  const st = loadStore();
+  const ids = Object.keys(st.accounts);
+  $('pwBox').hidden = true; pwTarget = null;
+  $('accList').style.display = '';
+  if (!ids.length) {
+    $('accList').innerHTML = '<div class="acc-empty">Акаунтів ще немає —<br>перемкнись на «Реєстрацію» і створи першого гравця ⚔</div>';
+    return;
+  }
+  $('accList').innerHTML = ids.map(id => {
+    const p = st.accounts[id].profile || {};
+    return `<div class="acc-item" data-id="${id}">
+      <span class="acc-av">🪖</span>
+      <span class="acc-nm">${esc(p.name || 'Гравець')}${p.pw ? ' 🔒' : ''}</span>
+      <span class="acc-go">→</span></div>`;
+  }).join('');
+  $('accList').querySelectorAll('.acc-item').forEach(el => el.onclick = () => {
+    const id = el.dataset.id, p = loadStore().accounts[id].profile || {};
+    if (!p.pw) { enter(id); return; }
+    pwTarget = id;
+    $('accList').style.display = 'none';
+    $('pwLabel').textContent = 'Пароль для «' + (p.name || 'Гравець') + '»';
+    $('pwBox').hidden = false;
+    $('pwErr').classList.remove('show');
+    $('pwIn').value = ''; $('pwIn').focus();
+  });
+}
+$('pwBack').onclick = renderAccList;
+$('pwGo').onclick = async () => {
+  if (!pwTarget) return;
+  const h = await pwHash($('pwIn').value);
+  if (h === loadStore().accounts[pwTarget].profile.pw) enter(pwTarget);
+  else { $('pwErr').classList.add('show'); $('pwIn').select(); }
+};
+$('pwIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('pwGo').click(); });
+
+/* ---------- реєстрація ---------- */
+$('rgGo').onclick = async () => {
+  const name = $('rgName').value.trim();
+  const p1 = $('rgP1').value, p2 = $('rgP2').value;
+  const err = $('rgErr');
+  err.classList.remove('show');
+  if (!name) { err.textContent = "введи ім'я гравця"; err.classList.add('show'); $('rgName').focus(); return; }
+  if (p1 !== p2) { err.textContent = 'паролі не збігаються'; err.classList.add('show'); $('rgP2').focus(); return; }
+  const st = loadStore();
+  const id = 'a' + Date.now();
+  const h = p1 ? await pwHash(p1) : '';
+  st.accounts[id] = {
+    profile: { name, bday: '', photo: null, pw: h },
+    data: { tasks: [], log: {}, temp: [], notes: [], dreams: [], game: { name, photo: null }, appTime: 0 }
+  };
+  persistStore(st);
+  enter(id);
+};
+$('rgName').addEventListener('keydown', e => { if (e.key === 'Enter') $('rgP1').focus(); });
+
+renderAccList();
+</script>
+
+<script>
+/* ---------- нахил секції-філософії при скролі: «нестабільний графік» ---------- */
+(function tiltFx() {
+  const els = document.querySelectorAll('[data-tilt]');
+  if (!els.length) return;
+  function upd() {
+    els.forEach(el => {
+      const r = el.getBoundingClientRect();
+      const center = r.top + r.height / 2 - innerHeight / 2;
+      const rot = Math.max(-1.2, Math.min(1.2, center / innerHeight * 2.2));
+      el.style.transform = 'rotate(' + rot.toFixed(2) + 'deg)';
+    });
+  }
+  addEventListener('scroll', upd, { passive: true });
+  addEventListener('resize', upd);
+  upd();
+})();
+
+/* ---------- анімації при доскролі ---------- */
+(function drawOnScroll() {
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('inview'); io.unobserve(e.target); }
+  }), { threshold: 0.25 });
+  document.querySelectorAll('[data-draw],[data-ranks]').forEach(el => io.observe(el));
+})();
+
+/* ---------- скрол-гра: кільце прогресу + досягнення ---------- */
+(function scrollGame() {
+  const wrap = document.createElement('div');
+  wrap.id = 'scrollGame';
+  wrap.innerHTML = '<svg width="64" height="64" style="width:100%;height:100%"><circle cx="32" cy="32" r="26" fill="rgba(255,255,255,.65)" stroke="rgba(120,140,90,.25)" stroke-width="5"/><circle id="sgRing" cx="32" cy="32" r="26" fill="none" stroke="#a8c530" stroke-width="5" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="163.4"/></svg><div id="sgNum">0%</div>';
+  document.body.appendChild(wrap);
+
+  const MILESTONES = [
+    { f: 0.12, i: '🌱', t: 'Перший крок', s: 'ти почав подорож цією сторінкою' },
+    { f: 0.45, i: '🧭', t: 'Дослідник', s: 'половина шляху позаду — цікавість перемагає' },
+    { f: 0.78, i: '🔥', t: 'Наполегливий', s: 'фініш близько — саме так працюють серії' },
+    { f: 0.985, i: '🏆', t: 'Нескорений скролер', s: 'ти доскролив до дна. уяви, що це ранок — і зроби те саме зі своїм днем', gold: true }
+  ];
+  const done = {};
+  let toastTimer = null;
+
+  function toast(m) {
+    document.querySelectorAll('.sg-toast').forEach(t => t.remove());
+    const el = document.createElement('div');
+    el.className = 'sg-toast' + (m.gold ? ' gold' : '');
+    el.innerHTML = '<div class="sgt-cap">✦ досягнення відкрито ✦</div><div class="sgt-h"><div class="sgt-i">' + m.i + '</div><div><b>' + m.t + '</b><small>' + m.s + '</small></div></div>';
+    document.body.appendChild(el);
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('show')));
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 500); }, m.gold ? 7000 : 4200);
+    if (m.gold) burst();
+  }
+
+  function burst() {
+    const colors = ['#d5f24e', '#e8c95c', '#a8c530', '#f4d76a', '#ffffff'];
+    const r = wrap.getBoundingClientRect();
+    const x0 = r.left + r.width / 2, y0 = r.top + r.height / 2;
+    for (let i = 0; i < 34; i++) {
+      const cf = document.createElement('div');
+      cf.className = 'cf';
+      const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 130;
+      const dx = Math.cos(a) * d, dy = Math.sin(a) * d - 40;
+      cf.style.cssText = 'left:' + x0 + 'px;top:' + y0 + 'px;background:' + colors[i % colors.length];
+      document.body.appendChild(cf);
+      cf.animate([
+        { transform: 'translate(0,0) rotate(0)', opacity: 1 },
+        { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + (Math.random() * 540 - 270) + 'deg)', opacity: 0 }
+      ], { duration: 900 + Math.random() * 700, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = () => cf.remove();
+    }
+  }
+
+  function upd() {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    const f = max > 0 ? Math.min(1, scrollY / max) : 0;
+    document.getElementById('sgRing').style.strokeDashoffset = (163.4 * (1 - f)).toFixed(1);
+    document.getElementById('sgNum').textContent = Math.round(f * 100) + '%';
+    MILESTONES.forEach((m, k) => {
+      if (f >= m.f && !done[k]) { done[k] = 1; toast(m); }
+    });
+    if (f >= 0.985) {
+      wrap.classList.add('done');
+      document.getElementById('sgRing').style.stroke = '#e8c95c';
+      document.getElementById('sgNum').textContent = '🏆';
+    }
+  }
+  addEventListener('scroll', upd, { passive: true });
+  addEventListener('resize', upd);
+  upd();
+})();
+</script>
+
+
+<script>
+/* ---------- climb: скрол вниз рухає точку шляхом вгору ---------- */
+(function climbFx() {
+  const sec = document.getElementById('climbSec');
+  const path = document.getElementById('climbPath');
+  const dot = document.getElementById('climbDot');
+  const stage = document.getElementById('climbStage');
+  const pct = document.getElementById('climbPct');
+  const endcap = document.getElementById('climbEnd');
+  if (!sec || !path) return;
+  const wps = [...document.querySelectorAll('.wp')];
+  const len = path.getTotalLength();
+
+  function upd() {
+    const r = sec.getBoundingClientRect();
+    const total = r.height - innerHeight;
+    const p = Math.max(0, Math.min(1, -r.top / Math.max(1, total)));
+    // точка на шляху (svg viewBox 1000x500, non-uniform scale — враховуємо реальні розміри)
+    const pt = path.getPointAtLength(len * p);
+    const sr = stage.getBoundingClientRect();
+    dot.style.left = (pt.x / 1000 * sr.width) + 'px';
+    dot.style.top = (pt.y / 500 * sr.height) + 'px';
+    pct.textContent = '+' + Math.round(p * 365) + '%';
+    wps.forEach(w => w.classList.toggle('on', p >= parseFloat(w.dataset.wp)));
+    endcap.classList.toggle('on', p > 0.9);
+  }
+  addEventListener('scroll', upd, { passive: true });
+  addEventListener('resize', upd);
+  upd();
+})();
+</script>
+
+<script>
+/* ---------- справжні погони ЗСУ — порт з програми ---------- */
+(function buildRankPath() {
+  const track = document.getElementById("rpTrack");
+  if (!track) return;
+  const RC = i => i <= 2 ? "#8a9678" : i <= 10 ? "#b0865b" : i <= 14 ? "#5b9bd5" : i <= 17 ? "#9a7fd0" :
+    i <= 21 ? "#d5a41e" : i <= 28 ? "#e04f2c" : i <= 33 ? "#8a2be2" : i <= 37 ? "#c9a227" :
+    i <= 41 ? "#e8b800" : i <= 48 ? "#6a5ae0" : i <= 51 ? "#4fc3f7" : "#ffdf6b";
+  function insignia(idx) {
+    const col = RC(idx);
+    const chev = (n, w) => [...Array(n)].map((_, i) =>
+      "<path d=\"M" + (35 - w) + " " + (66 - i * 11) + " L35 " + (57 - i * 11) + " L" + (35 + w) + " " + (66 - i * 11) + "\" stroke=\"" + col + "\" stroke-width=\"4.5\" fill=\"none\" stroke-linecap=\"round\"/>").join("") +
+      "<path d=\"M" + (35 - w) + " 80 Q35 74 " + (35 + w) + " 80\" stroke=\"" + col + "\" stroke-width=\"4\" fill=\"none\"/>";
+    const dia = (n, bar) => [...Array(n)].map((_, i) =>
+      "<path d=\"M35 " + (26 + i * 15) + " l8 8 -8 8 -8 -8 z\" fill=\"" + col + "\"/>").join("") +
+      (bar ? "<rect x=\"20\" y=\"78\" width=\"30\" height=\"7\" rx=\"2\" fill=\"" + col + "\"/>" : "");
+    const maces = n => "<path d=\"M24 82 L46 46\" stroke=\"" + col + "\" stroke-width=\"4.5\" stroke-linecap=\"round\"/>" +
+      "<path d=\"M46 82 L24 46\" stroke=\"" + col + "\" stroke-width=\"4.5\" stroke-linecap=\"round\"/>" +
+      "<circle cx=\"46\" cy=\"42\" r=\"5\" fill=\"" + col + "\"/><circle cx=\"24\" cy=\"42\" r=\"5\" fill=\"" + col + "\"/>" +
+      [...Array(Math.min(4, n))].map((_, i) => "<path d=\"M" + (23 + i * 8) + " 14 l4 4 -4 4 -4 -4 z\" fill=\"" + col + "\"/>").join("");
+    const crown = () => "<path d=\"M17 50 L25 32 L35 43 L45 32 L53 50 z\" fill=\"" + col + "\"/><rect x=\"17\" y=\"53\" width=\"36\" height=\"8\" rx=\"2.5\" fill=\"" + col + "\"/>";
+    const star = (r, cy) => {
+      const p = [[35, cy - r], [35 + r * .3, cy - r * .3], [35 + r, cy - r * .1], [35 + r * .45, cy + r * .22], [35 + r * .58, cy + r * .85], [35, cy + r * .5], [35 - r * .58, cy + r * .85], [35 - r * .45, cy + r * .22], [35 - r, cy - r * .1], [35 - r * .3, cy - r * .3]];
+      return "<path d=\"M" + p.map(q => q.map(v => v.toFixed(1)).join(" ")).join(" L") + " z\" fill=\"" + col + "\"/>";
+    };
+    if (idx === 0) return "";
+    if (idx === 1) return "<path d=\"M21 66 L35 57 L49 66\" stroke=\"" + col + "\" stroke-width=\"4.5\" fill=\"none\" stroke-linecap=\"round\"/>";
+    if (idx === 2) return chev(1, 20);
+    if (idx <= 6) return chev(idx - 1, 17);
+    if (idx <= 10) return chev(idx - 6, 22);
+    if (idx <= 14) return dia(idx - 10);
+    if (idx <= 17) return dia(idx - 14, true);
+    if (idx <= 21) return maces(idx - 17);
+    if (idx <= 27) return maces(Math.min(4, idx - 21)) + star(7, 32);
+    if (idx === 28) return maces(2) + "<circle cx=\"35\" cy=\"16\" r=\"5\" fill=\"" + col + "\"/>";
+    if (idx <= 33) return crown() + dia(Math.min(4, idx - 28));
+    const t = idx - 33;
+    return star(16 + Math.min(10, t), 50) + (t >= 8 ? star(8, 24) : "") + (t >= 18 ? "<circle cx=\"35\" cy=\"13\" r=\"4\" fill=\"" + col + "\"/>" : "");
+  }
+  const epl = i => "<svg width=\"42\" height=\"58\" viewBox=\"0 0 70 96\"><rect x=\"4\" y=\"4\" width=\"62\" height=\"88\" rx=\"8\" fill=\"#232b1e\" stroke=\"" + RC(i) + "\" stroke-width=\"2\"/>" + insignia(i) + "</svg>";
+
+  const STEPS = [
+    { i: 0, n: "Рекрут", s: "день перший", mb: 0 },
+    { i: 4, n: "Сержант", s: "сержантський", mb: 14 },
+    { i: 7, n: "Штаб-сержант", s: "старший сержант", mb: 28 },
+    { i: 12, n: "Лейтенант", s: "офіцер", mb: 42, lit: true },
+    { i: 15, n: "Майор", s: "старший офіцер", mb: 56 },
+    { i: 17, n: "Полковник", s: "зі смугою", mb: 70 },
+    { i: 21, n: "Генерал", s: "булави", mb: 84 },
+    { i: 28, n: "Гетьман", s: "старшина", mb: 98 },
+    { i: 45, n: "Володар Всесвіту", s: "легенда", mb: 112, dim: true }
+  ];
+  let html = "";
+  STEPS.forEach((st, k) => {
+    html += "<div class=\"rp-node" + (st.lit ? " lit" : "") + "\" style=\"margin-bottom:" + st.mb + "px;transition-delay:" + (k * 0.13).toFixed(2) + "s" + (st.dim ? ";filter:saturate(.6)" : "") + "\">" +
+      "<span class=\"rp-epl\">" + epl(st.i) + "</span><b>" + st.n + "</b><small>" + st.s + "</small></div>";
+    if (k < STEPS.length - 1) html += "<div class=\"rp-link\" style=\"transition-delay:" + (k * 0.13 + 0.06).toFixed(2) + "s;margin-bottom:" + (st.mb + 42) + "px\"></div>";
+  });
+  track.innerHTML = html;
+  const caseEl = track.closest(".rp-case");
+  if (caseEl) {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { caseEl.classList.add("inview"); io.disconnect(); }
+    }), { threshold: 0.25 });
+    io.observe(caseEl);
+  }
+})();
+</script>
+
+
+
+
+<script>
+/* reveal-анімація карток при доскролі */
+(function () {
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('inview'); io.unobserve(e.target); }
+  }), { threshold: 0.15 });
+  document.querySelectorAll('[data-rv]').forEach(el => io.observe(el));
+})();
+</script>
+
+
+
+
+
+<script>
+/* ---------- fxscroll: наповнення візуалів ---------- */
+(function fxBuild() {
+  // погони: сержант(4) кутники, лейтенант(12) ромби, генерал(21) булави
+  const E = {
+    serj: '<svg width="46" height="63" viewBox="0 0 70 96"><rect x="4" y="4" width="62" height="88" rx="8" fill="#232b1e" stroke="#b0865b" stroke-width="2"/>'
+      + [0, 1, 2].map(i => '<path d="M' + (35 - 17) + ' ' + (66 - i * 11) + ' L35 ' + (57 - i * 11) + ' L' + (35 + 17) + ' ' + (66 - i * 11) + '" stroke="#b0865b" stroke-width="4.5" fill="none" stroke-linecap="round"/>').join('')
+      + '<path d="M18 80 Q35 74 52 80" stroke="#b0865b" stroke-width="4" fill="none"/></svg>',
+    leit: '<svg width="52" height="71" viewBox="0 0 70 96"><rect x="4" y="4" width="62" height="88" rx="8" fill="#232b1e" stroke="#5b9bd5" stroke-width="2"/>'
+      + [0, 1].map(i => '<path d="M35 ' + (26 + i * 15) + ' l8 8 -8 8 -8 -8 z" fill="#5b9bd5"/>').join('') + '</svg>',
+    gen: '<svg width="58" height="79" viewBox="0 0 70 96"><rect x="4" y="4" width="62" height="88" rx="8" fill="#232b1e" stroke="#d5a41e" stroke-width="2"/>'
+      + '<path d="M24 82 L46 46" stroke="#d5a41e" stroke-width="4.5" stroke-linecap="round"/><path d="M46 82 L24 46" stroke="#d5a41e" stroke-width="4.5" stroke-linecap="round"/>'
+      + '<circle cx="46" cy="42" r="5" fill="#d5a41e"/><circle cx="24" cy="42" r="5" fill="#d5a41e"/>'
+      + [0, 1, 2, 3].map(i => '<path d="M' + (23 + i * 8) + ' 14 l4 4 -4 4 -4 -4 z" fill="#d5a41e"/>').join('') + '</svg>'
+  };
+
+  const set = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+
+  set('fv-ranks', '<div class="fxv-epls">'
+    + '<span class="fxv-up" style="transition-delay:.1s">' + E.serj + '</span>'
+    + '<span class="fxv-up" style="transition-delay:.3s;transform-origin:bottom">' + E.leit + '</span>'
+    + '<span class="fxv-up" style="transition-delay:.5s">' + E.gen + '</span></div>'
+    + '<div class="fxv-cap"><i class="fxv-up" style="transition-delay:.7s"></i><span class="fxv-up" style="transition-delay:.75s">54 звання — аж до Володаря Всесвіту</span></div>');
+
+  set('fv-streak', '<div class="fxv-week">'
+    + ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'нд'].map((d, k) =>
+      '<span class="fxv-wd fxv-scale" style="transition-delay:' + (k * 0.09).toFixed(2) + 's">' + d + '</span>').join('')
+    + '</div><div class="fxv-flame fxv-up" style="transition-delay:.75s">🔥<b>×12</b><small>днів поспіль · 🛡 2 щити в запасі</small></div>');
+
+  set('fv-jars', '<div class="fxv-jars">'
+    + [['дух', 70], ['тіло', 45], ['воля', 85], ['розум', 60], ['???', 0]].map((j, k) =>
+      j[1] ? '<div class="fxv-jar fxv-up" style="transition-delay:' + (k * 0.1).toFixed(2) + 's"><i style="--h:' + j[1] + '%;transition-delay:' + (0.3 + k * 0.12).toFixed(2) + 's"></i>' + j[0] + '</div>'
+           : '<div class="fxv-jar dim fxv-up" style="transition-delay:' + (k * 0.1).toFixed(2) + 's">' + j[0] + '</div>').join('')
+    + '</div><div class="fxv-cap"><i class="fxv-up" style="transition-delay:.9s"></i><span class="fxv-up" style="transition-delay:.95s">банки наповнюються твоїм прогресом</span></div>');
+
+  set('fv-dream', '<div class="fxv-dream fxv-up" style="transition-delay:.15s"><span class="fxv-dream-emo">🏍</span>'
+    + '<div class="fxv-dream-info"><b>Мотоцикл</b><div class="fxv-dream-bar"><i></i></div>'
+    + '<small><em class="fxv-dream-pct">38%</em> · накопичено 19 400 ₴ з 51 000</small></div></div>'
+    + '<div class="fxv-coins"><span class="fxv-up" style="transition-delay:.5s">🪙</span><span class="fxv-up" style="transition-delay:.65s">🪙</span><span class="fxv-up" style="transition-delay:.8s">🪙</span></div>');
+
+  set('fv-ritual', '<div class="fxv-quote fxv-up" style="transition-delay:.15s">«Падай сім разів —<br>вставай вісім»<small>— японське прислів&#x2019;я</small></div>'
+    + '<div class="fxv-quest fxv-scale" style="transition-delay:.55s">⚔ квест дня <b>×2 бали</b></div>');
+
+  // радар — svg каркас
+  const KEYS = ['morning', 'faith', 'food', 'work', 'sport', 'discipline', 'rest', 'summary', 'other'];
+  const NAMES = { morning: 'Ранок', faith: 'Духовне', food: 'Харчування', work: 'Робота', sport: 'Спорт', discipline: 'Дисципліна', rest: 'Відпочинок', summary: 'Підсумки', other: 'Інше' };
+  const DOTS = { morning: '#5b9bd5', faith: '#7fae5e', food: '#e8963c', work: '#8a927f', sport: '#3f8ecb', discipline: '#b0865b', rest: '#9a7fd0', summary: '#d873b8', other: '#a0aa94' };
+  const n = KEYS.length, CX = 210, CY = 170, R = 96;
+  const pt = (i, r) => { const rad = i * 2 * Math.PI / n - Math.PI / 2; return [CX + r * Math.cos(rad), CY + r * Math.sin(rad)]; };
+  const ringPts = f => KEYS.map((_, i) => pt(i, R * f).map(v => v.toFixed(1)).join(' ')).join(' ');
+
+  const grid = [.25, .5, .75, 1].map(f =>
+    '<polygon points="' + ringPts(f) + '" fill="none" stroke="rgba(90,105,55,.22)" stroke-width="1"/>').join('');
+  const axes = KEYS.map((_, i) => {
+    const p = pt(i, R);
+    return '<line x1="' + CX + '" y1="' + CY + '" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) + '" stroke="rgba(90,105,55,.15)"/>';
+  }).join('');
+  const labels = KEYS.map((k, i) => {
+    const [x, y] = pt(i, R + 30);
+    const anch = Math.abs(x - CX) < 16 ? 'middle' : x > CX ? 'start' : 'end';
+    return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="' + anch + '" font-size="9.5" font-weight="700" fill="#5a6550">' + NAMES[k] +
+      '<tspan x="' + x.toFixed(1) + '" dy="12" font-weight="800" class="fx-rv" data-i="' + i + '">0%</tspan></text>';
+  }).join('');
+
+  set('fv-radar', '<svg viewBox="30 20 360 300" style="width:100%;max-width:430px;height:auto">' + grid + axes +
+    '<polygon id="fxAvg" fill="none" stroke="#7a845f" stroke-width="1.2" stroke-dasharray="3 4" opacity=".7"/>' +
+    '<polygon id="fxPoly" fill="#b8d63e" fill-opacity=".5" stroke="#7a9a1e" stroke-width="1.8" stroke-linejoin="round"/>' +
+    '<g id="fxDots"></g>' + labels +
+    '<text id="fxCenter" x="' + CX + '" y="' + (CY + 5) + '" text-anchor="middle" font-size="26" font-weight="900" fill="#2a3324">0%</text>' +
+    '<text x="' + CX + '" y="' + (CY + 22) + '" text-anchor="middle" font-size="9" fill="#6c7860">% місяця</text></svg>');
+
+
+  // теплова мапа: 24 тижні × 7 днів, deterministic pseudo-random
+  (function(){
+    var W=24,seed=13,cells=[];
+    function rnd(){seed=(seed*9301+49297)%233280;return seed/233280}
+    var prev='g2';
+    for(var w=0;w<W;w++)for(var d=0;d<7;d++){
+      var r=rnd(),c;
+      if(rnd()<0.42){c=prev}  // кластери-стружки як у реальному житті
+      else if(r<0.04)c='e';
+      else if(r<0.08)c='r';
+      else if(r<0.14)c='o';
+      else if(r<0.24)c='y';
+      else if(r<0.31)c='tq';
+      else c='g'+(1+Math.floor(rnd()*3));
+      if(c==='e')c='';
+      prev=c||'g2';
+      cells.push('<s class="'+c+'" data-hm></s>');
+    }
+    set('fv-heat','<div class="fxv-hm fxv-up" style="transition-delay:.1s">'+cells.join('')+'</div>'
+      +'<div class="fxv-hmleg fxv-up" style="transition-delay:.5s">'
+      +'<span><u style="background:#e4e7da"></u>без даних</span><span><u style="background:#aecf4e"></u>менше</span>'
+      +'<span><u style="background:#7fae35"></u>більше</span><span><u style="background:#2fbf9a"></u>понад 100%</span>'
+      +'<span><u style="background:#e0574a"></u>провал</span></div>'
+      +'<div class="fxv-cap"><i class="fxv-up" style="transition-delay:.7s"></i><span class="fxv-up" style="transition-delay:.75s">продуктивність кожного дня — як у твоєму профілі</span></div>');
+  })();
+
+  /* ---------- логіка кроків + морф радара ---------- */
+  const sec = document.getElementById('fxSec');
+  const ts = [...sec.querySelectorAll('.fx-t')];
+  const vs = [...sec.querySelectorAll('.fx-v')];
+  const dots = [...sec.querySelectorAll('.fx-dots span')];
+  const N = ts.length;
+  const poly = document.getElementById('fxPoly');
+  const avg = document.getElementById('fxAvg');
+  const dotsG = document.getElementById('fxDots');
+  const center = document.getElementById('fxCenter');
+  const vLbls = [...sec.querySelectorAll('.fx-rv')];
+  const ST_A = [85, 72, 78, 88, 80, 90, 76, 68, 82];   // стабільна система
+  const ST_B = [78, 88, 70, 82, 58, 85, 84, 76, 80];   // дух проріс — спорт просів
+  const ST_C = [88, 74, 86, 79, 83, 77, 68, 85, 87];   // відпочинок просів — ранок тримає
+  const lerp = (a, b, t) => a + (b - a) * t;
+  let cur = -1;
+
+  function renderRadar(vals) {
+    const dataPts = KEYS.map((k, i) => pt(i, Math.max(7, R * vals[i] / 100)));
+    poly.setAttribute('points', dataPts.map(p => p.map(v => v.toFixed(1)).join(' ')).join(' '));
+    const avgPct = vals.reduce((s, p) => s + p, 0) / n;
+    avg.setAttribute('points', ringPts(Math.max(.08, avgPct / 100)));
+    dotsG.innerHTML = dataPts.map((p, i) =>
+      '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="4.2" fill="' + DOTS[KEYS[i]] + '" stroke="#ffffff" stroke-width="1.2"/>').join('');
+    center.textContent = Math.round(avgPct) + '%';
+    vLbls.forEach((el, i) => {
+      el.textContent = Math.round(vals[i]) + '%';
+      el.setAttribute('fill', vals[i] >= avgPct ? '#5d8a1e' : '#c05746');
+    });
+  }
+
+  function upd() {
+    const r = sec.getBoundingClientRect();
+    const total = r.height - innerHeight;
+    const p = Math.max(0, Math.min(1, -r.top / Math.max(1, total)));
+    const step = Math.min(N - 1, Math.floor(p * N));
+    const sub = Math.min(1, (p * N - step) * 1.6);   // суб-прогрес усередині кроку, трохи прискорений
+    if (step !== cur) {
+      cur = step;
+      ts.forEach((s, k) => {
+        s.classList.toggle('on', k === step);
+        s.classList.toggle('off', k < step);
+      });
+      vs.forEach((v, k) => v.classList.toggle('on', k === step));
+      dots.forEach((d, k) => d.classList.toggle('on', k <= step));
+    }
+    // радар «дише» протягом кроку: стан A → B → C, життя — це коливання, не пряма
+    const t = cur === 0 ? sub : cur > 0 ? 1 : 0;
+    const mix = t < 0.5
+      ? ST_A.map((v, i) => lerp(v, ST_B[i], t * 2))
+      : ST_B.map((v, i) => lerp(v, ST_C[i], (t - 0.5) * 2));
+    renderRadar(mix);
+    // теплова мапа: клітинки розквітають протягом свого кроку
+    const hmCells = sec.querySelectorAll('[data-hm]');
+    if (hmCells.length) {
+      const heatStep = 5;
+      const frac = cur > heatStep ? 1 : cur === heatStep ? sub : 0;
+      const lim = Math.round(frac * hmCells.length);
+      hmCells.forEach((c, k) => c.classList.toggle('on', k < lim));
+    }
+  }
+  addEventListener('scroll', upd, { passive: true });
+  addEventListener('resize', upd);
+  upd();
+})();
+</script>
+
+<script>
+/* debug: ?to=0.5 — миттєвий скрол до частки сторінки */
+(function(){const q=new URLSearchParams(location.search);if(q.has('to')){addEventListener('load',()=>{document.documentElement.style.scrollBehavior='auto';setTimeout(()=>{const m=document.documentElement.scrollHeight-innerHeight;scrollTo(0,m*parseFloat(q.get('to')));setTimeout(()=>scrollTo(0,m*parseFloat(q.get('to'))),200);},250);});}})();
+</script>
+
+<script>
+(function(){
+  var rows=[].slice.call(document.querySelectorAll('.mock-row'));
+  if(!rows.length)return;
+  var ring=document.querySelector('.mock-ring');
+  var ringT=ring?ring.querySelector('i'):null;
+  var cur=50, animId=null;
+  function target(){var d=rows.filter(function(r){return r.querySelector('.mock-check').classList.contains('on')}).length;return Math.round(d/rows.length*100)}
+  function paint(p){if(ring){ring.style.setProperty('--p',p);if(ringT)ringT.textContent=p+'%'}}
+  function anim(to){
+    if(animId)cancelAnimationFrame(animId);
+    var from=cur,t0=null;
+    function step(ts){
+      if(!t0)t0=ts;
+      var k=Math.min(1,(ts-t0)/420),e=1-Math.pow(1-k,3);
+      cur=Math.round(from+(to-from)*e);
+      paint(cur);
+      if(k<1)animId=requestAnimationFrame(step);
+      else if(to===100&&ring){ring.classList.add('flash');setTimeout(function(){ring.classList.remove('flash')},1400)}
+    }
+    animId=requestAnimationFrame(step);
+  }
+  rows.forEach(function(row){
+    row.addEventListener('click',function(){
+      var chk=row.querySelector('.mock-check'),nm=row.querySelector('.mock-name');
+      var on=chk.classList.toggle('on');
+      chk.textContent=on?'✓':'';
+      nm.classList.toggle('done',on);
+      anim(target());
+      var hint=document.querySelector('.mock-hint');
+      if(hint)hint.style.display='none';
+    });
+  });
+})();
+</script>
+</body>
+</html>
