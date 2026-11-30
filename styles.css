@@ -1814,12 +1814,12 @@ body.dark .btn.ghost.sm.on{color:#171c12}
 .panel-wrap{position:relative;width:min(1420px,100%)}
 .panel{width:100%;position:relative;z-index:2}
 .dock-wrap{position:absolute;left:0;top:0;bottom:0;width:0;z-index:1;padding-top:34px;pointer-events:none}
-.side-dock{position:sticky;top:110px;display:flex;flex-direction:column;gap:7px;
+.side-dock{position:sticky;top:110px;display:flex;flex-direction:column;gap:5px;
   margin:0;padding:0;width:max-content;pointer-events:auto}
 .side-dock .pill{
   position:relative;display:flex;align-items:center;justify-content:flex-start;
-  width:46px;height:48px;padding:0 0 0 13px;border:none;cursor:pointer;
-  border-radius:12px;margin-left:-12px;
+  width:46px;height:54px;padding:0 0 0 13px;border:none;cursor:pointer;
+  border-radius:12px;margin-left:-18px;
   background:rgba(29,36,26,.96);color:#dde5d6;font:600 15px/1 inherit;font-family:inherit;
   box-shadow:3px 4px 14px rgba(20,26,18,.4);
   overflow:hidden;white-space:nowrap;
