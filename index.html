@@ -662,7 +662,7 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
 <script>
 /* автолікування кешу: версія sw.js не збігається — стираємо все й перезавантажуємо */
 (async () => {
-  const VER = 131;
+  const VER = 132;
   try {
     const txt = await fetch('sw.js?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
     const m = txt.match(/td-web-v(\d+)/);
@@ -856,58 +856,7 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
 </div>
 </div></section>
 
-<section class="screens" id="scrSec"><div class="wrap">
-  <div class="sec-cap">вікна програми</div>
-  <div class="sec-t">Як це виглядає всередині</div>
-  <div class="sc-row">
-    <div>
-      <div class="screen">
-        <div class="sc-bar"><i></i><i></i><i></i></div>
-        <div class="sc-body">
-          <div class="sc-cap">✦ цитата дня ✦</div>
-          <div class="sc-quote-txt">«Дисципліна — це міст між цілями та досягненнями»</div>
-          <div class="sc-quote-au">— Джим Рон</div>
-          <div class="sc-week"><span>пн</span><span>вт</span><span class="on">ср</span><span>чт</span><span>пт</span><span>сб</span><span>нд</span></div>
-          <button class="sc-btn">Йти в день</button>
-        </div>
-      </div>
-      <div class="sc-title">Золотий ранковий ритуал</div>
-      <div class="sc-desc">Цитата + твій тиждень одним поглядом. Закривається лише кнопкою.</div>
-    </div>
-    <div>
-      <div class="screen">
-        <div class="sc-rays"></div>
-        <div class="sc-bar" style="position:relative"><i></i><i></i><i></i></div>
-        <div class="sc-body" style="position:relative">
-          <div class="sc-cap" style="color:#c8e34e">нове звання</div>
-          <div class="sc-rankname">ЛЕЙТЕНАНТ</div>
-          <div class="sc-rankgrp">· офіцери ·</div>
-          <button class="sc-btn-lime">Я молодець</button>
-        </div>
-      </div>
-      <div class="sc-title">Святкування звання</div>
-      <div class="sc-desc">Повноекранне, з променями й фанфарами. Не закривається випадковим кліком.</div>
-    </div>
-    <div>
-      <div class="screen">
-        <div class="sc-bar"><i></i><i></i><i></i></div>
-        <div class="sc-body">
-          <div class="sc-cap">сьогодні</div>
-          <div class="sc-ring">
-            <svg width="76" height="76"><circle cx="38" cy="38" r="32" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="7"/><circle cx="38" cy="38" r="32" fill="none" stroke="#c8e34e" stroke-width="7" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="44"/></svg>
-            <div class="sc-ring-num">78%</div>
-          </div>
-          <div class="sc-task done"><i>✓</i>вода 2л · читання 20 стор.</div>
-          <div class="sc-task done"><i>✓</i>тренування — оцінка 9/10</div>
-          <div class="sc-task"><i></i>вчити англійську 25 хв</div>
-          <div class="sc-note">ще одне завдання — і день заліковий ⚔</div>
-        </div>
-      </div>
-      <div class="sc-title">Твій день у цифрах</div>
-      <div class="sc-desc">Кільце наповнюється в реальному часі. 80% — і день зараховано.</div>
-    </div>
-  </div>
-</div></section>
+
 
 
 <section class="climb" id="climbSec">
