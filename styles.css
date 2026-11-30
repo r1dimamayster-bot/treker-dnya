@@ -1818,28 +1818,31 @@ body.dark .tmr-row .tmr-cnt{color:#e8c86a}
 .btn.ghost.sm.on{background:var(--lime);color:#171c12;border-color:var(--lime)}
 body.dark .btn.ghost.sm.on{color:#171c12}
 
-/* ---------- бокові закладки-блокнот ---------- */
-.dock-wrap{position:absolute;left:0;top:0;bottom:0;width:0;z-index:40;pointer-events:none;padding-top:170px}
+/* ---------- бокові закладки-блокнот (сховані за панеллю, виїжджають вліво) ---------- */
+.panel-wrap{position:relative;width:min(1420px,100%)}
+.panel{width:100%;position:relative;z-index:2}
+.dock-wrap{position:absolute;left:0;top:0;bottom:0;width:0;z-index:1;padding-top:170px;pointer-events:none}
 .side-dock{position:sticky;top:110px;display:flex;flex-direction:column;gap:7px;
   margin:0;padding:0;width:max-content;pointer-events:auto}
 .side-dock .pill{
   position:relative;display:flex;align-items:center;justify-content:flex-start;
-  width:42px;height:48px;padding:0 0 0 11px;border:none;cursor:pointer;
-  border-radius:13px 5px 5px 13px;margin-left:-40px;
-  background:rgba(29,36,26,.94);color:#dde5d6;font:600 15px/1 inherit;font-family:inherit;
-  box-shadow:3px 4px 14px rgba(20,26,18,.35);
-  overflow:hidden;white-space:nowrap;transition:width .18s ease,background .15s;
+  width:46px;height:48px;padding:0 0 0 13px;border:none;cursor:pointer;
+  border-radius:12px;margin-left:-12px;
+  background:rgba(29,36,26,.96);color:#dde5d6;font:600 15px/1 inherit;font-family:inherit;
+  box-shadow:3px 4px 14px rgba(20,26,18,.4);
+  overflow:hidden;white-space:nowrap;
+  transition:transform .18s ease,background .15s;
 }
-.side-dock .pill:hover{width:138px;background:rgba(38,47,33,.97);z-index:5}
+.side-dock .pill:hover{transform:translateX(-32px);background:rgba(43,53,37,.98)}
 .side-dock .pill .pi{flex:none;font-size:16px}
-.side-dock .pill .lbl{opacity:0;transition:opacity .16s .04s;margin-left:10px;font-size:13px;font-weight:700}
-.side-dock .pill:hover .lbl{opacity:1}
+.side-dock .pill .lbl{display:none}
 .side-dock .pill.active{background:var(--lime);color:#171c12}
 .side-dock .pill.active .pi{filter:none}
 .side-dock .pill-dd{display:flex}
-.side-dock .nav-sep{width:30px;height:1px;margin:3px 0 3px -30px;background:rgba(255,255,255,.22);border-radius:1px;align-self:stretch}
+.side-dock .nav-sep{width:32px;height:1px;margin:3px 0 3px -5px;background:rgba(120,130,110,.5);border-radius:1px;align-self:flex-start}
 @media(max-width:880px){
+  .dock-wrap{padding-top:120px}
   .side-dock{top:80px;gap:6px}
-  .side-dock .pill{width:36px;height:42px;padding-left:8px;margin-left:-34px}
-  .side-dock .pill:hover{width:120px}
+  .side-dock .pill{width:40px;height:42px;padding-left:10px;margin-left:-10px}
+  .side-dock .pill:hover{transform:translateX(-28px)}
 }
