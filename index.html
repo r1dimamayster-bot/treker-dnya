@@ -683,7 +683,7 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
 <script>
 /* автолікування кешу: версія sw.js не збігається — стираємо все й перезавантажуємо */
 (async () => {
-  const VER = 132;
+  const VER = 133;
   try {
     const txt = await fetch('sw.js?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
     const m = txt.match(/td-web-v(\d+)/);
@@ -745,8 +745,8 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
   </div>
   <div class="quote-band">
     <div class="quote-cap">✦ цитата дня — щоранку в програмі ✦</div>
-    <div class="quote-txt">«Ви не піднімаєтесь до рівня своїх цілей. Ви опускаєтесь до рівня своїх систем.»</div>
-    <div class="quote-auth">— Джеймс Клір</div>
+    <div class="quote-txt" id="qTxt"></div>
+    <div class="quote-auth" id="qAuth"></div>
   </div>
 </div></section>
 
@@ -1588,6 +1588,29 @@ renderAccList();
   document.querySelectorAll('.wp-i[data-ins]').forEach(function(el){
     el.innerHTML=IN[el.getAttribute('data-ins')]||'';
   });
+})();
+</script>
+
+<script>
+(function(){
+  var Q=[
+    ['Ви не піднімаєтесь до рівня своїх цілей. Ви опускаєтесь до рівня своїх систем.','Джеймс Клір'],
+    ['Ми — те, що ми робимо постійно. Отже, досконалість — не вчинок, а звичка.','Аристотель'],
+    ['Дисципліна — це міст між цілями та досягненнями.','Джим Рон'],
+    ['Не рахуй дні. Роби так, щоб дні мали вагу.','Мухаммед Алі'],
+    ['Успіх — це сума маленьких зусиль, повторюваних день у день.','Роберт Кольєр'],
+    ['Перемога над собою — найбільша з усіх перемог.','Платон'],
+    ['Мотивація дає старт. Звичка веде вперед.','Джим Рюн'],
+    ['Людина, що зсуває гори, починає з того, що відносить дрібні камінці.','Конфуцій'],
+    ['Не важливо, як повільно ти йдеш, — аби ти не зупинявся.','Конфуцій'],
+    ['Геніальність — це один відсоток натхнення і дев’яносто дев’ять відсотків праці.','Томас Едісон']
+  ];
+  // різна цитата при кожному завантаженні: запам’ятовуємо останню, щоб не повторювалась
+  var last=-1; try{ last=parseInt(sessionStorage.getItem('qLast'))||0; }catch(e){}
+  var i; do{ i=Math.floor(Math.random()*Q.length); }while(i===last && Q.length>1);
+  try{ sessionStorage.setItem('qLast', i); }catch(e){}
+  var t=document.getElementById('qTxt'), a=document.getElementById('qAuth');
+  if(t){ t.textContent='«'+Q[i][0]+'»'; a.textContent='— '+Q[i][1]; }
 })();
 </script>
 </body>
