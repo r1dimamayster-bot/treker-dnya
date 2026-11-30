@@ -1978,6 +1978,77 @@ function openTimeline() {
   }, { passive: false });
 }
 
+
+/* ---------- PNG-картка профілю для інста-сторіс (1080×1920) ---------- */
+async function accSharePng() {
+  const p = ACC.accounts[ACC.current]?.profile || {};
+  const n = Object.keys(S.log || {}).length;
+  const done = Object.values(S.log || {}).reduce((a, d) =>
+    a + Object.values(d.tasks || {}).filter(e => e.done).length, 0);
+  const si = (typeof streakInfo === 'function') ? streakInfo() : { n: streakDays() };
+  const rk = (typeof rankInfo === 'function') ? rankInfo() : null;
+  const rcol = rk && typeof rankColor === 'function' ? rankColor(rk.idx) : '#a9c83a';
+  const cv = document.createElement('canvas');
+  cv.width = 1080; cv.height = 1920;
+  const x = cv.getContext('2d');
+  // фон
+  const g = x.createLinearGradient(0, 0, 1080, 1920);
+  g.addColorStop(0, '#3c4a38'); g.addColorStop(.5, '#232b20'); g.addColorStop(1, '#151b13');
+  x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
+  const rg = x.createRadialGradient(540, 640, 60, 540, 640, 800);
+  rg.addColorStop(0, 'rgba(213,242,78,.22)'); rg.addColorStop(1, 'rgba(213,242,78,0)');
+  x.fillStyle = rg; x.fillRect(0, 0, 1080, 1920);
+  // смужки текстури
+  x.strokeStyle = 'rgba(255,255,255,.03)'; x.lineWidth = 2;
+  for (let i = 0; i < 1080; i += 32) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 1920); x.stroke(); }
+  // аватар у колі
+  const cx = 540, cy = 560, r = 220;
+  x.save();
+  x.beginPath(); x.arc(cx, cy, r, 0, 7); x.closePath(); x.clip();
+  if (p.photo) {
+    try {
+      const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = p.photo; });
+      const sc = Math.max(2 * r / im.width, 2 * r / im.height);
+      x.drawImage(im, cx - im.width * sc / 2, cy - im.height * sc / 2, im.width * sc, im.height * sc);
+    } catch { x.fillStyle = '#39443a'; x.fillRect(cx - r, cy - r, 2 * r, 2 * r); }
+  } else {
+    x.fillStyle = '#39443a'; x.fillRect(cx - r, cy - r, 2 * r, 2 * r);
+    x.font = '180px serif'; x.textAlign = 'center'; x.fillText('🧍', cx, cy + 60);
+  }
+  x.restore();
+  x.beginPath(); x.arc(cx, cy, r + 6, 0, 7); x.lineWidth = 10; x.strokeStyle = '#d5f24e'; x.stroke();
+  // ім'я, звання
+  x.textAlign = 'center';
+  x.fillStyle = '#eef3e6'; x.font = '800 92px system-ui, sans-serif';
+  x.fillText(p.name || 'Мій акаунт', 540, 950);
+  if (rk) {
+    x.fillStyle = rcol; x.font = '800 46px system-ui, sans-serif';
+    x.fillText((typeof rankOf === 'function' ? rankOf(rk.idx) : '').toUpperCase(), 540, 1030);
+  }
+  // статистика
+  const stats = [[n, 'днів історії'], [done, 'завдань виконано'], [si.n, 'днів серії ≥80%']];
+  stats.forEach(([v, l], i) => {
+    const bx = 140 + i * 280, by = 1150;
+    x.fillStyle = 'rgba(255,255,255,.07)';
+    x.beginPath(); x.roundRect(bx, by, 240, 190, 28); x.fill();
+    x.fillStyle = '#d5f24e'; x.font = '800 76px system-ui, sans-serif';
+    x.fillText(String(v), bx + 120, by + 95);
+    x.fillStyle = '#b9c3b2'; x.font = '500 30px system-ui, sans-serif';
+    x.fillText(l, bx + 120, by + 150);
+  });
+  // футер
+  x.fillStyle = '#d5f24e'; x.font = '800 44px system-ui, sans-serif';
+  x.fillText('🌱 Трекер дня', 540, 1720);
+  x.fillStyle = '#8a947f'; x.font = '500 30px system-ui, sans-serif';
+  x.fillText('r1dimamayster-bot.github.io/treker-dnya', 540, 1775);
+  // завантаження
+  const a = document.createElement('a');
+  a.download = 'treker-dnya-story.png';
+  a.href = cv.toDataURL('image/png');
+  a.click();
+  if (typeof gToast === 'function') gToast('📸', 'Картка збережена', 'пости в сторіс і тегай друзів');
+}
+
 /* ================= акаунт: редагування пароля ================= */
 function openAccEdit() {
   const p = ACC.accounts[ACC.current]?.profile || {};
@@ -1991,7 +2062,17 @@ function openAccEdit() {
     a + Object.values(d.tasks || {}).filter(e => e.done).length, 0);
   const meta = [p.bday ? 'нар. ' + p.bday.split('-').reverse().join('.') + accAge(p.bday) : '',
     n ? n + ' дн. історії' : ''].filter(Boolean).join(' · ');
+  m.classList.add('wide');
+  m.classList.add('accwide');
   m.innerHTML = `<h3>Акаунт</h3>
+   <div class="acc-cols">
+    <div class="acc-side">
+      <div class="acc-bh">💬 Відгук</div>
+      <div class="muted" style="font-size:12px;margin-bottom:10px">Що сподобалось? Чого бракує? Це реально читають — відгук формує розвиток.</div>
+      <a class="btn lime sm acc-fb-btn" href="mailto:support@trekerdnya.ua?subject=${encodeURIComponent('Відгук про Трекер дня')}&body=${encodeURIComponent('Привіт! Мій відгук:\n\n')}" style="text-decoration:none;display:flex;justify-content:center">✉ Написати відгук</a>
+      <div class="muted" style="font-size:11px;margin-top:10px;opacity:.75">або просто розкажи другу — це найкраща підтримка 🙂</div>
+    </div>
+    <div class="acc-main-col">
     <div class="acc-hero">
       <span class="acc-ph">${p.photo ? `<img src="${p.photo}">` : '🧍'}</span>
       <div class="acc-hero-mid">
@@ -2037,7 +2118,25 @@ function openAccEdit() {
     </div>
     <div class="modal-actions">
       <button class="btn ghost" data-action="close-modal">Закрити</button>
-    </div>`;
+    </div>
+    </div>
+    <div class="acc-side">
+      <div class="acc-bh">📸 Поділись</div>
+      <div class="shc">
+        <div class="shc-glow"></div>
+        <div class="shc-ph">${p.photo ? `<img src="${p.photo}">` : '🧍'}</div>
+        <b class="shc-name">${esc(p.name || 'Мій акаунт')}</b>
+        <span class="shc-rank" style="color:${rcol}">${rk && typeof rankOf === 'function' ? rankOf(rk.idx) : ''}</span>
+        <div class="shc-stats">
+          <div><b>${n}</b><span>днів історії</span></div>
+          <div><b>${doneM}</b><span>завдань виконано</span></div>
+          <div><b>${si.n}</b><span>днів серії ≥80%</span></div>
+        </div>
+        <div class="shc-foot">🌱 Трекер дня</div>
+      </div>
+      <button class="btn ghost sm" data-action="acc-share" style="width:100%;justify-content:center;margin-top:10px">⬇ PNG для інста-сторіс</button>
+    </div>
+   </div>`;
   document.getElementById('modalBackdrop').hidden = false;
   (document.getElementById('accCurPw') || document.getElementById('accNewPw'))?.focus();
 }
@@ -3519,6 +3618,7 @@ document.addEventListener('click', async e => {
   else if (a === 'timeline') openTimeline();
   else if (a === 'acc-switch') openAccEdit();
   else if (a === 'acc-exit-site') { if (_saveTimer) _saveNow(); location.href = 'index.html'; }
+  else if (a === 'acc-share') accSharePng()
   else if (a === 'acc-pw-save') {
     const p = ACC.accounts[ACC.current]?.profile || {};
     const err = document.getElementById('accEditErr');

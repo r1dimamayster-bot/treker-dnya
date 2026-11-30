@@ -1875,3 +1875,32 @@ body.dark .side-dock .pill{background:rgba(64,76,60,.92);box-shadow:3px 4px 14px
 body.dark .side-dock .pill:hover{background:rgba(82,96,75,.97)}
 body.dark .side-dock .pill.active{background:var(--lime);box-shadow:3px 4px 14px rgba(0,0,0,.5)}
 body.dark .side-dock .nav-sep{background:rgba(150,165,140,.4)}
+
+/* ---------- акаунт: 3 колонки + картка для сторіс ---------- */
+.modal.accwide{width:min(920px,100%)}
+.acc-cols{display:grid;grid-template-columns:180px 1fr 210px;gap:14px;align-items:start}
+.acc-side{background:#f4f6ee;border:1px solid var(--line);border-radius:16px;padding:14px}
+.acc-fb-btn{display:flex}
+.shc{position:relative;border-radius:18px;overflow:hidden;padding:22px 12px 16px;text-align:center;
+  background:linear-gradient(160deg,#3c4a38,#232b20 55%,#151b13);color:#eef3e6;
+  display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.shc-glow{position:absolute;left:50%;top:6%;width:220px;height:220px;transform:translateX(-50%);
+  background:radial-gradient(circle,rgba(213,242,78,.25),transparent 70%);pointer-events:none}
+.shc-ph{width:84px;height:84px;border-radius:50%;overflow:hidden;display:grid;place-items:center;
+  background:rgba(255,255,255,.12);border:2.5px solid #d5f24e;font-size:36px;position:relative}
+.shc-ph img{width:100%;height:100%;object-fit:cover}
+.shc-name{font-size:16px;position:relative}
+.shc-rank{font-size:11px;font-weight:800;letter-spacing:.05em;position:relative}
+.shc-stats{display:flex;flex-direction:column;gap:5px;width:100%;margin-top:8px;position:relative}
+.shc-stats div{background:rgba(255,255,255,.07);border-radius:10px;padding:6px 8px;display:flex;align-items:baseline;justify-content:center;gap:7px}
+.shc-stats b{font-size:16px;color:#d5f24e}
+.shc-stats span{font-size:9.5px;color:#b9c3b2}
+.shc-foot{margin-top:8px;font-size:11px;font-weight:800;color:#d5f24e;position:relative}
+body.dark .acc-side{background:#23282d;border-color:#3a4147}
+@media(max-width:860px){
+  .modal.accwide{width:min(480px,100%)}
+  .acc-cols{grid-template-columns:1fr}
+  .acc-side{order:2}
+  .acc-main-col{order:1}
+  .acc-side:last-child{order:3}
+}
