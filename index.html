@@ -236,6 +236,28 @@ body.z-dark .sec-sub{color:#9aa78d}
 .auth-err{display:none;margin:4px 0 10px;font-size:12.5px;color:#ff9c8a;font-weight:600}
 .auth-err.show{display:block}
 .auth-btn{width:100%;padding:14px;font-size:14.5px;margin-top:6px}
+.rg-preview{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;margin-bottom:18px;
+  background:linear-gradient(135deg,rgba(213,242,78,.08),rgba(213,242,78,.02));border:1px solid rgba(213,242,78,.22);transition:.3s}
+.rg-preview.live{border-color:rgba(213,242,78,.55);box-shadow:0 0 26px rgba(213,242,78,.13)}
+.rgp-ep{width:32px;flex:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45))}
+.rgp-info{min-width:0}
+.rgp-rank{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#9aa78d;font-weight:800}
+.rgp-name{font-size:19px;font-weight:900;color:#eef3e6;line-height:1.2;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rgp-sub{font-size:11px;color:#7a8a6a}
+.rg-pwtoggle{display:block;width:100%;text-align:left;background:none;border:none;color:#8b9977;font:700 12.5px inherit;
+  font-family:inherit;padding:2px 2px 12px;cursor:pointer;transition:color .15s}
+.rg-pwtoggle span{font-weight:500;color:#5c6850}
+.rg-pwtoggle:hover{color:#c8e34e}
+.rg-go{font-size:15.5px;padding:16px}
+.rg-fine{margin-top:12px;font-size:11px;color:#5c6850;text-align:center;line-height:1.55}
+.g-auth-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:13px;border-radius:12px;
+  background:#fff;color:#3c4043;font:600 14px/1 inherit;font-family:inherit;border:none;cursor:pointer;transition:.15s;
+  box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.g-auth-btn:hover{background:#f1f3f4;transform:translateY(-1px)}
+.g-auth-btn svg{width:18px;height:18px}
+.g-divider{display:flex;align-items:center;gap:12px;margin:16px 0 14px;color:#5c6850;font-size:10.5px;
+  letter-spacing:.14em;text-transform:uppercase}
+.g-divider::before,.g-divider::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.1)}
 .acc-list{display:flex;flex-direction:column;gap:10px;margin-bottom:6px}
 .acc-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;cursor:pointer;
   background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);transition:.15s}
@@ -685,7 +707,7 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
 <script>
 /* автолікування кешу: версія sw.js не збігається — стираємо все й перезавантажуємо */
 (async () => {
-  const VER = 138;
+  const VER = 139;
   try {
     const txt = await fetch('sw.js?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
     const m = txt.match(/td-web-v(\d+)/);
@@ -951,14 +973,27 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
       </div>
 
       <div id="paneReg" hidden>
+        <div id="gAuthReg"></div>
+        <div class="rg-preview" id="rgPreview">
+          <svg class="rgp-ep" viewBox="0 0 44 62"><path d="M8 4 Q22 0 36 4 L40 52 Q40 58 34 58 L10 58 Q4 58 4 52 Z" fill="#26321e" stroke="#c8a44a" stroke-width="2"/><path d="M8 4 Q22 0 36 4 L37 14 Q22 10 7 14 Z" fill="rgba(255,255,255,.06)"/></svg>
+          <div class="rgp-info">
+            <div class="rgp-rank">🪖 Рекрут · рядовий склад</div>
+            <div class="rgp-name" id="rgpName">Твій позивний</div>
+            <div class="rgp-sub">перший день кампанії · 0 XP</div>
+          </div>
+        </div>
         <div class="f-row"><label>Ім'я гравця</label>
-          <input type="text" id="rgName" maxlength="24" placeholder="Наприклад: Дмитро"></div>
-        <div class="f-row"><label>Пароль <span style="font-weight:400;color:#5c6850">— необов'язково, захист прогресу від чужих рук</span></label>
-          <input type="password" id="rgP1" placeholder="можна лишити порожнім" autocomplete="off"></div>
-        <div class="f-row"><label>Пароль ще раз</label>
-          <input type="password" id="rgP2" placeholder="повтори пароль" autocomplete="off"></div>
+          <input type="text" id="rgName" maxlength="24" placeholder="Наприклад: Дмитро" autocomplete="off"></div>
+        <button type="button" class="rg-pwtoggle" id="rgPwTgl">🔒 захистити паролем <span>— необов'язково</span></button>
+        <div id="rgPwBox" hidden>
+          <div class="f-row"><label>Пароль</label>
+            <input type="password" id="rgP1" placeholder="від чужих рук на цьому пристрої" autocomplete="off"></div>
+          <div class="f-row"><label>Пароль ще раз</label>
+            <input type="password" id="rgP2" placeholder="повтори пароль" autocomplete="off"></div>
+        </div>
         <div class="auth-err" id="rgErr">помилка</div>
-        <button class="btn btn-lime auth-btn" id="rgGo">⚔ Почати гру</button>
+        <button class="btn btn-lime auth-btn rg-go" id="rgGo">⚔ Почати кампанію</button>
+        <div class="rg-fine">дані — лише на цьому пристрої, без серверів і пошт.<br>реєстрація займає 10 секунд</div>
       </div>
     </div>
 
@@ -981,6 +1016,7 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
   </div>
 </footer>
 
+<script src="cloud.js?v=139"></script>
 <script>
 /* ---------- морфинг теми при скролі: біла → салатова → темна ---------- */
 const ZONES = [                            // контрольні точки фону: [позиція f, колір]
@@ -1119,7 +1155,37 @@ $('rgGo').onclick = async () => {
   persistStore(st);
   enter(id);
 };
-$('rgName').addEventListener('keydown', e => { if (e.key === 'Enter') $('rgP1').focus(); });
+$('rgName').addEventListener('keydown', e => { if (e.key === 'Enter') $('rgGo').click(); });
+
+/* живе превʼю картки бійця */
+$('rgName').addEventListener('input', () => {
+  const v = $('rgName').value.trim();
+  $('rgpName').textContent = v || 'Твій позивний';
+  $('rgPreview').classList.toggle('live', !!v);
+});
+
+/* акордеон пароля */
+$('rgPwTgl').onclick = () => {
+  const box = $('rgPwBox'), open = box.hidden;
+  box.hidden = !open;
+  $('rgPwTgl').innerHTML = open
+    ? '🔓 пароль увімкнено <span>— сховати</span>'
+    : '🔒 захистити паролем <span>— необов\u2019язково</span>';
+  if (open) $('rgP1').focus();
+};
+
+/* кнопка Google — зʼявляється лише коли налаштовані ключі Supabase */
+(function googleBtn() {
+  try {
+    if (typeof SUPA_URL === 'undefined' || SUPA_URL.includes('YOUR-')) return;
+    const G = '<svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+    $('gAuthReg').innerHTML = '<button class="g-auth-btn" id="gAuthGo">' + G + 'Продовжити через Google</button><div class="g-divider">або локально з ім\u2019ям</div>';
+    $('gAuthGo').onclick = async () => {
+      await loadSupaLib(); cloudInit();
+      if (supa) await supa.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/app.html' } });
+    };
+  } catch {}
+})();
 
 renderAccList();
 </script>
