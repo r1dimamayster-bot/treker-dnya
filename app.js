@@ -2070,9 +2070,15 @@ function openAccEdit() {
    <div class="acc-cols">
     <div class="acc-side">
       <div class="acc-bh">💬 Відгук</div>
-      <div class="muted" style="font-size:12px;margin-bottom:10px">Що сподобалось? Чого бракує? Це реально читають — відгук формує розвиток.</div>
+      <div class="acc-side-note">Це реально читають — кожен відгук формує розвиток трекера.</div>
+      <div class="acc-side-note" style="margin-top:10px;font-weight:600">Як тобі загалом?</div>
+      <div class="acc-stars">
+        ${[1,2,3,4,5].map(i => `<button data-action="acc-rate" data-v="${i}" title="${i}/5">⭐</button>`).join('')}
+      </div>
+      <div class="acc-side-note" style="margin-bottom:10px">натисни зірку — відкриється лист з оцінкою</div>
+      <div class="spacer"></div>
       <a class="btn lime sm acc-fb-btn" href="mailto:support@trekerdnya.ua?subject=${encodeURIComponent('Відгук про Трекер дня')}&body=${encodeURIComponent('Привіт! Мій відгук:\n\n')}" style="text-decoration:none;display:flex;justify-content:center">✉ Написати відгук</a>
-      <div class="muted" style="font-size:11px;margin-top:10px;opacity:.75">або просто розкажи другу — це найкраща підтримка 🙂</div>
+      <div class="acc-side-note" style="margin-top:10px;opacity:.75">або просто розкажи другу — це найкраща підтримка 🙂</div>
     </div>
     <div class="acc-main-col">
     <div class="acc-hero">
@@ -3621,6 +3627,11 @@ document.addEventListener('click', async e => {
   else if (a === 'acc-switch') openAccEdit();
   else if (a === 'acc-exit-site') { if (_saveTimer) _saveNow(); location.href = 'index.html'; }
   else if (a === 'acc-share') accSharePng()
+  else if (a === 'acc-rate') {
+    const v = +t.dataset.v || 5;
+    location.href = 'mailto:support@trekerdnya.ua?subject=' + encodeURIComponent('Відгук: ' + v + '/5 — Трекер дня') +
+      '&body=' + encodeURIComponent('Оцінка: ' + v + '/5\n\nЩо сподобалось:\n\nЩо покращити:\n');
+  }
   else if (a === 'install-app') {
     if (deferredInstall) {
       deferredInstall.prompt();
@@ -4212,6 +4223,19 @@ const PANEL_TAB = (location.hash.split(':')[1] || 'hero');
 /* PWA-встановлення: перехоплюємо нативний промпт, інакше — .url ярлик */
 let deferredInstall = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; });
+
+/* зірки відгуку: підсвітка при наведенні */
+document.addEventListener('mouseover', e => {
+  const b = e.target.closest && e.target.closest('.acc-stars button');
+  if (!b) return;
+  const v = +b.dataset.v;
+  b.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('hot', +x.dataset.v <= v));
+});
+document.addEventListener('mouseout', e => {
+  const b = e.target.closest && e.target.closest('.acc-stars button');
+  if (!b) return;
+  b.parentElement.querySelectorAll('button').forEach(x => x.classList.remove('hot'));
+});
 
 async function boot() {
   loadSnd();
