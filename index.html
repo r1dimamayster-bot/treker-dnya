@@ -649,6 +649,24 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
 .fxscroll .sec-cap{color:#2e3620 !important}
 .fxscroll .fx-hint{color:#4e5840 !important}
 
+
+/* rankpath: візуал правила 80% */
+.rp-month{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:16px 0 8px}
+.rp-month s{aspect-ratio:1;border-radius:4px;background:rgba(255,255,255,.07);text-decoration:none;
+  opacity:0;transform:scale(.4);transition:opacity .25s,transform .3s cubic-bezier(.34,1.5,.64,1)}
+.rp-month s.full{background:linear-gradient(160deg,#c8e34e,#7a9a1e)}
+.rp-month.on s{opacity:1;transform:scale(1)}
+.rp-mcap{font-size:10.5px;color:#93a27e;line-height:1.5}
+.rp-mcap b{color:#c8e34e}
+.rp-year{display:flex;gap:4px;margin:16px 0 8px}
+.rp-year u{flex:1;height:26px;border-radius:6px;background:rgba(255,255,255,.06);border:1px solid rgba(213,242,78,.12);
+  display:grid;place-items:center;font-size:8px;font-weight:700;color:#93a27e;text-decoration:none;
+  opacity:0;transform:translateY(10px);transition:opacity .3s,transform .35s cubic-bezier(.34,1.4,.64,1),background .3s,color .3s}
+.rp-year u.done{background:linear-gradient(160deg,rgba(200,227,78,.25),rgba(122,154,30,.25));border-color:rgba(200,227,78,.4);color:#c8e34e}
+.rp-year.on u{opacity:1;transform:translateY(0)}
+.rp-ycap{font-size:10.5px;color:#93a27e;line-height:1.5}
+.rp-ycap b{color:#e8c95c}
+
 </style>
 <script>
 /* автолікування кешу: версія sw.js не збігається — стираємо все й перезавантажуємо */
@@ -841,7 +859,11 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
       <div class="glass" style="animation:none;position:static;height:100%;box-sizing:border-box">
         <div class="g-cap">правило сходинок</div>
         <div class="g-num">80%<span class="g-chip">= місяць заліковий</span></div>
-        <div class="g-sub">Не встиг — звання не падає, просто пауза. Жодних репресій: ти втрачаєш лише те, що ще не заробив. А на вершині року — бойова картка в зал поваги з усіма твоїми місяцями.</div>
+        <div class="g-sub">Не встиг — звання не падає, просто пауза. Жодних репресій: ти втрачаєш лише те, що ще не заробив.</div>
+        <div class="rp-month" id="rpMonth"></div>
+        <div class="rp-mcap"><b>25 з 31 дня</b> — і місяць заліковий. Можна пропустити 6 — нічого страшного.</div>
+        <div class="rp-year" id="rpYear"></div>
+        <div class="rp-ycap">12 залікових місяців — <b>бойова картка</b> в зал поваги з усіма твоїми місяцями</div>
       </div>
     </div>
 </div>
@@ -1508,6 +1530,37 @@ renderAccList();
       if(hint)hint.style.display='none';
     });
   });
+})();
+</script>
+
+<script>
+/* rankpath: місяць і рік правила 80% */
+(function(){
+  var mk=function(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e};
+  var mon=document.getElementById('rpMonth');
+  if(mon){
+    // 31 день: 25 залікових (повні), 6 пропущених — у правдоподібному порядку
+    var skip={4:1,11:1,17:1,18:1,26:1,30:1};
+    for(var d=0;d<31;d++){
+      var cell=mk('s',skip[d]?'':'full');
+      cell.style.transitionDelay=(d*0.028).toFixed(2)+'s';
+      mon.appendChild(cell);
+    }
+  }
+  var yr=document.getElementById('rpYear');
+  if(yr){
+    var MN=['С','Л','Б','К','Т','Ч','Л','С','В','Ж','Л','Г'];
+    for(var m=0;m<12;m++){
+      var u=mk('u',m<9?'done':'',MN[m]);   // 9 залікових, 3 попереду
+      u.style.transitionDelay=(0.9+m*0.07).toFixed(2)+'s';
+      yr.appendChild(u);
+    }
+  }
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('on');io.unobserve(x.target)}});
+  },{threshold:.4});
+  if(mon)io.observe(mon);
+  if(yr)io.observe(yr);
 })();
 </script>
 </body>
