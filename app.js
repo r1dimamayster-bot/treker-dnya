@@ -1995,7 +1995,7 @@ function accShareData() {
   return { lv, achN };
 }
 function accInsigniaSvg(idx, w, h) {
-  if (typeof rankInsignia !== 'function') return '';
+  if (typeof rankInsignia !== 'function' || !rankInsignia(idx)) return '';   // рекрут — чистий погон, рамка не потрібна
   const col = typeof rankColor === 'function' ? rankColor(idx) : '#a9c83a';
   return `<svg width="${w}" height="${h}" viewBox="0 0 70 96" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="62" height="88" rx="8" fill="#1c2418" stroke="${col}" stroke-width="3"/>${rankInsignia(idx)}</svg>`;
 }
@@ -2044,18 +2044,19 @@ async function accSharePng() {
   const sd = accShareData();
   let rankY = 1030;
   if (rk) {
-    // шеврон зліва від звання
-    try {
-      const svg = accInsigniaSvg(rk.idx, 70, 96);
-      const im = await new Promise((res, rej) => {
-        const i2 = new Image();
-        i2.onload = () => res(i2); i2.onerror = rej;
-        i2.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
-      });
-      x.drawImage(im, 540 - 46 - 150, rankY - 62, 92, 126);
-    } catch {}
+    const svg = accInsigniaSvg(rk.idx, 70, 96);
+    if (svg) {
+      try {
+        const im = await new Promise((res, rej) => {
+          const i2 = new Image();
+          i2.onload = () => res(i2); i2.onerror = rej;
+          i2.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+        });
+        x.drawImage(im, 540 - 46 - 150, rankY - 62, 92, 126);
+      } catch {}
+    }
     x.fillStyle = rcol; x.font = '800 46px system-ui, sans-serif';
-    x.fillText((typeof rankOf === 'function' ? rankOf(rk.idx) : '').toUpperCase(), 540 + 60, rankY);
+    x.fillText((typeof rankOf === 'function' ? rankOf(rk.idx) : '').toUpperCase(), svg ? 540 + 60 : 540, rankY);
   }
   if (sd.lv) {
     x.fillStyle = '#d5f24e'; x.font = '700 34px system-ui, sans-serif';
