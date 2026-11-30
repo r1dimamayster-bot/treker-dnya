@@ -2156,6 +2156,7 @@ function openAccEdit() {
     <div class="acc-block">
       <div class="acc-bh">⚙ Керування</div>
       <div class="acc-mng">
+        <button class="btn ghost sm" data-action="tour-again" title="Пройти ознайомчий тур ще раз — з усіма новинками">🎓 Навчання ще раз</button>
         <button class="btn ghost sm" data-action="acc-exit-site">🚪 Вийти на сайт</button>
         <button class="btn ghost danger-t sm" data-action="new-game" title="скинути весь прогрес — про завдання спитає окремо">↻ Нова гра</button>
       </div>
@@ -3668,6 +3669,11 @@ document.addEventListener('click', async e => {
   else if (a === 'acc-switch') openAccEdit();
   else if (a === 'acc-exit-site') { if (_saveTimer) _saveNow(); location.href = 'index.html'; }
   else if (a === 'acc-share') accSharePng()
+  else if (a === 'tour-again') {
+    document.getElementById('modalBackdrop').hidden = true;
+    const g = G(); g.tourDone = 0; save();
+    setTimeout(() => openTour(0), 150);
+  }
   else if (a === 'acc-rate') {
     window.open(IG_URL, '_blank', 'noopener');
     if (typeof gToast === 'function') gToast('💬', 'Дякуємо за оцінку ' + (+t.dataset.v || 5) + '/5!', 'напиши її в дірект — ми читаємо все');
