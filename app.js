@@ -146,28 +146,23 @@ function save() {
 }
 window.addEventListener('pagehide', () => { if (_saveTimer) _saveNow(); if (typeof cloudPushNow === 'function') cloudPushNow(); });
 
-/* індикатор стану збереження/синхронізації у хедері */
+/* індикатор стану збереження у хедері: зелена крапка — все збережено, оранжева — процес/помилка */
 function syncBadge(state) {
   const el = document.getElementById('syncBadge');
   if (!el) return;
   const cloud = typeof cloudOn === 'function' && cloudOn();
-  const M = {
-    saving:  ['💾', 'збереження…', ''],
-    saved:   ['✓', 'збережено', 'dim'],
-    syncing: ['☁', 'синхронізація…', ''],
-    synced:  ['☁✓', 'синхронізовано', 'dim'],
-    error:   ['⚠', 'лише локально', 'err'],
-    hidden:  ['', '', ''],
-  };
-  const m = M[state] || M.hidden;
   if (state === 'saved' && cloud) return syncBadge('syncing');   // хмарний юзер — локальний save це лише половина справи
-  el.innerHTML = m[0] + ' ' + m[1];
-  el.className = 'sync-badge ' + m[2];
-  el.hidden = state === 'hidden' || (!cloud && state === 'synced');
-  el.title = state === 'error'
-    ? 'Хмара недоступна або не ввійшов через Google — дані в безпеці локально, синхронізується при наступній зміні'
-    : state === 'synced' ? 'Прогрес у хмарі — доступний з будь-якого пристрою'
-    : state === 'saved' ? 'Дані збережені на цьому пристрої' : '';
+  const ok = state === 'saved' || state === 'synced';
+  el.hidden = false;
+  el.classList.toggle('ok', ok);
+  el.classList.toggle('pend', !ok);
+  el.title = {
+    saving:  'Зберігаю…',
+    saved:   'Збережено на цьому пристрої',
+    syncing: 'Синхронізую з хмарою…',
+    synced:  'Синхронізовано з хмарою — прогрес доступний з будь-якого пристрою',
+    error:   'Хмара недоступна — дані в безпеці локально, синхронізується пізніше',
+  }[state] || '';
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden && _saveTimer) _saveNow(); });
 
@@ -512,7 +507,7 @@ function renderNav() {
   if (hr && !document.getElementById('themeBtn'))
     hr.insertAdjacentHTML('afterbegin', '<button class="wbtn ico" id="themeBtn" data-action="theme">🎨</button>');
   if (hr && !document.getElementById('syncBadge'))
-    hr.insertAdjacentHTML('afterbegin', '<span class="sync-badge dim" id="syncBadge" hidden></span>');
+    hr.insertAdjacentHTML('afterbegin', '<span class="sync-dot pend" id="syncBadge" hidden><i class="sdot"></i></span>');
   const tb = document.getElementById('themeBtn');
   if (tb) {
     const tm = THEME_META[S.game.theme] || THEME_META.light;
