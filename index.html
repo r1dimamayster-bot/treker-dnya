@@ -648,7 +648,6 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
 
 
 /* fxscroll: власне світле тло-стрічка з пір'яними краями — секція не залежить від морфингу */
-.fxscroll{background:linear-gradient(180deg,transparent 0,#b3a071 340px,#a8966a calc(100% - 340px),transparent 100%)}
 /* весь дрібний текст — темний */
 .fxv-cap span{color:#2e3620 !important}
 .fxv-hmleg{color:#2e3620 !important}
@@ -1007,22 +1006,23 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
 
 <script>
 /* ---------- морфинг теми при скролі: біла → салатова → темна ---------- */
-const ZONES = [                            // ключові кольори фону по ходу сторінки
-  [247, 249, 242],   // біла
-  [190, 172, 132],   // світло-коричнева — поле/хакі
-  [76, 78, 52],      // темно-оливкова — перехідний щабель
-  [16, 21, 14]       // темна
+const ZONES = [                            // контрольні точки фону: [позиція f, колір]
+  [0.00, [247, 249, 242]],   // біла — герой
+  [0.15, [190, 172, 132]],   // світло-коричнева — початок фіч
+  [0.56, [168, 150, 106]],   // коричнева тримається всю секцію фіч
+  [0.82, [76, 78, 52]],      // темно-оливкова — вітрина, філософія
+  [1.00, [16, 21, 14]]       // темна — фінал
 ];
 function lerp(a, b, t) { return a + (b - a) * t; }
 function themeMorph() {
   const max = document.documentElement.scrollHeight - innerHeight;
   const fr = max > 0 ? Math.min(1, scrollY / max) : 0;   // 0..1 внизу сторінки
   const f = Math.pow(fr, 0.72);   // темнішає раніше — низ сторінки рівномірно темний
-  const seg = f * (ZONES.length - 1);
-  const zi = Math.min(ZONES.length - 2, Math.floor(seg));
-  const tr = seg - zi;
-  const t = tr * tr * (3 - 2 * tr);   // smoothstep — плавний розгін і гальмування кольору
-  const c = ZONES[zi].map((v, k) => Math.round(lerp(v, ZONES[zi + 1][k], t)));
+  let zi = 0;
+  while (zi < ZONES.length - 2 && f > ZONES[zi + 1][0]) zi++;
+  const tr = Math.max(0, Math.min(1, (f - ZONES[zi][0]) / (ZONES[zi + 1][0] - ZONES[zi][0])));
+  const tt = tr * tr * (3 - 2 * tr);   // smoothstep — плавний розгін і гальмування кольору
+  const c = ZONES[zi][1].map((v, k) => Math.round(lerp(v, ZONES[zi + 1][1][k], tt)));
   document.body.style.background = `rgb(${c[0]},${c[1]},${c[2]})`;
   document.body.classList.toggle('z-dark', f > 0.3);   // темна зона — перемикає текстові кольори
 }
