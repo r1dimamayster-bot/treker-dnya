@@ -1781,3 +1781,28 @@ body.sand .check.on{background:var(--dark);border-color:var(--dark);color:var(--
 body.sand .qday-bd .dc-day{background:rgba(255,255,255,.055);border-color:rgba(232,201,92,.22);color:#e8ddba}
 body.sand .qday-bd .dc-day.good, body.sand .qday-bd .dc-day.mid,
 body.sand .qday-bd .dc-day.bad, body.sand .qday-bd .dc-day.pz{background:rgba(255,255,255,.055)}
+
+/* таймер на рядку завдання — праворуч */
+.tmr-row{display:inline-flex;align-items:center;gap:6px;margin-left:8px;padding:4px 8px;border-radius:999px;
+  background:#fdf3e0;border:1px solid #edd9ae;font-weight:700;font-variant-numeric:tabular-nums}
+.tmr-row .tmr-cnt{font-style:normal;font-size:12.5px;color:#8a6d1e}
+.tmr-row b{cursor:pointer;color:#b04030;font-size:12px;padding:0 2px;border-radius:50%}
+.tmr-row b:hover{transform:scale(1.2)}
+body.dark .tmr-row{background:#3a3520;border-color:#6a5a2e}
+body.dark .tmr-row .tmr-cnt{color:#e8c86a}
+
+/* повноекранне сповіщення таймера */
+.tmr-alarm-bd{position:fixed;inset:0;z-index:9800;display:grid;place-items:center;
+  background:rgba(15,18,10,.88);backdrop-filter:blur(8px);animation:tmrAIn .3s ease}
+.tmr-alarm-bd[hidden]{display:none}
+@keyframes tmrAIn{from{opacity:0}to{opacity:1}}
+.tmr-alarm-in{text-align:center;animation:tmrAPop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes tmrAPop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
+.tmr-alarm-ico{font-size:88px;animation:tmrRing 1s ease-in-out infinite}
+@keyframes tmrRing{0%,100%{transform:rotate(0)}20%{transform:rotate(14deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-6deg)}}
+.tmr-alarm-t{font-size:clamp(30px,5vw,46px);font-weight:800;color:#f0d98c;margin-top:14px;letter-spacing:.01em}
+.tmr-alarm-l{font-size:clamp(16px,2.4vw,22px);color:#c9b476;margin:12px 0 30px;max-width:480px}
+@media(prefers-reduced-motion:reduce){.tmr-alarm-ico{animation:none}}
+
+/* категорії в менеджері — лічильник завдань притиснутий до кнопок */
+.tm-cats .manage-row .grow{text-align:right}

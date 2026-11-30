@@ -622,7 +622,8 @@ function vToday() {
                return `<span class="w-badge xp" title="принесло +${Math.round(earned)}% дня${bonus ? ` +${bonus}% бонус` : ''}${isQ ? ' · квест ×2' : ''}">+${Math.round(earned)}%${bonus ? `<i class="bn">+${bonus}</i>` : ''}</span>`; })()
             : fail ? `<span class="w-badge fb" title="штраф за ${ts.slice(0, ts.indexOf(t) + 1).filter(x => entry(ds, x.id)?.fail).length}-й провал">−${Math.min(3, 0.5 + ts.slice(0, ts.indexOf(t) + 1).filter(x => entry(ds, x.id)?.fail).length * 0.5)}%</span>`
                  : `<span class="w-badge" title="максимум завдання">${t.w * 10 + (t.prio || 3) * 10}%</span>`}</td>
-      <td>${t.metric && e?.value != null ? `<span class="muted" title="результат">${e.value} ${esc(t.metric.unit)}</span>` : ''}</td>
+      <td>${t.metric && e?.value != null ? `<span class="muted" title="результат">${e.value} ${esc(t.metric.unit)}</span>` : ''}
+        ${S.timer && S.timer.taskId === t.id ? `<span class="tmr-row" title="таймер цієї задачі — ✕ щоб зупинити"><i class="tmr-cnt" data-tmrrow>--:--</i><b data-action="timer-stop" title="зупинити таймер">✕</b></span>` : ''}</td>
     </tr>`;
   }).join('');
 
@@ -2343,6 +2344,26 @@ function checkAlarms() {
   if (changed) save();
 }
 
+/* повноекранне сповіщення про завершення таймера */
+function timerAlarm(label) {
+  let bd = document.getElementById('tmrAlarmBd');
+  if (!bd) {
+    bd = document.createElement('div');
+    bd.id = 'tmrAlarmBd';
+    bd.className = 'tmr-alarm-bd';
+    document.body.appendChild(bd);
+  }
+  bd.innerHTML = `<div class="tmr-alarm-in">
+    <div class="tmr-alarm-ico">⏰</div>
+    <div class="tmr-alarm-t">Час вийшов!</div>
+    <div class="tmr-alarm-l">${esc(label)}</div>
+    <button class="btn lime" data-action="timer-alarm-ok" style="padding:14px 44px;font-size:15px">Зрозуміло</button>
+  </div>`;
+  bd.hidden = false;
+  bd.onclick = e => { if (e.target === bd || e.target.closest('[data-action="timer-alarm-ok"]')) bd.hidden = true; };
+  try { beep(); setTimeout(beep, 350); setTimeout(beep, 700); } catch {}
+}
+
 /* ================= помодоро / фокус-сесії =================
    S.timer = {label, taskId, mode:'focus'|'break', cycle, total, left, end, running}
    — поля label/total/left/end/running сумісні з timer_widget.html.
@@ -2633,7 +2654,7 @@ function openTasksMgr() {
   const catRows = Object.entries(CATS).map(([k, c]) => {
     const n = S.tasks.filter(t => t.cat === k).length;
     const cl = catLevel(k);
-    return `<div class="manage-row cat-row">
+    return `<div class="manage-row">
       <span class="cat-chip" style="${catStyle(k)}">${esc(c.n)}</span><i class="clvl" title="рівень ${cl.lvl} · ${fmtNum(cl.xp)} XP · наступний за ${fmtNum(cl.next)} XP">р${cl.lvl}</i>
       <div class="grow"><div class="t-sub">${n} завд.</div></div>
       <button class="btn ghost sm" data-action="cat-ren" data-id="${k}" title="перейменувати категорію">✎</button>
@@ -3584,7 +3605,53 @@ document.addEventListener('click', async e => {
   else if (a === 'win-close') { try { window.pywebview.api.win_close(); } catch {} }
   else if (a === 'widget') { try { window.pywebview.api.open_widget(); } catch {} }
   else if (a === 'panel-open') { try { window.pywebview.api.open_panel(S.ui.tab); } catch {} }
-  else if (a === 'timer-open') { try { window.pywebview.api.open_timer(); } catch {} }
+  else if (a === 'timer-open') {
+    if (hasPy()) { try { window.pywebview.api.open_timer(); } catch {} }
+    else if (S.timer) {
+      const t = S.timer;
+      const lf = t.running ? Math.max(0, (t.end - Date.now()) / 1000) : (t.left || 0);
+      const mmss = `${String(Math.floor(lf / 60)).padStart(2, '0')}:${String(Math.floor(lf % 60)).padStart(2, '0')}`;
+      const kind = t.mode === 'focus' ? `🍅 фокус, цикл ${t.cycle || 1}` : t.mode === 'break' ? '☕ перерва' : '⏱ таймер';
+      const m = document.getElementById('modal');
+      m.classList.remove('wide');
+      m.innerHTML = `<h3>${kind}</h3>
+        <div style="text-align:center;padding:8px 0 4px">
+          <div style="font-size:15px;font-weight:600;margin-bottom:4px">${esc(t.label || 'Таймер')}</div>
+          <div style="font-size:44px;font-weight:800;letter-spacing:2px;font-variant-numeric:tabular-nums">${mmss}</div>
+          <div class="muted" style="margin-top:2px">${t.running ? 'йде зараз' : 'на паузі'}</div>
+        </div>
+        <div class="modal-actions" style="justify-content:center;gap:10px">
+          <button class="btn ghost" data-action="timer-pause">${t.running ? '⏸ Пауза' : '▶ Продовжити'}</button>
+          <button class="btn danger" data-action="timer-stop">✕ Зупинити</button>
+        </div>
+        <div class="modal-actions"><button class="btn" data-action="close-modal">Закрити</button></div>`;
+      document.getElementById('modalBackdrop').hidden = false;
+    } else if (typeof gToast === 'function') gToast('⏱', 'Таймер не запущений', 'натисни ⏱ біля завдання, щоб увімкнути');
+  }
+  else if (a === 'timer-pause') {
+    const t = S.timer;
+    if (t) {
+      if (t.running) { t.left = Math.max(0, (t.end - Date.now()) / 1000); t.running = false; }
+      else { t.end = Date.now() + (t.left || 0) * 1000; t.running = true; }
+      save();
+    }
+    document.getElementById('modalBackdrop').hidden = true;
+    render();
+  }
+  else if (a === 'timer-stop') {
+    if (S.timer) {
+      // помодоро-фокус зупинений достроково — залікуємо витрачені хвилини (логіка в pomoTick через snap)
+      const t = S.timer;
+      if (t.mode === 'focus') {
+        const remain = t.running ? Math.max(0, (t.end - Date.now()) / 1000) : (t.left || 0);
+        const elapsed = ((t.total || 0) - remain) / 60;
+        if (elapsed >= 1) creditFocus(elapsed, focusDs(t));
+      }
+      S.timer = null; lastTimerSnap = null;
+      save(); render();
+    }
+    document.getElementById('modalBackdrop').hidden = true;
+  }
   else if (a === 'timer-start') {
     const t = S.tasks.find(x => x.id === el.dataset.id);
     if (!t) return;
@@ -4086,12 +4153,24 @@ function enterAccount(id) {
     setInterval(() => { if (!document.hidden) { S.appTime = (S.appTime || 0) + 60; save(); } }, 60000);
     setInterval(() => {   // живий відлік таймера у стрічці + помодоро-фази
       pomoTick();
-      const el2 = document.getElementById('gsTimer');
-      if (el2 && S.timer) {
-        const lf = S.timer.running ? Math.max(0, (S.timer.end - Date.now()) / 1000) : (S.timer.left || 0);
-        const pre = S.timer.mode === 'focus' ? '🍅 ' : S.timer.mode === 'break' ? '☕ ' : '⏱ ';
-        el2.textContent = S.timer.running && lf <= 0 ? '⏰ час!'
-          : `${pre}${String(Math.floor(lf / 60)).padStart(2, '0')}:${String(Math.floor(lf % 60)).padStart(2, '0')}`;
+      const t = S.timer;
+      if (t) {
+        const lf = t.running ? Math.max(0, (t.end - Date.now()) / 1000) : (t.left || 0);
+        const txt = t.running && lf <= 0 ? '⏰ час!'
+          : `${String(Math.floor(lf / 60)).padStart(2, '0')}:${String(Math.floor(lf % 60)).padStart(2, '0')}`;
+        const el2 = document.getElementById('gsTimer');
+        if (el2) {
+          const pre = t.mode === 'focus' ? '🍅 ' : t.mode === 'break' ? '☕ ' : '⏱ ';
+          el2.textContent = txt === '⏰ час!' ? txt : pre + txt;
+        }
+        const el3 = document.querySelector('[data-tmrrow]');   // відлік на самому завданні
+        if (el3) el3.textContent = txt;
+        // простий таймер (без помодоро-режиму) добіг кінця → повноекранне сповіщення
+        if (!t.mode && t.running && t.end - Date.now() <= 0) {
+          t.running = false; t.left = 0;
+          save();
+          timerAlarm(t.label || 'Таймер');
+        }
       }
     }, 1000);
   }
