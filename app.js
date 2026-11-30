@@ -2131,7 +2131,7 @@ function openAccEdit() {
         <span class="shc-rank" style="color:${rcol}">${rk && typeof rankOf === 'function' ? rankOf(rk.idx) : ''}</span>
         <div class="shc-stats">
           <div><b>${n}</b><span>днів історії</span></div>
-          <div><b>${doneM}</b><span>завдань виконано</span></div>
+          <div><b>${done}</b><span>завдань виконано</span></div>
           <div><b>${si.n}</b><span>днів серії ≥80%</span></div>
         </div>
         <div class="shc-foot">🌱 Трекер дня</div>
