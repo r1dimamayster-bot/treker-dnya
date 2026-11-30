@@ -2,8 +2,8 @@
    Налаштування — див. SETUP-AUTH.md. Якщо ключі не заповнені — модуль тихо вимкнений
    і застосунок працює у повністю локальному режимі (localStorage). */
 
-const SUPA_URL = 'https://YOUR-PROJECT.supabase.co';
-const SUPA_KEY = 'YOUR-ANON-KEY';
+const SUPA_URL = 'https://fppjzvlisozfooglzigb.supabase.co';
+const SUPA_KEY = 'sb_publishable_AaY60KROUrWzpcq6ucSnCw_FcxHKOpN';
 
 let supa = null, supaUser = null, _cloudPushTimer = null, _supaLoading = null;
 
