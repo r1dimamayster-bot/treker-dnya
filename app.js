@@ -4111,6 +4111,10 @@ function showAccPicker(first = false, back = false) {
       <button class="acc-card acc-new" data-action="acc-new"><div class="acc-ph">+</div><b>Новий акаунт</b><span class="acc-sub">почати з нуля</span></button>
     </div>
     <button class="btn ghost sm" data-action="acc-import" style="margin-top:14px;width:100%;justify-content:center">📥 Імпорт акаунта з файлу</button>
+    <div class="muted" style="margin-top:16px;font-size:11px;text-align:center;opacity:.75">
+      <a href="privacy.html" style="color:inherit" target="_blank">Конфіденційність</a> ·
+      <a href="terms.html" style="color:inherit" target="_blank">Умови використання</a> ·
+      дані — лише на цьому пристрої</div>
     ${back ? '<button class="btn ghost" data-action="acc-cancel" style="margin-top:10px">Скасувати</button>' : ''}`;
   document.getElementById('accBackdrop').hidden = false;
 }

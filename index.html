@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Трекер дня — гра твого розвитку</title>
 <meta name="description" content="Перетвори свій день на гру: завдання, звання від Рекрута до Генерала, серії, досягнення, мрії й статистика.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Трекер дня — гра твого розвитку">
+<meta property="og:description" content="Дисципліна без насилля над собою: звання від Рекрута до Нескореного Світла, серії, щити, мрії. День за днем — рік за роком.">
+<meta property="og:image" content="icon-512.png">
+<meta property="og:locale" content="uk_UA">
+<meta name="theme-color" content="#10150a">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -284,6 +290,11 @@ body.z-dark .auth-side p{color:#9aa78d}
 body.z-dark .perk{color:#c6cfba}
 body
 footer{border-top:1px solid var(--line);padding:28px 0 34px;text-align:center;color:#8b9578;font-size:12px;line-height:1.8;transition:.6s}
+.ft-brand{margin-bottom:10px}
+.ft-links{display:flex;gap:22px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.ft-links a{color:#8b9977;text-decoration:none;font-size:12.5px;transition:color .15s}
+.ft-links a:hover{color:#d5f24e}
+.ft-copy{font-size:11px;color:#5c6850}
 body.z-dark footer{border-top-color:rgba(255,255,255,.09);color:#5c6850}
 
 
@@ -707,7 +718,7 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
 <script>
 /* автолікування кешу: версія sw.js не збігається — стираємо все й перезавантажуємо */
 (async () => {
-  const VER = 140;
+  const VER = 141;
   try {
     const txt = await fetch('sw.js?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
     const m = txt.match(/td-web-v(\d+)/);
@@ -1011,12 +1022,17 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
 
 <footer>
   <div class="wrap">
-    <img src="logo.svg" alt="" style="width:22px;height:22px;border-radius:6px;vertical-align:-5px;margin-right:4px"> <b>Трекер дня</b> — гра твого розвитку · зроблено з дисципліною й любов'ю до маленьких перемог<br>
-    дані зберігаються лише на твоєму пристрої
+    <div class="ft-brand"><img src="logo.svg" alt="" style="width:22px;height:22px;border-radius:6px;vertical-align:-5px;margin-right:4px"> <b>Трекер дня</b> — гра твого розвитку · зроблено з дисципліною й любов'ю до маленьких перемог</div>
+    <div class="ft-links">
+      <a href="privacy.html">Конфіденційність</a>
+      <a href="terms.html">Умови використання</a>
+      <a href="mailto:support@trekerdnya.ua">support@trekerdnya.ua</a>
+    </div>
+    <div class="ft-copy">© 2025 Трекер дня · дані зберігаються лише на твоєму пристрої</div>
   </div>
 </footer>
 
-<script src="cloud.js?v=140"></script>
+<script src="cloud.js?v=141"></script>
 <script>
 /* ---------- морфинг теми при скролі: біла → салатова → темна ---------- */
 const ZONES = [                            // контрольні точки фону: [позиція f, колір]

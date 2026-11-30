@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /app.html
+
+# TODO: коли буде домен — розкоментувати й вписати його
+# Sitemap: https://твій-домен/sitemap.xml
