@@ -103,6 +103,7 @@ async function cloudPull() {
 
 function cloudPush() {
   if (!supaUser) return;
+  if (typeof syncBadge === 'function') syncBadge('syncing');
   if (_cloudPushTimer) return;   // таймер уже йде — НЕ перезапускаємо, інакше серія змін ніколи не пушиться
   _cloudPushTimer = setTimeout(cloudPushNow, 2000);   // батчимо серії змін
 }
@@ -117,6 +118,12 @@ async function cloudPushNow() {
     const { error } = await supa.from('user_data').upsert(
       { user_id: supaUser.id, data: JSON.parse(json), updated_at: new Date().toISOString() },
       { onConflict: 'user_id' });
-    if (error) console.warn('[cloud] помилка запису:', error.message || error);
-  } catch (e) { console.warn('[cloud] push не вдався:', e); }
+    if (error) {
+      console.warn('[cloud] помилка запису:', error.message || error);
+      if (typeof syncBadge === 'function') syncBadge('error');
+    } else if (typeof syncBadge === 'function') syncBadge('synced');
+  } catch (e) {
+    console.warn('[cloud] push не вдався:', e);
+    if (typeof syncBadge === 'function') syncBadge('error');
+  }
 }

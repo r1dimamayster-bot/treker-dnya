@@ -133,16 +133,42 @@ function _saveNow() {
     } catch {}
   }
   else localStorage.setItem(LS_KEY, json);
+  syncBadge('saved');
   if (typeof cloudPush === 'function') cloudPush();   // хмарна синхронізація (якщо увійшли)
   if (window.Game && Game.onChange) { try { Game.onChange(); } catch (e) {} }
 }
 function save() {
   if (!ACC.current) return;
   bumpDataRev();                   // дані змінились → кеші обчислень недійсні
+  syncBadge('saving');
   if (_saveTimer) return;          // зміни коалесуються — запис раз на ~1.2 с
   _saveTimer = setTimeout(_saveNow, 1200);
 }
 window.addEventListener('pagehide', () => { if (_saveTimer) _saveNow(); if (typeof cloudPushNow === 'function') cloudPushNow(); });
+
+/* індикатор стану збереження/синхронізації у хедері */
+function syncBadge(state) {
+  const el = document.getElementById('syncBadge');
+  if (!el) return;
+  const cloud = typeof cloudOn === 'function' && cloudOn();
+  const M = {
+    saving:  ['💾', 'збереження…', ''],
+    saved:   ['✓', 'збережено', 'dim'],
+    syncing: ['☁', 'синхронізація…', ''],
+    synced:  ['☁✓', 'синхронізовано', 'dim'],
+    error:   ['⚠', 'лише локально', 'err'],
+    hidden:  ['', '', ''],
+  };
+  const m = M[state] || M.hidden;
+  if (state === 'saved' && cloud) return syncBadge('syncing');   // хмарний юзер — локальний save це лише половина справи
+  el.innerHTML = m[0] + ' ' + m[1];
+  el.className = 'sync-badge ' + m[2];
+  el.hidden = state === 'hidden' || (!cloud && state === 'synced');
+  el.title = state === 'error'
+    ? 'Хмара недоступна або не ввійшов через Google — дані в безпеці локально, синхронізується при наступній зміні'
+    : state === 'synced' ? 'Прогрес у хмарі — доступний з будь-якого пристрою'
+    : state === 'saved' ? 'Дані збережені на цьому пристрої' : '';
+}
 document.addEventListener('visibilitychange', () => { if (document.hidden && _saveTimer) _saveNow(); });
 
 /* ================= утиліти ================= */
@@ -485,6 +511,8 @@ function renderNav() {
   const hr = document.querySelector('.hero-rgt');
   if (hr && !document.getElementById('themeBtn'))
     hr.insertAdjacentHTML('afterbegin', '<button class="wbtn ico" id="themeBtn" data-action="theme">🎨</button>');
+  if (hr && !document.getElementById('syncBadge'))
+    hr.insertAdjacentHTML('afterbegin', '<span class="sync-badge dim" id="syncBadge" hidden></span>');
   const tb = document.getElementById('themeBtn');
   if (tb) {
     const tm = THEME_META[S.game.theme] || THEME_META.light;
@@ -4053,6 +4081,7 @@ function enterAccount(id) {
   }
   save();
   render();
+  if (typeof cloudOn === 'function' && cloudOn()) syncBadge('synced');
   // вступний тур видалено — повернемо переробленим пізніше
   if (!enterAccount._iv) {
     enterAccount._iv = true;
