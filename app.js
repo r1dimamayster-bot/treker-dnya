@@ -3673,6 +3673,24 @@ document.addEventListener('click', async e => {
     if (typeof gToast === 'function') gToast('💬', 'Дякуємо за оцінку ' + (+t.dataset.v || 5) + '/5!', 'напиши її в дірект — ми читаємо все');
   }
   else if (a === 'install-app') {
+    const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (ios) {
+      const m = document.getElementById('modal');
+      m.classList.remove('wide', 'accwide');
+      m.innerHTML = '<h3>🖥 Трекер на екрані «Додому»</h3>' +
+        '<div style="line-height:1.7;font-size:14px">' +
+        '<p>Apple не дозволяє сайтам ставити іконки автоматично, але це займає 20 секунд вручну:</p>' +
+        '<ol style="padding-left:20px;margin:10px 0">' +
+        '<li>Відкрий сайт у <b>Safari</b> (саме в ньому — в Chrome на iPhone цього немає)</li>' +
+        '<li>Натисни кнопку <b>Поділитись</b> — квадратик зі стрілкою вгору внизу екрана</li>' +
+        '<li>Прокруть вниз і обери <b>«На екран “Додому”»</b> / <b>Add to Home Screen</b></li>' +
+        '<li>Натисни <b>«Додати»</b> — іконка з’явиться поруч з іншими застосунками</li>' +
+        '</ol>' +
+        '<p class="muted" style="font-size:12px">Відкриватиметься на весь екран без браузера, а оновлення приходитимуть автоматично — нічого перевстановлювати не треба.</p></div>' +
+        '<div class="modal-actions"><button class="btn lime" data-action="close-modal">Зрозуміло</button></div>';
+      document.getElementById('modalBackdrop').hidden = false;
+      return;
+    }
     if (deferredInstall) {
       deferredInstall.prompt();
       deferredInstall.userChoice.then(c => {
