@@ -1984,32 +1984,56 @@ function openAccEdit() {
   const n = Object.keys(S.log || {}).length;
   const m = document.getElementById('modal');
   m.classList.remove('wide');
+  const si = (typeof streakInfo === 'function') ? streakInfo() : { n: streakDays() };
+  const rk = (typeof rankInfo === 'function') ? rankInfo() : null;
+  const rcol = rk && typeof rankColor === 'function' ? rankColor(rk.idx) : '#a9c83a';
+  const done = Object.values(S.log || {}).reduce((a, d) =>
+    a + Object.values(d.tasks || {}).filter(e => e.done).length, 0);
+  const meta = [p.bday ? 'нар. ' + p.bday.split('-').reverse().join('.') + accAge(p.bday) : '',
+    n ? n + ' дн. історії' : ''].filter(Boolean).join(' · ');
   m.innerHTML = `<h3>Акаунт</h3>
-    <div class="acc-head">
+    <div class="acc-hero">
       <span class="acc-ph">${p.photo ? `<img src="${p.photo}">` : '🧍'}</span>
-      <div>
-        <b class="acc-head-name">${esc(p.name || 'Мій акаунт')}</b>
-        <div class="muted">${[p.bday ? 'нар. ' + p.bday.split('-').reverse().join('.') + accAge(p.bday) : '',
-          n ? n + ' дн. історії' : '', p.pw ? '🔒 захищено' : 'без пароля'].filter(Boolean).join(' · ')}</div>
+      <div class="acc-hero-mid">
+        <b>${esc(p.name || 'Мій акаунт')}</b>
+        <span>${esc(meta) || 'профіль'}</span>
+      </div>
+      ${rk ? `<span class="acc-hero-rank" style="color:${rcol}">${typeof rankOf === 'function' ? rankOf(rk.idx) : ''}</span>` : ''}
+    </div>
+    <div class="acc-stats">
+      <div class="acc-stat"><b>${n}</b><span>днів історії</span></div>
+      <div class="acc-stat"><b>${done}</b><span>виконано завдань</span></div>
+      <div class="acc-stat"><b>${si.n}</b><span>днів серії ≥80%</span></div>
+    </div>
+    <div class="acc-block">
+      <div class="acc-bh">🔒 Захист ${p.pw ? '<i class="acc-tag on">пароль увімкнено</i>' : '<i class="acc-tag">без пароля</i>'}</div>
+      ${p.pw
+        ? `<div class="f-row"><label>Поточний пароль</label>
+            <input type="password" id="accCurPw" class="acc-in" placeholder="поточний пароль" autocomplete="current-password"></div>`
+        : `<div class="muted" style="margin:2px 0 10px">Акаунт відкривається без запиту — можеш встановити пароль нижче.</div>`}
+      <div class="f-row"><label>Новий пароль</label>
+        <input type="password" id="accNewPw" class="acc-in" placeholder="залиш порожнім, щоб не змінювати" autocomplete="new-password"></div>
+      <div class="acc-err" id="accEditErr" hidden></div>
+      <div class="acc-pw-row">
+        ${p.pw ? '<button class="btn ghost danger-t" data-action="acc-pw-del">Видалити пароль</button>' : ''}
+        <button class="btn" data-action="acc-pw-save">Зберегти пароль</button>
       </div>
     </div>
-    <div class="acc-sec">Захист</div>
-    ${p.pw
-      ? `<div class="f-row"><label>Поточний пароль</label>
-          <input type="password" id="accCurPw" class="acc-in" placeholder="поточний пароль" autocomplete="current-password"></div>`
-      : `<div class="muted" style="margin:2px 0 10px">Пароль не встановлено — акаунт відкривається без запиту.</div>`}
-    <div class="f-row"><label>Новий пароль</label>
-      <input type="password" id="accNewPw" class="acc-in" placeholder="залиш порожнім, щоб не змінювати" autocomplete="new-password"></div>
-    <div class="acc-err" id="accEditErr" hidden></div>
-    <div class="acc-pw-row">
-      ${p.pw ? '<button class="btn ghost danger-t" data-action="acc-pw-del">Видалити пароль</button>' : ''}
-      <button class="btn" data-action="acc-pw-save">Зберегти пароль</button>
+    <div class="acc-block">
+      <div class="acc-bh">☁ Хмарна синхронізація ${cloudOn() ? '<i class="acc-tag on">увімкнено</i>' : ''}</div>
+      ${cloudOn()
+        ? `<div class="acc-cloud"><span class="acc-cloud-em">☁ ${esc(supaUser.email || 'Google-акаунт')}</span>
+            <span class="muted">синхронізується між пристроями</span>
+            <button class="btn ghost sm" data-action="cloud-out">вийти з Google</button></div>`
+        : `<div class="acc-cloud"><span class="muted">Дані лише на цьому пристрої. Увійди — і прогрес синхронізується між телефоном і комп'ютером.</span>
+            <button class="btn ghost sm" data-action="cloud-in">🔵 Увійти через Google</button></div>`}
     </div>
-    ${cloudOn() ? `<div class="muted" style="margin:2px 0 10px">☁ ${esc(supaUser.email || 'Google-акаунт')} — синхронізується · <a href="#" data-action="cloud-out">вийти з Google</a></div>` : ''}
-    <div class="acc-sec">Керування</div>
-    <div class="acc-mng">
-      <button class="btn ghost sm" data-action="acc-exit-site">🚪 Вийти на сайт</button>
-      <button class="btn ghost danger-t sm" data-action="new-game" title="скинути весь прогрес — про завдання спитає окремо">↻ Нова гра</button>
+    <div class="acc-block">
+      <div class="acc-bh">⚙ Керування</div>
+      <div class="acc-mng">
+        <button class="btn ghost sm" data-action="acc-exit-site">🚪 Вийти на сайт</button>
+        <button class="btn ghost danger-t sm" data-action="new-game" title="скинути весь прогрес — про завдання спитає окремо">↻ Нова гра</button>
+      </div>
     </div>
     <div class="modal-actions">
       <button class="btn ghost" data-action="close-modal">Закрити</button>

@@ -1822,13 +1822,19 @@ body.dark .btn.ghost.sm.on{color:#171c12}
   border-radius:12px;margin-left:-12px;
   background:rgba(29,36,26,.96);color:#dde5d6;font:600 15px/1 inherit;font-family:inherit;
   box-shadow:3px 4px 14px rgba(20,26,18,.4);
-  overflow:hidden;white-space:nowrap;
+  overflow:visible;white-space:nowrap;
   transition:transform .18s ease,background .15s;
 }
 .side-dock .pill:hover{transform:translateX(-32px);background:rgba(43,53,37,.98)}
 .side-dock .pill.active:hover{transform:none;background:var(--lime)}
 .side-dock .pill .pi{flex:none;font-size:16px}
-.side-dock .pill .lbl{display:none}
+.side-dock .pill .lbl{
+  display:block;position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%);
+  background:rgba(20,26,18,.55);color:#eef3e6;padding:6px 12px;border-radius:9px;
+  font-size:12px;font-weight:700;opacity:0;pointer-events:none;white-space:nowrap;
+  transition:opacity .16s;margin:0;
+}
+.side-dock .pill:hover .lbl{opacity:1}
 .side-dock .pill.active{background:var(--lime);color:#171c12;margin-left:-48px;box-shadow:4px 5px 16px rgba(20,26,18,.45)}
 .side-dock .pill.active .pi{filter:none}
 .side-dock .side-dock .nav-sep{width:32px;height:1px;margin:3px 0 3px -5px;background:rgba(120,130,110,.5);border-radius:1px;align-self:flex-start}
@@ -1839,3 +1845,35 @@ body.dark .btn.ghost.sm.on{color:#171c12}
   .side-dock .pill:hover{transform:translateX(-28px)}
 }
 .rank-panel .rank-badge .rank-name,.rank-panel .rank-badge .rank-grp{display:none}
+
+/* ---------- вікно акаунта: багатий вигляд ---------- */
+.acc-hero{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;
+  background:linear-gradient(115deg,#39443a,#232b20);color:#eef3e6;margin-bottom:12px}
+.acc-hero .acc-ph{width:56px;height:56px;font-size:26px;display:grid;place-items:center;flex:none;
+  border-radius:16px;overflow:hidden;background:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
+.acc-hero .acc-ph img{width:100%;height:100%;object-fit:cover}
+.acc-hero-mid{flex:1;min-width:0}
+.acc-hero-mid b{font-size:17px;display:block;margin-bottom:2px}
+.acc-hero-mid span{font-size:12px;color:#b9c3b2}
+.acc-hero-rank{font-size:12px;font-weight:800;letter-spacing:.04em;flex:none}
+.acc-stats{display:flex;gap:10px;margin-bottom:14px}
+.acc-stat{flex:1;background:#f4f6ee;border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:center}
+.acc-stat b{font-size:18px;display:block;color:var(--ink)}
+.acc-stat span{font-size:10.5px;color:var(--muted)}
+.acc-block{background:#fbfbf7;border:1px solid var(--line);border-radius:16px;padding:12px 16px 14px;margin-bottom:12px}
+.acc-bh{font:700 12px inherit;color:var(--ink);letter-spacing:.02em;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.acc-tag{font-style:normal;font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;background:#eceee6;color:var(--muted)}
+.acc-tag.on{background:var(--lime);color:#171c12}
+.acc-cloud{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.acc-cloud .muted{flex:1;min-width:150px;font-size:12px}
+.acc-cloud-em{font-weight:600;font-size:13px}
+body.dark .acc-block{background:#23282d;border-color:#3a4147}
+body.dark .acc-bh{color:#e5eadf}
+body.dark .acc-stat{background:#23282d;border-color:#3a4147}
+body.dark .acc-stat b{color:#e5eadf}
+body.dark .acc-tag{background:#31383f}
+body.dark .acc-tag.on{background:var(--lime);color:#171c12}
+body.dark .side-dock .pill{background:rgba(64,76,60,.92);box-shadow:3px 4px 14px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.12)}
+body.dark .side-dock .pill:hover{background:rgba(82,96,75,.97)}
+body.dark .side-dock .pill.active{background:var(--lime);box-shadow:3px 4px 14px rgba(0,0,0,.5)}
+body.dark .side-dock .nav-sep{background:rgba(150,165,140,.4)}
