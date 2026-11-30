@@ -28,7 +28,7 @@
 /* автолікування кешу: якщо сторінку віддано зі старого кешу SW — стираємо все й перезавантажуємо.
    VER тримаємо синхронним із ?v= та td-web-v */
 (async () => {
-  const VER = 157;
+  const VER = 168;
   try {
     const t = await fetch('sw.js?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
     const m = t.match(/td-web-v(\d+)/);
