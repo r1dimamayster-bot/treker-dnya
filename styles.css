@@ -1814,35 +1814,34 @@ body.dark .btn.ghost.sm.on{color:#171c12}
 .panel-wrap{position:relative;width:min(1420px,100%)}
 .panel{width:100%;position:relative;z-index:2}
 .dock-wrap{position:absolute;left:0;top:0;bottom:0;width:0;z-index:1;padding-top:34px;pointer-events:none}
+.dock-wrap:hover{z-index:3}
 .side-dock{position:sticky;top:110px;display:flex;flex-direction:column;gap:7px;
   margin:0;padding:0;width:max-content;pointer-events:auto}
 .side-dock .pill{
   position:relative;display:flex;align-items:center;justify-content:flex-start;
   width:46px;height:48px;padding:0 0 0 13px;border:none;cursor:pointer;
-  border-radius:12px;margin-left:-12px;
+  border-radius:12px;margin-left:-7px;
   background:rgba(29,36,26,.96);color:#dde5d6;font:600 15px/1 inherit;font-family:inherit;
   box-shadow:3px 4px 14px rgba(20,26,18,.4);
-  overflow:visible;white-space:nowrap;
-  transition:transform .18s ease,background .15s;
+  overflow:hidden;white-space:nowrap;
+  transition:transform .18s ease,width .18s ease,background .15s;
 }
-.side-dock .pill:hover{transform:translateX(-32px);background:rgba(43,53,37,.98)}
-.side-dock .pill.active:hover{transform:none;background:var(--lime)}
+.side-dock .pill:hover{transform:translateX(-37px);width:132px;background:rgba(43,53,37,.98)}
+.side-dock .pill.active:hover{background:var(--lime)}
 .side-dock .pill .pi{flex:none;font-size:16px}
 .side-dock .pill .lbl{
-  display:block;position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%);
-  background:rgba(20,26,18,.55);color:#eef3e6;padding:6px 12px;border-radius:9px;
-  font-size:12px;font-weight:700;opacity:0;pointer-events:none;white-space:nowrap;
-  transition:opacity .16s;margin:0;
+  display:block;opacity:0;margin-left:10px;font-size:12.5px;font-weight:700;
+  white-space:nowrap;transition:opacity .14s .05s;
 }
-.side-dock .pill:hover .lbl{opacity:1}
+.side-dock .pill:hover .lbl{opacity:.85}
 .side-dock .pill.active{background:var(--lime);color:#171c12;margin-left:-48px;box-shadow:4px 5px 16px rgba(20,26,18,.45)}
 .side-dock .pill.active .pi{filter:none}
 .side-dock .side-dock .nav-sep{width:32px;height:1px;margin:3px 0 3px -5px;background:rgba(120,130,110,.5);border-radius:1px;align-self:flex-start}
 @media(max-width:880px){
   .dock-wrap{padding-top:24px}
   .side-dock{top:80px;gap:6px}
-  .side-dock .pill{width:40px;height:42px;padding-left:10px;margin-left:-10px}
-  .side-dock .pill:hover{transform:translateX(-28px)}
+  .side-dock .pill{width:40px;height:42px;padding-left:10px;margin-left:-6px}
+  .side-dock .pill:hover{transform:translateX(-32px);width:112px}
 }
 .rank-panel .rank-badge .rank-name,.rank-panel .rank-badge .rank-grp{display:none}
 
