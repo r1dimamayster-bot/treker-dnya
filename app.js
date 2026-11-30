@@ -684,11 +684,11 @@ function vToday() {
     <div class="card">
       <div class="card-head"><h3>Завдання · ${relDay(sel)}${_paused(ds) ? ' <i class="pz-tag">⏸ пауза</i>' : ''}</h3>
         <div class="week-nav">
-          <button class="btn ghost sm" data-action="pause" title="відпустка / хвороба — день не рахується">${_paused(ds) ? '⏸' : '🏖'}</button>
-          <button class="btn ghost sm" data-action="hide-done" title="${hideDone ? 'показати виконані' : 'сховати виконані'}">${hideDone ? '👁 виконані' : '◡ лише активні'}</button>
+          <button class="btn ghost sm${_paused(ds) ? ' on' : ''}" data-action="pause" title="відпустка / хвороба — день не рахується">⏸</button>
+          <button class="btn ghost sm${hideDone ? ' on' : ''}" data-action="hide-done" title="${hideDone ? 'показати виконані' : 'сховати виконані'}">👁</button>
           <button class="nav-btn" data-action="day-prev" title="${(S.ui.dayOffset || 0) <= -backLimit() ? 'дальше — початок гри' : 'попередній день'}" ${(S.ui.dayOffset || 0) <= -backLimit() ? 'disabled style="opacity:.35;cursor:default"' : ''}>‹</button>
           <input type="date" class="date-in" id="dayPicker" value="${ds}" min="${fmtD(addDays(today(), -backLimit()))}">
-          <button class="btn ghost sm" data-action="day-now">Сьогодні</button>
+          <button class="btn ghost sm" data-action="day-now" title="повернутись на сьогодні">◎</button>
           <button class="nav-btn" data-action="day-next" title="наступний день">›</button>
         </div></div>
       <table class="task-table">
@@ -3660,14 +3660,14 @@ document.addEventListener('click', async e => {
       S.timer = { label: t.name, taskId: t.id, mode: 'focus', cycle: 1,
                   total: FOCUS_MIN * 60, left: FOCUS_MIN * 60,
                   end: Date.now() + FOCUS_MIN * 60000, running: true };
-      save(); renderNav();
+      save(); render();
       try { window.pywebview.api.open_timer(); } catch {}
       return;
     }
     const mins = +(await uiPrompt(`Таймер «${t?.name || 'задача'}» — хвилин:`, String(t?.est || 25), '⏱ Свій таймер') || 0);
     if (mins > 0) {
       S.timer = { label: t.name, taskId: t.id, total: mins * 60, left: mins * 60, end: Date.now() + mins * 60000, running: true };
-      save(); renderNav();
+      save(); render();
       try { window.pywebview.api.open_timer(); } catch {}
     }
   }
