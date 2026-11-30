@@ -685,7 +685,7 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
 <script>
 /* автолікування кешу: версія sw.js не збігається — стираємо все й перезавантажуємо */
 (async () => {
-  const VER = 137;
+  const VER = 138;
   try {
     const txt = await fetch('sw.js?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
     const m = txt.match(/td-web-v(\d+)/);
@@ -1013,7 +1013,14 @@ const LS_KEY = 'habitTracker.v1';
 const $ = id => document.getElementById(id);
 
 function loadStore() {
-  try { const d = JSON.parse(localStorage.getItem(LS_KEY)); if (d && d.accounts) return d; } catch {}
+  try { const d = JSON.parse(localStorage.getItem(LS_KEY)); if (d && d.accounts) {
+    if (d.accounts.guest) {   // демо-акаунт «Гість» більше не існує — чистимо всюди
+      delete d.accounts.guest;
+      if (d.current === 'guest') d.current = null;
+      persistStore(d);
+    }
+    return d;
+  } } catch {}
   return { current: null, accounts: {} };
 }
 function persistStore(st) { localStorage.setItem(LS_KEY, JSON.stringify(st)); }

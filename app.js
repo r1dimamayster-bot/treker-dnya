@@ -121,7 +121,14 @@ function packData() {
 }
 function loadStore(raw) {
   try { const d = raw && JSON.parse(raw); if (d) {
-    if (d.accounts) { ACC = d; return true; }
+    if (d.accounts) {
+      ACC = d;
+      if (ACC.accounts.guest) {   // демо-акаунт «Гість» видалено з програми — чистимо спадщину
+        delete ACC.accounts.guest;
+        if (ACC.current === 'guest') ACC.current = null;
+      }
+      return true;
+    }
     if (d.tasks || d.log) {   // міграція старого формату → акаунт 'main'
       ACC = { current: 'main', accounts: { main: { profile: { name: (d.game && d.game.name) || 'Мій акаунт', bday: '', photo: (d.game && d.game.photo) || null, pw: '' }, data: d } } };
       return true;
