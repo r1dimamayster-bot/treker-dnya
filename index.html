@@ -1024,7 +1024,8 @@ function themeMorph() {
   const tt = tr * tr * (3 - 2 * tr);   // smoothstep — плавний розгін і гальмування кольору
   const c = ZONES[zi][1].map((v, k) => Math.round(lerp(v, ZONES[zi + 1][1][k], tt)));
   document.body.style.background = `rgb(${c[0]},${c[1]},${c[2]})`;
-  document.body.classList.toggle('z-dark', f > 0.3);   // темна зона — перемикає текстові кольори
+  const lum = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255;
+  document.body.classList.toggle('z-dark', lum < 0.4);   // світлий текст — коли фон реально темний
 }
 addEventListener('scroll', themeMorph, { passive: true });
 addEventListener('resize', themeMorph);
