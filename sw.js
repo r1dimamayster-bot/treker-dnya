@@ -1,4 +1,4 @@
-const CACHE = 'td-web-v170';  /* бамп версії при кожному релізі — інакше клієнти не отримають оновлення */
+const CACHE = 'td-web-v171';  /* бамп версії при кожному релізі — інакше клієнти не отримають оновлення */
 const ASSETS = ['.', 'index.html', 'app.html', 'styles.css?v=170', 'app.js?v=170', 'game.js?v=170', 'packs.js?v=170', 'quotes.js?v=170',
   'cloud.js?v=170', 'logo.svg', 'privacy.html', 'terms.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
