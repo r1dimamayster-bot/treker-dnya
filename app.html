@@ -21,14 +21,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="styles.css?v=152">
+<link rel="stylesheet" href="styles.css?v=153">
 </head>
 <body>
 <script>
 /* автолікування кешу: якщо сторінку віддано зі старого кешу SW — стираємо все й перезавантажуємо.
    VER тримаємо синхронним із ?v= та td-web-v */
 (async () => {
-  const VER = 152;
+  const VER = 153;
   try {
     const t = await fetch('sw.js?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
     const m = t.match(/td-web-v(\d+)/);
@@ -61,7 +61,6 @@
             <button class="wbtn ico" id="timerBtn" hidden data-action="timer-open" title="Таймер">⏱</button>
             <button class="wbtn ico" id="panelBtn" hidden data-action="panel-open" title="Винести цю вкладку на другий екран">🖥</button>
             <button class="wbtn ico" data-action="acc-switch" title="Акаунт — пароль і вибір">👤</button>
-            <button class="wbtn ico" data-action="acc-exit" title="Вийти — до вибору акаунтів">🚪</button>
           </div>
         </div>
         <h1 class="hero-title">Огляд дня</h1>
@@ -91,12 +90,12 @@
   <div class="pv" id="pvBox"></div>
 </div>
 <input type="file" id="accImportFile" accept=".json,application/json" hidden>
-<div id="verTag" style="position:fixed;right:8px;bottom:6px;font-size:10px;color:#7a8272;opacity:.7;z-index:5;pointer-events:none">v152</div>
-<script src="cloud.js?v=152"></script>
-<script src="quotes.js?v=152"></script>
-<script src="packs.js?v=152"></script>
-<script src="app.js?v=152"></script>
-<script src="game.js?v=152"></script>
+<div id="verTag" style="position:fixed;right:8px;bottom:6px;font-size:10px;color:#7a8272;opacity:.7;z-index:5;pointer-events:none">v153</div>
+<script src="cloud.js?v=153"></script>
+<script src="quotes.js?v=153"></script>
+<script src="packs.js?v=153"></script>
+<script src="app.js?v=153"></script>
+<script src="game.js?v=153"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
 </body>
 </html>

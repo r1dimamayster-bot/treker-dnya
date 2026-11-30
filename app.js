@@ -1990,7 +1990,7 @@ function openAccEdit() {
     ${cloudOn() ? `<div class="muted" style="margin:2px 0 10px">☁ ${esc(supaUser.email || 'Google-акаунт')} — синхронізується · <a href="#" data-action="cloud-out">вийти з Google</a></div>` : ''}
     <div class="acc-sec">Керування</div>
     <div class="acc-mng">
-      <button class="btn ghost sm" data-action="acc-list">🚪 Вийти / змінити акаунт</button>
+      <button class="btn ghost sm" data-action="acc-exit-site">🚪 Вийти на сайт</button>
       <button class="btn ghost danger-t sm" data-action="new-game" title="скинути весь прогрес — про завдання спитає окремо">↻ Нова гра</button>
     </div>
     <div class="modal-actions">
@@ -3456,7 +3456,7 @@ document.addEventListener('click', async e => {
   else if (a === 'rank-chart') openRankChart();
   else if (a === 'timeline') openTimeline();
   else if (a === 'acc-switch') openAccEdit();
-  else if (a === 'acc-exit') { if (typeof render === 'function') render(); showAccPicker(false, true); }
+  else if (a === 'acc-exit-site') { if (_saveTimer) _saveNow(); location.href = 'index.html'; }
   else if (a === 'acc-pw-save') {
     const p = ACC.accounts[ACC.current]?.profile || {};
     const err = document.getElementById('accEditErr');
