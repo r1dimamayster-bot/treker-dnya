@@ -1,6 +1,6 @@
-const CACHE = 'td-web-v126';  /* бамп версії при кожному релізі — інакше клієнти не отримають оновлення */
-const ASSETS = ['.', 'index.html', 'app.html', 'styles.css?v=126', 'app.js?v=126', 'game.js?v=126', 'quotes.js?v=126',
-  'cloud.js?v=126', 'guest.json', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'td-web-v127';  /* бамп версії при кожному релізі — інакше клієнти не отримають оновлення */
+const ASSETS = ['.', 'index.html', 'app.html', 'styles.css?v=127', 'app.js?v=127', 'game.js?v=127', 'quotes.js?v=127',
+  'cloud.js?v=127', 'guest.json', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
