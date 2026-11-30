@@ -4159,7 +4159,7 @@ function showAccNew(err) {
       <div class="pack-grid" id="accPackGrid"></div></div>
     <div class="modal-actions"><button class="btn ghost" data-action="acc-list">← назад</button>
       <button class="btn" data-action="acc-create">Створити</button></div>`;
-  accPackGet = renderPackGrid(document.getElementById('accPackGrid'), 'morning');
+  accPackGet = renderPackGrid(document.getElementById('accPackGrid'), 'empty');
   document.getElementById('accPhotoFile').onchange = e => {
     const f = e.target.files[0]; if (!f) return;
     const r = new FileReader();
