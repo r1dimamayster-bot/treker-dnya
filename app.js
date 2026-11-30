@@ -524,14 +524,14 @@ function renderNav() {
       <span class="rank-grp">${GROUP_N[RANK_G(rk.idx)]}</span>`;
   }
   const _tp = ([k, n, ic]) => k === 'misc'
-    ? `<div class="pill-dd"><button class="pill ${S.ui.tab === k ? 'active' : ''}" data-action="tab" data-tab="misc" title="${n}"><span class="pi">🗂</span></button>
+    ? `<div class="pill-dd"><button class="pill ${S.ui.tab === k ? 'active' : ''}" data-action="tab" data-tab="misc" title="${n}"><span class="pi">🗂</span><span class="lbl">${n}</span></button>
         <div class="pill-dd-menu">
           <button data-action="misc-sec" data-s="home">Огляд</button>
           <button data-action="misc-sec" data-s="temp">Справи</button>
           <button data-action="misc-sec" data-s="notes">Блокнот</button>
           <button data-action="misc-sec" data-s="dreams">Мрія</button>
         </div></div>`
-    : `<button class="pill ${S.ui.tab === k ? 'active' : ''}" data-action="tab" data-tab="${k}" title="${n}"><span class="pi">${ic}</span></button>`;
+    : `<button class="pill ${S.ui.tab === k ? 'active' : ''}" data-action="tab" data-tab="${k}" title="${n}"><span class="pi">${ic}</span><span class="lbl">${n}</span></button>`;
   const _p = TABS.map(_tp);
   document.getElementById('mainNav').innerHTML =
     _p.slice(0, 4).join('') + '<i class="nav-sep"></i>' +
@@ -4306,8 +4306,14 @@ document.addEventListener('mouseover', e => {
     const inside = dd && dd.contains(m);
     if (inside) {
       const r = dd.getBoundingClientRect();
-      m.style.left = (r.left + r.width / 2) + 'px';
-      m.style.top = r.bottom + 'px';
+      if (dd.closest('.side-dock')) {
+        m.style.left = (r.right + 10) + 'px';
+        m.style.top = r.top + 'px';
+        m.style.transform = 'none';
+      } else {
+        m.style.left = (r.left + r.width / 2) + 'px';
+        m.style.top = r.bottom + 'px';
+      }
     }
   });
 });

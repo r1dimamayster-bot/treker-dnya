@@ -19,6 +19,7 @@ body{
 }
 .page{display:flex;justify-content:center;padding:28px 16px 50px}
 .panel{
+  position:relative;
   width:min(1420px,100%);
   background:var(--panel);
   border-radius:38px;
@@ -1816,3 +1817,29 @@ body.dark .tmr-row .tmr-cnt{color:#e8c86a}
 /* перемикачі в стані «увімкнено» — лаймова підсвітка */
 .btn.ghost.sm.on{background:var(--lime);color:#171c12;border-color:var(--lime)}
 body.dark .btn.ghost.sm.on{color:#171c12}
+
+/* ---------- бокові закладки-блокнот ---------- */
+.dock-wrap{position:absolute;left:0;top:0;bottom:0;width:0;z-index:40;pointer-events:none;padding-top:170px}
+.side-dock{position:sticky;top:110px;display:flex;flex-direction:column;gap:7px;
+  margin:0;padding:0;width:max-content;pointer-events:auto}
+.side-dock .pill{
+  position:relative;display:flex;align-items:center;justify-content:flex-start;
+  width:42px;height:48px;padding:0 0 0 11px;border:none;cursor:pointer;
+  border-radius:13px 5px 5px 13px;margin-left:-14px;
+  background:rgba(29,36,26,.94);color:#dde5d6;font:600 15px/1 inherit;font-family:inherit;
+  box-shadow:3px 4px 14px rgba(20,26,18,.35);
+  overflow:hidden;white-space:nowrap;transition:width .18s ease,background .15s;
+}
+.side-dock .pill:hover{width:138px;background:rgba(38,47,33,.97)}
+.side-dock .pill .pi{flex:none;font-size:16px}
+.side-dock .pill .lbl{opacity:0;transition:opacity .16s .04s;margin-left:10px;font-size:13px;font-weight:700}
+.side-dock .pill:hover .lbl{opacity:1}
+.side-dock .pill.active{background:var(--lime);color:#171c12}
+.side-dock .pill.active .pi{filter:none}
+.side-dock .pill-dd{display:flex}
+.side-dock .nav-sep{width:auto;height:1px;margin:3px 10px 3px 2px;background:rgba(255,255,255,.22);border-radius:1px;align-self:stretch}
+@media(max-width:880px){
+  .side-dock{top:80px;gap:6px}
+  .side-dock .pill{width:36px;height:42px;margin-left:-8px;padding-left:8px}
+  .side-dock .pill:hover{width:120px}
+}
