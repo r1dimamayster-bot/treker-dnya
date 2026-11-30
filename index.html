@@ -281,6 +281,18 @@ body.z-dark .sec-sub{color:#9aa78d}
 .cont-banner .cb-row{display:flex;align-items:center;gap:10px}
 .cont-banner .btn{justify-content:center}
 .cb-out{text-align:center;font-size:11.5px}
+.share-sec{padding:40px 20px 60px;display:flex;justify-content:center}
+.share-card{max-width:640px;width:100%;text-align:center;padding:38px 34px;border-radius:22px;
+  border:1.5px solid rgba(213,242,78,.28);background:rgba(255,255,255,.04)}
+.share-card h2{margin:10px 0 8px;font-size:clamp(22px,3.4vw,30px);color:#eef2e2}
+.share-card p{color:#c4cdb2;line-height:1.55;font-size:14.5px;max-width:480px;margin:0 auto 20px}
+.share-row{display:flex;gap:8px;max-width:480px;margin:0 auto}
+.share-row input{flex:1;padding:13px 14px;border-radius:12px;border:1.5px solid rgba(255,255,255,.16);
+  background:rgba(255,255,255,.06);color:#eef2e2;font:inherit;font-size:13px;outline:none}
+.share-row input:focus{border-color:rgba(213,242,78,.5)}
+.share-row .btn{white-space:nowrap}
+.share-hint{margin-top:12px;font-size:11.5px;opacity:.55}
+@media(max-width:520px){.share-row{flex-direction:column}}
 .cb-out a{color:inherit;opacity:.6}
 .pack-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:6px}
 .pack-card{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 11px;border-radius:12px;
@@ -747,7 +759,7 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
 <script>
 /* автолікування кешу: версія sw.js не збігається — стираємо все й перезавантажуємо */
 (async () => {
-  const VER = 153;
+  const VER = 154;
   try {
     const txt = await fetch('sw.js?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
     const m = txt.match(/td-web-v(\d+)/);
@@ -1063,6 +1075,19 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
   </div>
 </div></section>
 
+<section class="share-sec">
+  <div class="share-card">
+    <div class="sec-cap" style="color:#5a6540">ПОДІЛИСЬ З ДРУЗЯМИ</div>
+    <h2>Клич побратимів у стрій ⚔</h2>
+    <p>Дисципліна легша, коли поруч твої. Скопіюй посилання і кинь другу в телеграм — реєстрація займає 10 секунд, а звання Рекрута чекає на кожного.</p>
+    <div class="share-row">
+      <input type="text" id="shareLink" readonly onclick="this.select()">
+      <button class="btn btn-lime" id="shareCopy">🔗 копіювати</button>
+    </div>
+    <div class="share-hint" id="shareHint">працює і офлайн, і без реклами — як і все тут</div>
+  </div>
+</section>
+
 <footer>
   <div class="wrap">
     <div class="ft-brand"><img src="logo.svg" alt="" style="width:22px;height:22px;border-radius:6px;vertical-align:-5px;margin-right:4px"> <b>Трекер дня</b> — гра твого розвитку · зроблено з дисципліною й любов'ю до маленьких перемог</div>
@@ -1076,8 +1101,8 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
   </div>
 </footer>
 
-<script src="cloud.js?v=153"></script>
-<script src="packs.js?v=153"></script>
+<script src="cloud.js?v=154"></script>
+<script src="packs.js?v=154"></script>
 <script>
 /* ---------- морфинг теми при скролі: біла → салатова → темна ---------- */
 const ZONES = [                            // контрольні точки фону: [позиція f, колір]
@@ -1308,6 +1333,28 @@ renderAccList();
 </script>
 
 <script>
+/* ---------- поділитися з друзями ---------- */
+(function shareBlock() {
+  const inp = document.getElementById('shareLink');
+  if (!inp) return;
+  inp.value = location.origin + location.pathname.replace(/[^/]*$/, '');
+  const btn = document.getElementById('shareCopy');
+  btn.onclick = async () => {
+    const url = inp.value;
+    if (navigator.share) {
+      try { await navigator.share({ title: 'Трекер дня', text: 'Гра твого розвитку — звання, серії, дисципліна без насилля над собою', url }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    try { await navigator.clipboard.writeText(url); } catch {
+      inp.select();
+      try { document.execCommand('copy'); } catch {}
+    }
+    const h = document.getElementById('shareHint');
+    btn.textContent = 'скопійовано ✓';
+    h.textContent = 'кидай другу в телеграм — нехай теж росте в званнях';
+    setTimeout(() => { btn.textContent = '🔗 копіювати'; h.textContent = 'працює і офлайн, і без реклами — як і все тут'; }, 2500);
+  };
+})();
+
 /* ---------- нахил секції-філософії при скролі: «нестабільний графік» ---------- */
 (function tiltFx() {
   const els = document.querySelectorAll('[data-tilt]');
