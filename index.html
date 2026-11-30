@@ -83,7 +83,7 @@ body.z-dark .btn-ghost:hover{background:rgba(255,255,255,.13)}
 
 /* ---------- секції ---------- */
 section{padding:64px 0}
-.sec-cap{font-size:11px;font-weight:800;letter-spacing:.34em;text-transform:uppercase;color:#7a9a1e;text-align:center;transition:color .6s}
+.sec-cap{font-size:11px;font-weight:800;letter-spacing:.34em;text-transform:uppercase;color:#3a4616;text-align:center;transition:color .6s}
 .sec-t{font-size:clamp(24px,3vw,34px);font-weight:900;text-align:center;margin:12px 0 10px;letter-spacing:-.02em;transition:color .6s}
 .sec-sub{text-align:center;color:var(--mut);font-size:14.5px;max-width:560px;margin:0 auto 40px;line-height:1.6;transition:color .6s}
 
@@ -140,8 +140,8 @@ body.z-dark .sec-sub{color:#9aa78d}
 .fx-hint{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
 .fx-body{flex:1;display:grid;grid-template-columns:1fr 1.25fr;gap:36px;align-items:center;min-height:0}
 .fx-texts{position:relative;height:270px}
-.fx-t{position:absolute;inset:0;opacity:0;transform:translateY(40px);transition:opacity .45s ease,transform .55s cubic-bezier(.22,1,.36,1);pointer-events:none}
-.fx-t.on{opacity:1;transform:translateY(0)}
+.fx-t{position:absolute;left:0;right:0;top:50%;opacity:0;transform:translateY(calc(-50% + 40px));transition:opacity .45s ease,transform .55s cubic-bezier(.22,1,.36,1);pointer-events:none}
+.fx-t.on{opacity:1;transform:translateY(-50%)}
 .fx-t.off{opacity:0;transform:translateY(-36px)}
 .fx-num{font-size:11px;font-weight:900;letter-spacing:.3em;color:#a8c530;margin-bottom:12px}
 .z-dark .fx-num{color:#c8e34e}
@@ -736,7 +736,7 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
 <script>
 /* автолікування кешу: версія sw.js не збігається — стираємо все й перезавантажуємо */
 (async () => {
-  const VER = 147;
+  const VER = 148;
   try {
     const txt = await fetch('sw.js?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
     const m = txt.match(/td-web-v(\d+)/);
@@ -1063,7 +1063,7 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
   </div>
 </footer>
 
-<script src="cloud.js?v=147"></script>
+<script src="cloud.js?v=148"></script>
 <script>
 /* ---------- морфинг теми при скролі: біла → салатова → темна ---------- */
 const ZONES = [                            // контрольні точки фону: [позиція f, колір]
@@ -1286,6 +1286,9 @@ renderAccList();
   const wrap = document.createElement('div');
   wrap.id = 'scrollGame';
   wrap.innerHTML = '<svg width="64" height="64" style="width:100%;height:100%"><circle cx="32" cy="32" r="26" fill="rgba(255,255,255,.65)" stroke="rgba(120,140,90,.25)" stroke-width="5"/><circle id="sgRing" cx="32" cy="32" r="26" fill="none" stroke="#a8c530" stroke-width="5" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="163.4"/></svg><div id="sgNum">0%</div>';
+  wrap.style.opacity = '0';
+  wrap.style.visibility = 'hidden';
+  wrap.style.transition = 'opacity .3s';
   document.body.appendChild(wrap);
 
   const MILESTONES = [
@@ -1330,6 +1333,8 @@ renderAccList();
   function upd() {
     const max = document.documentElement.scrollHeight - innerHeight;
     const f = max > 0 ? Math.min(1, scrollY / max) : 0;
+    wrap.style.opacity = f > 0.005 ? '1' : '0';
+    wrap.style.visibility = f > 0.005 ? 'visible' : 'hidden';
     document.getElementById('sgRing').style.strokeDashoffset = (163.4 * (1 - f)).toFixed(1);
     document.getElementById('sgNum').textContent = Math.round(f * 100) + '%';
     MILESTONES.forEach((m, k) => {
@@ -1527,7 +1532,7 @@ renderAccList();
       '<tspan x="' + x.toFixed(1) + '" dy="12" font-weight="800" class="fx-rv" data-i="' + i + '">0%</tspan></text>';
   }).join('');
 
-  set('fv-radar', '<svg viewBox="30 20 360 300" style="width:100%;max-width:430px;height:auto">' + grid + axes +
+  set('fv-radar', '<svg viewBox="0 20 420 300" style="width:100%;max-width:460px;height:auto">' + grid + axes +
     '<polygon id="fxAvg" fill="none" stroke="#7a845f" stroke-width="1.2" stroke-dasharray="3 4" opacity=".7"/>' +
     '<polygon id="fxPoly" fill="#b8d63e" fill-opacity=".5" stroke="#7a9a1e" stroke-width="1.8" stroke-linejoin="round"/>' +
     '<g id="fxDots"></g>' + labels +
