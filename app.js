@@ -4014,14 +4014,6 @@ async function boot() {
         }, 5000);
       }
     } catch {}
-    // перший візит у браузері → підсіяти демо-акаунт «Гість»
-    if (!localStorage.getItem(LS_KEY)) {
-      try {
-        const r = await fetch('guest.json');
-        const j = await r.json();
-        if (j && j.accounts) localStorage.setItem(LS_KEY, JSON.stringify(j));
-      } catch {}
-    }
   }
   let raw = await readRaw();
   if (!loadStore(raw)) {   // файл міг бути зайнятий записом віджета — пробуємо ще раз
