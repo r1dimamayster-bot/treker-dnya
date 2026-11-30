@@ -865,7 +865,15 @@ let _tourEl = null;
 function placeTour() {
   const el = _tourEl;
   if (!el || !document.contains(el)) return;
-  const r = el.getBoundingClientRect();
+  let r = el.getBoundingClientRect();
+  if (el.id === 'mainNav') {                     // контейнер розтягнутий на всю висоту — беремо межі самих закладок
+    const ps = [...el.querySelectorAll('.pill')];
+    if (ps.length) {
+      let t = 1e9, l = 1e9, b = -1e9, rt = -1e9;
+      ps.forEach(p => { const q = p.getBoundingClientRect(); t = Math.min(t, q.top); l = Math.min(l, q.left); b = Math.max(b, q.bottom); rt = Math.max(rt, q.right); });
+      r = { top: t, left: l, bottom: b, right: rt, width: rt - l, height: b - t };
+    }
+  }
   if (r.width < 4 || r.height < 4) return;
   let d = document.querySelector('.tour-spot');
   if (!d) { d = document.createElement('div'); d.className = 'tour-spot'; document.body.appendChild(d); }
@@ -3680,8 +3688,7 @@ document.addEventListener('click', async e => {
   }
   else if (a === 'tour-again') {
     document.getElementById('modalBackdrop').hidden = true;
-    const g = G(); g.tourDone = 0; save();
-    setTimeout(() => openTour(0), 150);
+    setTimeout(() => openTour(0), 150);   // tourDone НЕ чіпаємо — інакше maybeTour перезапускає тур після фінішу
   }
   else if (a === 'acc-rate') {
     window.open(IG_URL, '_blank', 'noopener');
