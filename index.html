@@ -280,6 +280,16 @@ body.z-dark .sec-sub{color:#9aa78d}
   background:linear-gradient(135deg,rgba(213,242,78,.12),rgba(213,242,78,.05));border:1px solid rgba(213,242,78,.35)}
 .cont-banner .cb-row{display:flex;align-items:center;gap:10px}
 .cont-banner .btn{justify-content:center}
+.cb-out{text-align:center;font-size:11.5px}
+.cb-out a{color:inherit;opacity:.6}
+.pack-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:6px}
+.pack-card{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 11px;border-radius:12px;
+  border:1.5px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);cursor:pointer;text-align:left;font:inherit;color:inherit;transition:border-color .12s,background .12s}
+.pack-card:hover{border-color:rgba(213,242,78,.45)}
+.pack-card .pk-ico{font-size:19px;line-height:1.2}
+.pack-card b{font-size:12px}
+.pack-card .pk-cnt{font-size:10px;opacity:.6}
+.pack-card.on{border-color:#d5f24e;background:rgba(168,197,48,.13);box-shadow:0 0 0 2px rgba(168,197,48,.15)}
 .cont-banner b{font-size:14.5px;flex:1}
 .auth-side h3{font-size:clamp(22px,2.6vw,30px);font-weight:900;line-height:1.2;letter-spacing:-.02em;margin-bottom:16px;transition:color .6s}
 .auth-side p{font-size:14px;line-height:1.7;margin-bottom:14px;transition:color .6s;color:var(--mut)}
@@ -737,7 +747,7 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
 <script>
 /* автолікування кешу: версія sw.js не збігається — стираємо все й перезавантажуємо */
 (async () => {
-  const VER = 150;
+  const VER = 151;
   try {
     const txt = await fetch('sw.js?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
     const m = txt.match(/td-web-v(\d+)/);
@@ -1021,6 +1031,8 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
           <div class="f-row"><label>Пароль ще раз</label>
             <input type="password" id="rgP2" placeholder="повтори пароль" autocomplete="off"></div>
         </div>
+        <div class="f-row"><label>Стартовий набір завдань</label>
+          <div class="pack-grid" id="rgPackGrid"></div></div>
         <div class="auth-err" id="rgErr">помилка</div>
         <button class="btn btn-lime auth-btn rg-go" id="rgGo">⚔ Почати кампанію</button>
         <div class="rg-fine">дані — лише на цьому пристрої, без серверів і пошт.<br>реєстрація займає 10 секунд</div>
@@ -1064,7 +1076,8 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
   </div>
 </footer>
 
-<script src="cloud.js?v=150"></script>
+<script src="cloud.js?v=151"></script>
+<script src="packs.js?v=151"></script>
 <script>
 /* ---------- морфинг теми при скролі: біла → салатова → темна ---------- */
 const ZONES = [                            // контрольні точки фону: [позиція f, колір]
@@ -1155,7 +1168,17 @@ function enter(id) {
   const nm = (cur.profile && cur.profile.name) || 'Гравець';
   $('contBanner').innerHTML = `<div class="cont-banner">
     <div class="cb-row"><span style="font-size:18px">⚔</span><b>Ти вже в грі як ${esc(nm)}</b></div>
-    <button class="btn btn-lime" onclick="enter('${st.current}')">Продовжити →</button></div>`;
+    <button class="btn btn-lime" onclick="enter('${st.current}')">Продовжити →</button>
+    <div class="cb-out"><a href="#" id="contOut">це не ти? вийти</a></div></div>`;
+  const out = $('contOut');
+  if (out) out.onclick = e => {
+    e.preventDefault();
+    const st2 = loadStore();
+    st2.current = null;
+    persistStore(st2);
+    $('contBanner').innerHTML = '';
+    renderAccList();
+  };
 })();
 
 /* ---------- вкладки ---------- */
@@ -1213,6 +1236,7 @@ $('pwGo').onclick = async () => {
 $('pwIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('pwGo').click(); });
 
 /* ---------- реєстрація ---------- */
+const rgPackGet = renderPackGrid($('rgPackGrid'), 'morning');
 $('rgGo').onclick = async () => {
   const name = $('rgName').value.trim();
   const p1 = $('rgP1').value, p2 = $('rgP2').value;
@@ -1225,7 +1249,7 @@ $('rgGo').onclick = async () => {
   const h = p1 ? await pwHash(p1) : '';
   st.accounts[id] = {
     profile: { name, bday: '', photo: null, pw: h },
-    data: { tasks: [], log: {}, temp: [], notes: [], dreams: [], game: { name, photo: null }, appTime: 0 }
+    data: Object.assign(freshData(rgPackGet()), { game: { name, photo: null } })
   };
   persistStore(st);
   enter(id);

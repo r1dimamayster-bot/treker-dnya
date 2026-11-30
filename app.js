@@ -66,32 +66,7 @@ const hasPy = () => !!(window.pywebview && window.pywebview.api);
 
 /* ---------- акаунти: data.json = {__v:2, current, accounts:{id:{profile,data}}} ---------- */
 let ACC = { current: null, accounts: {} };
-/* стартові набори завдань для нових акаунтів (онбординг за 30 секунд) */
-const TASK_PACKS = [
-  { id: 'morning', n: '🌅 Ранкова рутина', tasks: [
-    ['Підйом до 7:00', 'morning', 6, ALL], ['Заправлене ліжко', 'morning', 3, ALL],
-    ['Ранкова зарядка', 'sport', 5, ALL], ['1,5 л води', 'food', 4, ALL],
-    ['Ранковий душ', 'morning', 3, ALL], ['Сніданок', 'food', 2, ALL]] },
-  { id: 'sport', n: '💪 Спорт і здоровʼя', tasks: [
-    ['Тренування (Пн, Ср, Пт)', 'sport', 8, [0, 2, 4]], ['Прогулянка 5 км', 'sport', 6, ALL, { unit: 'км' }],
-    ['2 л води', 'food', 4, ALL], ['Без солодкого', 'discipline', 5, ALL],
-    ['Вечірня розминка', 'sport', 4, ALL], ['Сон до 23:00', 'rest', 6, ALL]] },
-  { id: 'study', n: '📚 Навчання і робота', tasks: [
-    ['30 хв навчання', 'work', 7, ALL], ['Читання 20 сторінок', 'rest', 5, ALL, { unit: 'стор.' }],
-    ['План дня вранці', 'work', 4, WEEKDAYS], ['Фокус-сесія (помодоро)', 'work', 6, ALL],
-    ['Соцмережі ≤ 30 хв', 'discipline', 5, ALL], ['Підсумок дня', 'summary', 4, ALL]] },
-  { id: 'discipline', n: '⚔️ Дисципліна', tasks: [
-    ['Ранок без телефону', 'discipline', 5, ALL], ['Соцмережі ≤ 30 хв', 'discipline', 6, ALL],
-    ['Без імпульсивних покупок', 'discipline', 5, ALL], ['Відбій до 23:00', 'discipline', 6, ALL],
-    ['Прибирання (Сб)', 'other', 4, [5]], ['Підбиття тижня (Нд)', 'summary', 5, [6]]] },
-  { id: 'empty', n: '➕ Пустий старт — створю сам', tasks: [] },
-];
-function packTasks(packId) {
-  const p = TASK_PACKS.find(x => x.id === packId);
-  const mk = (name, cat, w, days, metric) => ({ id: uid(), name, cat, w, days, metric: metric || null });
-  return (p ? p.tasks : []).map(a => mk(...a));
-}
-const freshData = (packId) => ({ tasks: packTasks(packId), log: {}, temp: [], notes: [], dreams: [], game: {}, appTime: 0 });
+/* стартові набори — тепер у packs.js (спільно з лендінгом) */
 const BASE_CATS = { ...CATS };
 const CAT_PALETTE = ['#ffd6e0', '#d0f0e0', '#e2d8f8', '#ffe8c2', '#c9e8f7', '#f4f0b8', '#d9dfd0'];
 function syncCats() {
@@ -2012,9 +1987,10 @@ function openAccEdit() {
       ${p.pw ? '<button class="btn ghost danger-t" data-action="acc-pw-del">Видалити пароль</button>' : ''}
       <button class="btn" data-action="acc-pw-save">Зберегти пароль</button>
     </div>
+    ${cloudOn() ? `<div class="muted" style="margin:2px 0 10px">☁ ${esc(supaUser.email || 'Google-акаунт')} — синхронізується · <a href="#" data-action="cloud-out">вийти з Google</a></div>` : ''}
     <div class="acc-sec">Керування</div>
     <div class="acc-mng">
-      <button class="btn ghost sm" data-action="acc-list">⇄ Інший акаунт</button>
+      <button class="btn ghost sm" data-action="acc-list">🚪 Вийти / змінити акаунт</button>
       <button class="btn ghost danger-t sm" data-action="new-game" title="скинути весь прогрес — про завдання спитає окремо">↻ Нова гра</button>
     </div>
     <div class="modal-actions">
@@ -3445,7 +3421,7 @@ document.addEventListener('click', async e => {
     if (p1 !== p2) return showAccNew('паролі не збігаються');
     pwHash(p1).then(h => {
       const id = 'a' + Date.now();
-      ACC.accounts[id] = { profile: { name, bday: document.getElementById('accBday').value || '', photo: accNewPhoto, pw: p1 ? h : '' }, data: freshData(document.getElementById('accPack')?.value) };
+      ACC.accounts[id] = { profile: { name, bday: document.getElementById('accBday').value || '', photo: accNewPhoto, pw: p1 ? h : '' }, data: freshData(accPackGet ? accPackGet() : 'empty') };
       ACC.accounts[id].data.game = { name, photo: accNewPhoto };
       enterAccount(id);
     });
@@ -3480,6 +3456,7 @@ document.addEventListener('click', async e => {
   else if (a === 'rank-chart') openRankChart();
   else if (a === 'timeline') openTimeline();
   else if (a === 'acc-switch') openAccEdit();
+  else if (a === 'acc-exit') { if (typeof render === 'function') render(); showAccPicker(false, true); }
   else if (a === 'acc-pw-save') {
     const p = ACC.accounts[ACC.current]?.profile || {};
     const err = document.getElementById('accEditErr');
@@ -4165,7 +4142,7 @@ function showAccPw(id, err) {
   i.onkeydown = e => { if (e.key === 'Enter') document.querySelector('[data-action="acc-login"]').click(); };
 }
 
-let accNewPhoto = null;
+let accNewPhoto = null, accPackGet = null;
 function showAccNew(err) {
   document.getElementById('accBox').innerHTML = `<h2>Новий акаунт</h2>
     ${err ? `<div class="acc-err">${err}</div>` : ''}
@@ -4179,9 +4156,10 @@ function showAccNew(err) {
     <div class="f-row"><label>Пароль (не обов'язково)</label><input type="password" id="accP1" class="acc-in" placeholder="пароль" autocomplete="new-password"></div>
     <div class="f-row"><label>Повтори пароль</label><input type="password" id="accP2" class="acc-in" placeholder="ще раз" autocomplete="new-password"></div>
     <div class="f-row"><label>Стартовий набір завдань</label>
-      <select id="accPack" class="acc-in">${TASK_PACKS.map(p => `<option value="${p.id}">${p.n}</option>`).join('')}</select></div>
+      <div class="pack-grid" id="accPackGrid"></div></div>
     <div class="modal-actions"><button class="btn ghost" data-action="acc-list">← назад</button>
       <button class="btn" data-action="acc-create">Створити</button></div>`;
+  accPackGet = renderPackGrid(document.getElementById('accPackGrid'), 'morning');
   document.getElementById('accPhotoFile').onchange = e => {
     const f = e.target.files[0]; if (!f) return;
     const r = new FileReader();
