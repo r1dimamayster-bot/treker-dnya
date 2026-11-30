@@ -2,10 +2,10 @@
 
 ## Бамп версії (ОБОВ'ЯЗКОВО всі місця разом!)
 При кожному релізі синхронно оновлювати:
--  у index.html і app.html
--  у index.html і app.html — ЧИСЛО БЕЗ ЛАПОК (regex: )
--  у sw.js (regex: )
--  у списку ASSETS у sw.js
+- `?v=N` у index.html і app.html
+- `const VER = N;` у index.html і app.html — ЧИСЛО БЕЗ ЛАПОК (regex: `const VER = \d+`)
+- `td-web-vN` у sw.js (regex: `td-web-v\d+`)
+- `?v=N` у списку ASSETS у sw.js
 
 Розсинхрон VER і td-web-v → нескінченна петля перезавантажень у всіх користувачів (hotfix 65df9c7).
 
