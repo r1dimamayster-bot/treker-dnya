@@ -731,7 +731,7 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
 <script>
 /* автолікування кешу: версія sw.js не збігається — стираємо все й перезавантажуємо */
 (async () => {
-  const VER = 143;
+  const VER = 144;
   try {
     const txt = await fetch('sw.js?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
     const m = txt.match(/td-web-v(\d+)/);
@@ -1039,7 +1039,7 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
     <h2 class="sup-t">Пригостити автора кавою</h2>
     <p class="sup-p">Усі мої програми повністю безкоштовні, працюють офлайн і без жодної реклами. Якщо мій софт виявився корисним або заощадив тобі час — тут можна пригостити мене кавою та підтримати вихід нових проєктів і оновлень. Дякую кожному!</p>
     <div class="sup-row">
-      <a class="btn btn-lime sup-btn" href="https://send.monobank.ua/jar/8nUosFWCgF" target="_blank" rel="noopener">🥤 Банка на monobank</a>
+      <a class="btn btn-lime sup-btn" href="https://send.monobank.ua/jar/8nUosFWCgF" target="_blank" rel="noopener noreferrer">🥤 Банка на monobank</a>
       <button class="sup-num" id="supCopy" title="натисни — скопіюється">
         💳 <b id="supCard">4874 1000 3534 8542</b><span id="supHint">копіювати</span>
       </button>
@@ -1059,7 +1059,7 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
   </div>
 </footer>
 
-<script src="cloud.js?v=143"></script>
+<script src="cloud.js?v=144"></script>
 <script>
 /* ---------- морфинг теми при скролі: біла → салатова → темна ---------- */
 const ZONES = [                            // контрольні точки фону: [позиція f, колір]
