@@ -252,13 +252,15 @@ body.z-dark .sec-sub{color:#9aa78d}
 .cont-banner b{font-size:14.5px;flex:1}
 .auth-side h3{font-size:clamp(22px,2.6vw,30px);font-weight:900;line-height:1.2;letter-spacing:-.02em;margin-bottom:16px;transition:color .6s}
 .auth-side p{font-size:14px;line-height:1.7;margin-bottom:14px;transition:color .6s;color:var(--mut)}
-.perk{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px;font-size:13.5px;line-height:1.5;transition:color .6s}
-.perk i{font-style:normal;color:#7a9a1e;font-weight:900}
+.perk{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px;font-size:13.5px;line-height:1.5;transition:color .6s}
+.perk i{font-style:normal;width:32px;height:32px;flex:none;display:grid;place-items:center;font-size:16px;
+  border-radius:10px;background:rgba(213,242,78,.13);border:1px solid rgba(213,242,78,.28)}
+.perk-final{margin-top:20px;padding:14px 16px;border-radius:14px;font-size:13.5px;line-height:1.55;
+  color:#d5f24e;background:rgba(213,242,78,.08);border:1px dashed rgba(213,242,78,.35)}
 body.z-dark .auth-side h3{color:#eef3e6}
 body.z-dark .auth-side p{color:#9aa78d}
 body.z-dark .perk{color:#c6cfba}
-body.z-dark .perk i{color:#d5f24e}
-
+body
 footer{border-top:1px solid var(--line);padding:28px 0 34px;text-align:center;color:#8b9578;font-size:12px;line-height:1.8;transition:.6s}
 body.z-dark footer{border-top-color:rgba(255,255,255,.09);color:#5c6850}
 
@@ -683,7 +685,7 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
 <script>
 /* автолікування кешу: версія sw.js не збігається — стираємо все й перезавантажуємо */
 (async () => {
-  const VER = 135;
+  const VER = 136;
   try {
     const txt = await fetch('sw.js?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
     const m = txt.match(/td-web-v(\d+)/);
@@ -928,7 +930,7 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
 <section id="auth"><div class="wrap">
   <div class="sec-cap">Твій штаб</div>
   <div class="sec-t">Вхід у гру</div>
-  <div class="sec-sub">Один пристрої — скільки завгодно гравців: у кожного свій акаунт, свій прогрес і свої звання.</div>
+  <div class="sec-sub">Один пристрій — скільки завгодно гравців: у кожного свій акаунт, свій прогрес і свої звання.</div>
   <div class="auth-grid">
     <div class="auth-card">
       <div id="contBanner"></div>
@@ -962,18 +964,19 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
 
     <div class="auth-side">
       <h3>Що чекає після входу</h3>
-      <p>Короткий інтерактивний тур підсвітить кожен важливий елемент і за 2 хвилини навчить усьому, що треба знати.</p>
-      <div class="perk"><i>✓</i><span><b>Перше завдання за хвилину</b> — великі кнопки й підказки не дадуть загубитись</span></div>
-      <div class="perk"><i>✓</i><span><b>Золота цитата щоранку</b> — разом із оглядом твого тижня</span></div>
-      <div class="perk"><i>✓</i><span><b>Прогрес нікуди не дінеться</b> — все зберігається локально в браузері, працює без інтернету</span></div>
-      <div class="perk"><i>✓</i><span><b>Експорт й імпорт</b> — перенеси свою гру на інший пристрій одним файлом</span></div>
+      <p>Інтерактивний тур проведе за руку — за 2 хвилини знатимеш все, що треба.</p>
+      <div class="perk"><i>⚡</i><span><b>Перше завдання — за хвилину.</b> Великі кнопки й підказки не дадуть загубитись</span></div>
+      <div class="perk"><i>☀️</i><span><b>Золота цитата щоранку</b> — разом із оглядом твого тижня</span></div>
+      <div class="perk"><i>🛡️</i><span><b>Прогрес нікуди не дінеться.</b> Все локально в браузері, працює без інтернету</span></div>
+      <div class="perk"><i>📦</i><span><b>Експорт одним файлом.</b> Перенеси свою гру на будь-який пристрій</span></div>
+      <div class="perk-final">Звання Рекрута чекає на першого бійця. <b>Одне завдання сьогодні — і кампанія розпочата.</b></div>
     </div>
   </div>
 </div></section>
 
 <footer>
   <div class="wrap">
-    🎖️ <b>Трекер дня</b> — гра твого розвитку · зроблено з дисципліною й любов'ю до маленьких перемог<br>
+    <img src="logo.svg" alt="" style="width:22px;height:22px;border-radius:6px;vertical-align:-5px;margin-right:4px"> <b>Трекер дня</b> — гра твого розвитку · зроблено з дисципліною й любов'ю до маленьких перемог<br>
     дані зберігаються лише на твоєму пристрої
   </div>
 </footer>
