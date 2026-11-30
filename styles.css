@@ -39,7 +39,7 @@ body{
     linear-gradient(115deg,#46543f 0%,#2c352a 45%,#1d241c 100%);}
 .rank-panel:hover{filter:brightness(1.06)}
 .rank-panel .rank-badge{flex-direction:column;gap:8px;background:transparent;border:none;padding:0}
-.rank-panel .rank-badge svg{width:64px;height:88px}
+.rank-panel .rank-badge svg{width:96px;height:131px}
 .rank-panel .rank-badge .rank-name{font-size:19px}
 .rank-panel .rank-badge .rank-grp{font-size:9.5px}
 .hero{
