@@ -4281,7 +4281,12 @@ document.addEventListener('mouseout', e => {
 (() => {
   let acc = 0, lastT = 0;
   document.addEventListener('wheel', e => {
-    if (!e.target.closest || !e.target.closest('#mainNav')) return;
+    // захоплюємо скрол по всій смузі лівіше панелі — незалежно від того, що під курсором
+    const panel = document.querySelector('.panel');
+    if (!panel) return;
+    if (e.clientX >= panel.getBoundingClientRect().left) return;
+    const bd = document.getElementById('modalBackdrop');
+    if (bd && !bd.hidden) return;                       // відкрита модалка — не перемикаємо розділи за нею
     e.preventDefault();
     const now = Date.now();
     if (now - lastT > 350) acc = 0;
