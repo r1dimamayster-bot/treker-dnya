@@ -1,6 +1,5 @@
 User-agent: *
 Allow: /
-Disallow: /app.html
+Disallow: /treker-dnya/app.html
 
-# TODO: коли буде домен — розкоментувати й вписати його
-# Sitemap: https://твій-домен/sitemap.xml
+Sitemap: https://r1dimamayster-bot.github.io/treker-dnya/sitemap.xml

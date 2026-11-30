@@ -4118,7 +4118,7 @@ function showAccPicker(first = false, back = false) {
     <div class="muted" style="margin-top:16px;font-size:11px;text-align:center;opacity:.75">
       <a href="privacy.html" style="color:inherit" target="_blank">Конфіденційність</a> ·
       <a href="terms.html" style="color:inherit" target="_blank">Умови використання</a> ·
-      дані — лише на цьому пристрої</div>
+      локально за замовчуванням · хмара — за бажанням</div>
     ${back ? '<button class="btn ghost" data-action="acc-cancel" style="margin-top:10px">Скасувати</button>' : ''}`;
   document.getElementById('accBackdrop').hidden = false;
 }

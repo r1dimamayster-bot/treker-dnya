@@ -9,7 +9,8 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Трекер дня — гра твого розвитку">
 <meta property="og:description" content="Дисципліна без насилля над собою: звання від Рекрута до Нескореного Світла, серії, щити, мрії. День за днем — рік за роком.">
-<meta property="og:image" content="icon-512.png">
+<meta property="og:image" content="https://r1dimamayster-bot.github.io/treker-dnya/icon-512.png">
+<meta property="og:url" content="https://r1dimamayster-bot.github.io/treker-dnya/">
 <meta property="og:locale" content="uk_UA">
 <meta name="theme-color" content="#10150a">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
@@ -759,7 +760,7 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
 <script>
 /* автолікування кешу: версія sw.js не збігається — стираємо все й перезавантажуємо */
 (async () => {
-  const VER = 156;
+  const VER = 157;
   try {
     const txt = await fetch('sw.js?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
     const m = txt.match(/td-web-v(\d+)/);
@@ -788,7 +789,7 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
     <div class="hero-cta">
       <a class="btn btn-lime" href="#auth" style="padding:16px 38px;font-size:16px">⚔ Почати гру</a>
     </div>
-    <div class="hero-note">🔒 <b>Дані лише на твоєму пристрої</b> — ніяких серверів і реєстраційних пошт. Працює офлайн, встановлюється як застосунок.</div>
+    <div class="hero-note">🔒 <b>Локально за замовчуванням</b> — хмарна синхронізація лише за твоїм вибором. Працює офлайн, встановлюється як застосунок.</div>
   </div>
   <div class="mock">
     <div class="mock-top"><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span>
@@ -1047,7 +1048,7 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
           <div class="pack-grid" id="rgPackGrid"></div></div>
         <div class="auth-err" id="rgErr">помилка</div>
         <button class="btn btn-lime auth-btn rg-go" id="rgGo">⚔ Почати кампанію</button>
-        <div class="rg-fine">дані — лише на цьому пристрої, без серверів і пошт.<br>реєстрація займає 10 секунд</div>
+        <div class="rg-fine">локально за замовчуванням · хмара — за твоїм бажанням<br>реєстрація займає 10 секунд</div>
       </div>
     </div>
 
@@ -1097,12 +1098,12 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
       <a href="https://instagram.com/m.builds.ua" target="_blank" rel="noopener noreferrer">Instagram</a>
       <a href="mailto:support@trekerdnya.ua">support@trekerdnya.ua</a>
     </div>
-    <div class="ft-copy">© 2026 Трекер дня · дані зберігаються лише на твоєму пристрої</div>
+    <div class="ft-copy">© 2026 Трекер дня · privacy by design — твої дані під твоїм контролем</div>
   </div>
 </footer>
 
-<script src="cloud.js?v=156"></script>
-<script src="packs.js?v=156"></script>
+<script src="cloud.js?v=157"></script>
+<script src="packs.js?v=157"></script>
 <script>
 /* ---------- морфинг теми при скролі: біла → салатова → темна ---------- */
 const ZONES = [                            // контрольні точки фону: [позиція f, колір]
