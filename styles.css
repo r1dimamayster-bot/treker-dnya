@@ -1813,19 +1813,19 @@ body.dark .btn.ghost.sm.on{color:#171c12}
 /* ---------- бокові закладки-блокнот (сховані за панеллю, виїжджають вліво) ---------- */
 .panel-wrap{position:relative;width:min(1420px,100%)}
 .panel{width:100%;position:relative;z-index:2}
-.dock-wrap{position:absolute;left:0;top:0;bottom:0;width:0;z-index:1;padding-top:34px;pointer-events:none}
+.dock-wrap{position:absolute;left:0;top:0;bottom:0;width:0;z-index:3;padding-top:34px;pointer-events:none}
 .side-dock{position:sticky;top:62px;display:flex;flex-direction:column;gap:5px;
   margin:0;padding:0;width:max-content;pointer-events:auto}
 .side-dock .pill{
   position:relative;display:flex;align-items:center;justify-content:flex-start;
   width:46px;height:54px;padding:0 0 0 13px;border:none;cursor:pointer;
-  border-radius:12px;margin-left:0;transform:translateX(-100%);
+  border-radius:12px;margin-left:0;transform:translateX(-46px);
   background:rgba(29,36,26,.96);color:#dde5d6;font:600 15px/1 inherit;font-family:inherit;
   box-shadow:3px 4px 14px rgba(20,26,18,.4);
   overflow:hidden;white-space:nowrap;
   transition:transform .18s ease .3s,width .18s ease .3s,background .15s;
 }
-.side-dock .pill:hover{transform:translateX(-100%);width:132px;background:rgba(43,53,37,.98);transition-delay:0s,0s,0s}
+.side-dock .pill:hover{width:132px;background:rgba(43,53,37,.98);transition-delay:0s,0s,0s;z-index:5}
 .side-dock .pill.active:hover{background:var(--lime)}
 .side-dock .pill .pi{flex:none;font-size:16px}
 .side-dock .pill .lbl{
@@ -1833,15 +1833,15 @@ body.dark .btn.ghost.sm.on{color:#171c12}
   white-space:nowrap;transition:opacity .14s .05s;
 }
 .side-dock .pill:hover .lbl{opacity:.85}
-.side-dock .pill.active{background:var(--lime);color:#171c12;margin-left:0;transform:translateX(-100%);box-shadow:4px 5px 16px rgba(20,26,18,.45)}
+.side-dock .pill.active{background:var(--lime);color:#171c12;margin-left:0;transform:translateX(-46px);box-shadow:4px 5px 16px rgba(20,26,18,.45)}
 .side-dock .pill.active .pi{filter:none}
 .side-dock .side-dock .nav-sep{width:32px;height:1px;margin:3px 0 3px -5px;background:rgba(120,130,110,.5);border-radius:1px;align-self:flex-start}
 @media(max-width:880px){
   .dock-wrap{padding-top:24px}
   .side-dock{top:40px}
   .side-dock{top:80px;gap:6px}
-  .side-dock .pill{width:40px;height:42px;padding-left:10px;margin-left:-6px}
-  .side-dock .pill:hover{transform:translateX(-100%);width:112px}
+  .side-dock .pill{width:40px;height:42px;padding-left:10px;margin-left:0;transform:translateX(-40px)}
+  .side-dock .pill:hover{width:112px}
 }
 .rank-panel .rank-badge .rank-name,.rank-panel .rank-badge .rank-grp{display:none}
 
