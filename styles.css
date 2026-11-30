@@ -1882,6 +1882,7 @@ body.dark .side-dock .nav-sep{background:rgba(150,165,140,.4)}
 .acc-cols{display:grid;grid-template-columns:230px 1fr 230px;gap:14px;align-items:stretch}
 .acc-side{background:linear-gradient(180deg,#f4f6ee,#eef1e4);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column}
 .acc-side .acc-bh{display:flex;align-items:center;gap:7px;margin-bottom:8px}
+.acc-coll-h{display:flex;align-items:center;gap:7px}.acc-coll-ico{margin-left:auto;font-size:12px;opacity:.6;transition:transform .15s}
 .acc-stars{display:flex;gap:4px;margin:10px 0 4px;font-size:22px}
 .acc-stars button{background:none;border:none;cursor:pointer;font-size:22px;padding:2px;filter:grayscale(1);opacity:.45;transition:.15s;line-height:1}
 .acc-stars button:hover,.acc-stars button.hot{filter:none;opacity:1;transform:scale(1.18)}

@@ -2131,7 +2131,8 @@ function openAccEdit() {
       <div class="acc-stat"><b>${si.n}</b><span>днів серії ≥80%</span></div>
     </div>
     <div class="acc-block">
-      <div class="acc-bh">🔒 Захист ${p.pw ? '<i class="acc-tag on">пароль увімкнено</i>' : '<i class="acc-tag">без пароля</i>'}</div>
+      <div class="acc-bh acc-coll-h" data-action="acc-coll" data-t="accPwBody" style="cursor:pointer;user-select:none">🔒 Захист ${p.pw ? '<i class="acc-tag on">пароль увімкнено</i>' : '<i class="acc-tag">без пароля</i>'}<span class="acc-coll-ico" id="accPwIco">▸</span></div>
+      <div id="accPwBody" hidden>
       ${p.pw
         ? `<div class="f-row"><label>Поточний пароль</label>
             <input type="password" id="accCurPw" class="acc-in" placeholder="поточний пароль" autocomplete="current-password"></div>`
@@ -2142,6 +2143,7 @@ function openAccEdit() {
       <div class="acc-pw-row">
         ${p.pw ? '<button class="btn ghost danger-t" data-action="acc-pw-del">Видалити пароль</button>' : ''}
         <button class="btn" data-action="acc-pw-save">Зберегти пароль</button>
+      </div>
       </div>
     </div>
     <div class="acc-block">
@@ -3669,6 +3671,13 @@ document.addEventListener('click', async e => {
   else if (a === 'acc-switch') openAccEdit();
   else if (a === 'acc-exit-site') { if (_saveTimer) _saveNow(); location.href = 'index.html'; }
   else if (a === 'acc-share') accSharePng()
+  else if (a === 'acc-coll') {
+    const body = document.getElementById(t.dataset.t);
+    if (!body) return;
+    body.hidden = !body.hidden;
+    const ico = document.getElementById('accPwIco');
+    if (ico) ico.textContent = body.hidden ? '▸' : '▾';
+  }
   else if (a === 'tour-again') {
     document.getElementById('modalBackdrop').hidden = true;
     const g = G(); g.tourDone = 0; save();
