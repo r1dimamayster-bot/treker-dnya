@@ -1834,9 +1834,10 @@ body.dark .btn.ghost.sm.on{color:#171c12}
   transition:transform .18s ease,background .15s;
 }
 .side-dock .pill:hover{transform:translateX(-32px);background:rgba(43,53,37,.98)}
+.side-dock .pill.active:hover{transform:none;background:var(--lime)}
 .side-dock .pill .pi{flex:none;font-size:16px}
 .side-dock .pill .lbl{display:none}
-.side-dock .pill.active{background:var(--lime);color:#171c12;margin-left:-34px;box-shadow:4px 5px 16px rgba(20,26,18,.45)}
+.side-dock .pill.active{background:var(--lime);color:#171c12;margin-left:-48px;box-shadow:4px 5px 16px rgba(20,26,18,.45)}
 .side-dock .pill.active .pi{filter:none}
 .side-dock .pill-dd{display:flex}
 .side-dock .nav-sep{width:32px;height:1px;margin:3px 0 3px -5px;background:rgba(120,130,110,.5);border-radius:1px;align-self:flex-start}
