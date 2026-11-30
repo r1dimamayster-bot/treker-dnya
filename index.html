@@ -1549,9 +1549,8 @@ renderAccList();
   }
   var yr=document.getElementById('rpYear');
   if(yr){
-    var MN=['С','Л','Б','К','Т','Ч','Л','С','В','Ж','Л','Г'];
     for(var m=0;m<12;m++){
-      var u=mk('u',m<9?'done':'',MN[m]);   // 9 залікових, 3 попереду
+      var u=mk('u',m<9?'done':'',('0'+(m+1)).slice(-2));   // 9 залікових, 3 попереду
       u.style.transitionDelay=(0.9+m*0.07).toFixed(2)+'s';
       yr.appendChild(u);
     }
