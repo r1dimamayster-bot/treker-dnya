@@ -667,6 +667,13 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
 .rp-ycap{font-size:10.5px;color:#93a27e;line-height:1.5}
 .rp-ycap b{color:#e8c95c}
 
+
+/* climb: більші вузли з погонами */
+.wp-i{width:66px;height:66px;font-size:30px;margin:0 auto 6px}
+.wp-i svg{display:block}
+.wp b{font-size:12.5px}
+.wp small{font-size:9.5px}
+
 </style>
 <script>
 /* автолікування кешу: версія sw.js не збігається — стираємо все й перезавантажуємо */
@@ -898,12 +905,12 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
           fill="none" stroke="url(#cgGrad)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 8"/>
       </svg>
       <div class="climb-dot" id="climbDot"></div>
-      <div class="wp" data-wp="0.02" style="left:6%;top:82%"><div class="wp-i">🪖</div><b>Рекрут</b><small>день 1</small></div>
-      <div class="wp" data-wp="0.24" style="left:27%;top:80%"><div class="wp-i">🎖</div><b>Солдат</b><small>місяць 80%+</small></div>
+      <div class="wp" data-wp="0.02" style="left:6%;top:82%"><div class="wp-i" data-ins="rek"></div><b>Рекрут</b><small>день 1</small></div>
+      <div class="wp" data-wp="0.24" style="left:27%;top:80%"><div class="wp-i" data-ins="sol"></div><b>Солдат</b><small>місяць 80%+</small></div>
       <div class="wp" data-wp="0.42" style="left:46%;top:64%"><div class="wp-i">🔥</div><b>Серія ×7</b><small>тиждень без зривів</small></div>
-      <div class="wp" data-wp="0.58" style="left:63%;top:48%"><div class="wp-i">⭐</div><b>Сержант</b><small>вже звичка</small></div>
-      <div class="wp" data-wp="0.74" style="left:80%;top:28%"><div class="wp-i">🏆</div><b>Лейтенант</b><small>статистика вгору</small></div>
-      <div class="wp" data-wp="0.97" style="left:95%;top:9%"><div class="wp-i">👑</div><b>Генерал</b><small>вершина</small></div>
+      <div class="wp" data-wp="0.58" style="left:63%;top:48%"><div class="wp-i" data-ins="ser"></div><b>Сержант</b><small>вже звичка</small></div>
+      <div class="wp" data-wp="0.74" style="left:80%;top:28%"><div class="wp-i" data-ins="lei"></div><b>Лейтенант</b><small>статистика вгору</small></div>
+      <div class="wp" data-wp="0.97" style="left:95%;top:9%"><div class="wp-i" data-ins="gen"></div><b>Генерал</b><small>вершина</small></div>
       <div class="climb-endcap" id="climbEnd"><b>Це був лише скрол.<br>Уяви рік таких днів.</b><small>↓ твій хід — реєстрація нижче</small></div>
     </div>
     <div class="climb-stat">
@@ -1560,6 +1567,22 @@ renderAccList();
   },{threshold:.4});
   if(mon)io.observe(mon);
   if(yr)io.observe(yr);
+})();
+</script>
+
+<script>
+/* climb: справжні погони у вузлах шляху */
+(function(){
+  var IN={
+    rek:'<svg width="26" height="36" viewBox="0 0 70 96"><rect x="4" y="4" width="62" height="88" rx="8" fill="#232b1e" stroke="#8a9678" stroke-width="3"/></svg>',
+    sol:'<svg width="26" height="36" viewBox="0 0 70 96"><rect x="4" y="4" width="62" height="88" rx="8" fill="#232b1e" stroke="#8a9678" stroke-width="3"/><path d="M18 66 L35 57 L52 66" stroke="#8a9678" stroke-width="5" fill="none" stroke-linecap="round"/></svg>',
+    ser:'<svg width="26" height="36" viewBox="0 0 70 96"><rect x="4" y="4" width="62" height="88" rx="8" fill="#232b1e" stroke="#b0865b" stroke-width="3"/>'+[0,1,2].map(function(i){return '<path d="M18 '+(66-i*11)+' L35 '+(57-i*11)+' L52 '+(66-i*11)+'" stroke="#b0865b" stroke-width="4.5" fill="none" stroke-linecap="round"/>'}).join('')+'</svg>',
+    lei:'<svg width="26" height="36" viewBox="0 0 70 96"><rect x="4" y="4" width="62" height="88" rx="8" fill="#232b1e" stroke="#5b9bd5" stroke-width="3"/>'+[0,1].map(function(i){return '<path d="M35 '+(26+i*15)+' l8 8 -8 8 -8 -8 z" fill="#5b9bd5"/>'}).join('')+'</svg>',
+    gen:'<svg width="26" height="36" viewBox="0 0 70 96"><rect x="4" y="4" width="62" height="88" rx="8" fill="#232b1e" stroke="#d5a41e" stroke-width="3"/><path d="M24 82 L46 46" stroke="#d5a41e" stroke-width="4.5" stroke-linecap="round"/><path d="M46 82 L24 46" stroke="#d5a41e" stroke-width="4.5" stroke-linecap="round"/><circle cx="46" cy="42" r="5" fill="#d5a41e"/><circle cx="24" cy="42" r="5" fill="#d5a41e"/></svg>'
+  };
+  document.querySelectorAll('.wp-i[data-ins]').forEach(function(el){
+    el.innerHTML=IN[el.getAttribute('data-ins')]||'';
+  });
 })();
 </script>
 </body>
