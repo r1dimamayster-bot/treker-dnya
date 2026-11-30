@@ -1819,7 +1819,7 @@ body.dark .btn.ghost.sm.on{color:#171c12}
 .side-dock .pill{
   position:relative;display:flex;align-items:center;justify-content:flex-start;
   width:46px;height:54px;padding:0 0 0 13px;border:none;cursor:pointer;
-  border-radius:12px;margin-left:-18px;
+  border-radius:12px;margin-left:0;transform:translateX(-100%);
   background:rgba(29,36,26,.96);color:#dde5d6;font:600 15px/1 inherit;font-family:inherit;
   box-shadow:3px 4px 14px rgba(20,26,18,.4);
   overflow:hidden;white-space:nowrap;
