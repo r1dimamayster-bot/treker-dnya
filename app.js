@@ -121,6 +121,7 @@ function _saveNow() {
   if (!ACC.current || !ACC.accounts[ACC.current]) { _saveTimer = null; return; }
   _saveTimer = null;
   ACC.accounts[ACC.current].data = packData();
+  ACC.updatedAt = Date.now();   // мітка для хмарної синхронізації: новіше завжди виграє
   const json = JSON.stringify(ACC);
   lastSaved = json;
   if (hasPy()) {
@@ -132,7 +133,7 @@ function _saveNow() {
     } catch {}
   }
   else localStorage.setItem(LS_KEY, json);
-  if (typeof cloudPush === 'function') cloudPush(json);   // хмарна синхронізація (якщо увійшли)
+  if (typeof cloudPush === 'function') cloudPush();   // хмарна синхронізація (якщо увійшли)
   if (window.Game && Game.onChange) { try { Game.onChange(); } catch (e) {} }
 }
 function save() {
@@ -141,7 +142,7 @@ function save() {
   if (_saveTimer) return;          // зміни коалесуються — запис раз на ~1.2 с
   _saveTimer = setTimeout(_saveNow, 1200);
 }
-window.addEventListener('pagehide', () => { if (_saveTimer) _saveNow(); });
+window.addEventListener('pagehide', () => { if (_saveTimer) _saveNow(); if (typeof cloudPushNow === 'function') cloudPushNow(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && _saveTimer) _saveNow(); });
 
 /* ================= утиліти ================= */
@@ -3984,9 +3985,17 @@ const PANEL_TAB = (location.hash.split(':')[1] || 'hero');
 
 async function boot() {
   loadSnd();
-  if (!hasPy() && typeof cloudInit === 'function' && cloudInit()) {
-    await cloudSession();
-    if (supaUser) await cloudPull();          // хмара — джерело правди при старті
+  if (!hasPy() && typeof cloudInit === 'function') {
+    try {
+      // бібліотека вантажиться ліниво — чекаємо її (макс 3 с), інакше сесію не відновити вчасно
+      if (typeof loadSupaLib === 'function')
+        await Promise.race([loadSupaLib(), new Promise(r => setTimeout(r, 3000))]);
+      if (cloudInit()) {
+        await cloudSession();
+        if (supaUser)   // пул з newer-wins — до першого рендера, щоб не затирати живі дії користувача
+          await Promise.race([cloudPull(), new Promise(r => setTimeout(r, 3500))]);
+      }
+    } catch {}
   }
   if (!hasPy()) {
     document.body.classList.add('web');

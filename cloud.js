@@ -25,6 +25,7 @@ function loadSupaLib() {
 }
 
 function cloudInit() {
+  if (supa) return true;   // клієнт уже створений — не плодимо дублікати з дабл-слухачами
   if (SUPA_URL.includes('YOUR-')) return false;
   if (!window.supabase) { loadSupaLib().then(ok => { if (ok) cloudInit(); }); return false; }
   try {
@@ -67,34 +68,55 @@ async function cloudPull() {
   try {
     const { data, error } = await supa
       .from('user_data').select('data').eq('user_id', supaUser.id).maybeSingle();
-    if (error) throw error;
-    if (data && data.data) {
-      // хмара — джерело правди: кладемо в локальний кеш, далі працює звичайний flow
-      localStorage.setItem(LS_KEY, JSON.stringify(data.data));
-      const acc = data.data;
-      if (ACC && acc.accounts) {
-        ACC = acc;
+    if (error) { console.warn('[cloud] помилка читання:', error.message || error); return; }
+    const localRaw = localStorage.getItem(LS_KEY);
+    let local = null; try { local = localRaw && JSON.parse(localRaw); } catch {}
+    const localEmpty = !local || !local.accounts || !Object.keys(local.accounts).length;
+    const cloud = data && data.data;
+    if (!cloud) {
+      // хмарного рядка ще нема — перший вхід: заливаємо локальний прогрес у хмару
+      if (!localEmpty) cloudPushNow();
+      return;
+    }
+    const cTS = cloud.updatedAt || 0;
+    const lTS = (local && local.updatedAt) || 0;
+    if (localEmpty || cTS > lTS) {
+      // хмара новіша (або локально пусто — новий пристрій) — приймаємо хмарні дані
+      const json = JSON.stringify(cloud);
+      localStorage.setItem(LS_KEY, json);
+      try { lastSaved = json; } catch {}
+      if (typeof ACC !== 'undefined' && cloud.accounts) {
+        ACC = cloud;
         if (ACC.current && ACC.accounts[ACC.current]) {
           applyData(ACC.accounts[ACC.current].data);
           if (typeof bumpDataRev === 'function') bumpDataRev();
           if (typeof render === 'function') render();
         }
       }
-    } else {
-      // перший вхід: переносимо локальний прогрес у хмару
-      cloudPush(localStorage.getItem(LS_KEY));
+    } else if (lTS > cTS) {
+      // локальні дані новіші — НЕ затираємо, а навпаки заливаємо їх у хмару
+      cloudPushNow();
     }
-  } catch {}
+    // cTS === lTS — синхронізовано, нічого не робимо
+  } catch (e) { console.warn('[cloud] pull не вдався:', e); }
 }
 
-function cloudPush(json) {
-  if (!supaUser || !json) return;
-  clearTimeout(_cloudPushTimer);
-  _cloudPushTimer = setTimeout(async () => {
-    try {
-      await supa.from('user_data').upsert(
-        { user_id: supaUser.id, data: JSON.parse(json), updated_at: new Date().toISOString() },
-        { onConflict: 'user_id' });
-    } catch {}
-  }, 2000);   // батчимо серії змін
+function cloudPush() {
+  if (!supaUser) return;
+  if (_cloudPushTimer) return;   // таймер уже йде — НЕ перезапускаємо, інакше серія змін ніколи не пушиться
+  _cloudPushTimer = setTimeout(cloudPushNow, 2000);   // батчимо серії змін
+}
+
+/* негайний пуш найсвіжішого локального стану — викликається таймером і при закритті вкладки */
+async function cloudPushNow() {
+  clearTimeout(_cloudPushTimer); _cloudPushTimer = null;
+  if (!supaUser || !supa) return;
+  const json = localStorage.getItem(LS_KEY);
+  if (!json) return;
+  try {
+    const { error } = await supa.from('user_data').upsert(
+      { user_id: supaUser.id, data: JSON.parse(json), updated_at: new Date().toISOString() },
+      { onConflict: 'user_id' });
+    if (error) console.warn('[cloud] помилка запису:', error.message || error);
+  } catch (e) { console.warn('[cloud] push не вдався:', e); }
 }
