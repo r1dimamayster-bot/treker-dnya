@@ -770,13 +770,14 @@ function fireNotif(t) {
 function dayCalCell(ds, mini) {
   const sc = score(ds), d = new Date(ds + 'T12:00:00');
   const isT = ds === fmtD(today()), pz = _paused(ds);
-  const st = pz ? ' pz' : !sc.n ? '' : sc.pct >= 80 ? ' good' : sc.pct >= 50 ? ' mid' : ' bad';
+  const fut0 = ds > fmtD(today()) && !sc.done;   // майбутній день ще не початий — нейтральний, не «провалений»
+  const st = pz ? ' pz' : !sc.n || fut0 ? '' : sc.pct >= 80 ? ' good' : sc.pct >= 50 ? ' mid' : ' bad';
   const tempN = (S.temp || []).filter(t => (t.date || ds) === ds).length;
   return `<div class="dc-day${st}${isT ? ' today' : ''}${mini ? ' mini' : ''}"
     title="${relDay(d)}${sc.n ? ` — ${sc.pct}% · ${sc.done}/${sc.n} завдань` : ' — без завдань'}${pz ? ' · пауза' : ''}">
     <div class="dc-dow">${DAYS[dayIdx(d)]}</div>
     <div class="dc-num">${+ds.slice(8)}</div>
-    <div class="dc-info">${pz ? '⏸' : sc.n ? sc.pct + '%' : '—'}</div>
+    <div class="dc-info">${pz ? '⏸' : fut0 ? '—' : sc.n ? sc.pct + '%' : '—'}</div>
     ${mini ? '' : `<div class="dc-sub">${sc.n ? `${sc.done}/${sc.n} завд.` : ''}${tempN ? ` ⏰${tempN}` : ''}</div>`}
     <div class="dc-bar"><i style="width:${pz || !sc.n ? 0 : sc.pct}%"></i></div>
   </div>`;
