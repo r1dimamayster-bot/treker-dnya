@@ -377,53 +377,44 @@ body.z-dark footer{border-top-color:rgba(255,255,255,.09);color:#5c6850}
 .rp-groups i{width:8px;height:8px;border-radius:50%;display:inline-block}
 
 /* ---------- макети вікон програми ---------- */
-.screens{padding:70px 0 80px}
-.sc-row{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:44px}
-@media(max-width:920px){.sc-row{grid-template-columns:1fr;max-width:420px;margin-left:auto;margin-right:auto}}
-.screen{border-radius:20px;overflow:hidden;background:#131a0f;border:1px solid rgba(213,242,78,.2);
-  box-shadow:0 26px 70px rgba(0,0,0,.4);transition:transform .4s cubic-bezier(.34,1.4,.64,1),box-shadow .4s;position:relative}
-.sc-row .screen:nth-child(1){transform:rotate(-3deg)}
-.sc-row .screen:nth-child(2){transform:rotate(2.2deg) translateY(14px)}
-.sc-row .screen:nth-child(3){transform:rotate(-2deg)}
-.screen:hover{transform:rotate(0) translateY(-6px) scale(1.03) !important;box-shadow:0 34px 90px rgba(0,0,0,.55);z-index:3}
-.sc-bar{display:flex;gap:5px;padding:10px 12px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.06)}
-.sc-bar i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.14)}
-.sc-body{padding:20px 16px;min-height:230px;color:#dfe8ce}
-.sc-cap{font-size:8.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#93a27e;text-align:center;margin-bottom:8px}
+
+
+@media(max-width:920px){}
+
+
+
+
+
+
+
+
+
 /* макет цитати */
-.sc-quote-txt{font-size:15px;font-weight:700;line-height:1.45;text-align:center;
-  background:linear-gradient(120deg,#f4d76a,#d4af37 60%,#f4e29a);-webkit-background-clip:text;background-clip:text;color:transparent;margin:14px 4px 6px}
-.sc-quote-au{text-align:center;font-size:10px;color:#a8842a;font-weight:700}
-.sc-week{display:flex;gap:4px;margin:16px 0 8px}
-.sc-week span{flex:1;border-radius:7px;padding:6px 0;text-align:center;font-size:8.5px;font-weight:800;color:#d9c98a;
-  background:rgba(232,201,92,.08);border:1px solid rgba(232,201,92,.2)}
-.sc-week span.on{background:rgba(232,201,92,.22);border-color:#d4af37;box-shadow:0 0 10px rgba(212,175,55,.35)}
-.sc-btn{margin:12px auto 0;display:block;width:max-content;padding:8px 22px;border-radius:20px;font-size:11px;font-weight:800;
-  background:linear-gradient(120deg,#d4af37,#f4d76a);color:#241c05;border:none}
+
+
+
+
+
+
 /* макет звання — промені */
-.sc-rays{position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent 0 20deg,rgba(200,227,78,.13) 20deg 40deg,transparent 40deg 60deg,rgba(200,227,78,.13) 60deg 80deg,transparent 80deg 100deg,rgba(200,227,78,.13) 100deg 120deg,transparent 120deg 140deg,rgba(200,227,78,.13) 140deg 160deg,transparent 160deg 180deg,rgba(200,227,78,.13) 180deg 200deg,transparent 200deg 220deg,rgba(200,227,78,.13) 220deg 240deg,transparent 240deg 260deg,rgba(200,227,78,.13) 260deg 280deg,transparent 280deg 300deg,rgba(200,227,78,.13) 300deg 320deg,transparent 320deg 340deg,rgba(200,227,78,.13) 340deg 360deg);
-  animation:spinRays 14s linear infinite;pointer-events:none}
+
 @keyframes spinRays{to{transform:rotate(360deg)}}
-.sc-rankname{font-size:27px;font-weight:900;color:#d5f24e;text-align:center;letter-spacing:.01em;
-  text-shadow:0 0 24px rgba(200,227,78,.6);margin:30px 0 4px;position:relative;animation:rankPulse 2.6s ease-in-out infinite}
+
 @keyframes rankPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
-.sc-rankgrp{text-align:center;font-size:9.5px;letter-spacing:.3em;color:#d4af37;font-weight:800;text-transform:uppercase;position:relative}
-.sc-btn-lime{margin:26px auto 0;display:block;width:max-content;padding:9px 26px;border-radius:20px;font-size:11px;font-weight:800;
-  background:#d5f24e;color:#1c2313;border:none;position:relative}
+
+
 /* макет дня */
-.sc-ring{width:76px;height:76px;margin:6px auto 10px;position:relative}
-.sc-ring svg{transform:rotate(-90deg)}
-.sc-ring-num{position:absolute;inset:0;display:grid;place-items:center;font-size:17px;font-weight:900;color:#d5f24e}
-.sc-task{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:9px;background:rgba(255,255,255,.04);
-  border:1px solid rgba(255,255,255,.07);margin-bottom:6px;font-size:10.5px;color:#c6d2ae}
-.sc-task i{width:14px;height:14px;flex:none;border-radius:5px;display:grid;place-items:center;font-size:9px;font-style:normal;
-  border:1.5px solid rgba(213,242,78,.5)}
-.sc-task.done i{background:#a8c530;border-color:#a8c530;color:#131a0f}
-.sc-task.done{color:#7d8b6e;text-decoration:line-through}
-.sc-note{font-size:9px;color:#5c6850;text-align:center;margin-top:8px}
-.sc-title{margin-top:14px;font-size:12.5px;font-weight:800;text-align:center}
-.z-dark .sc-title{color:#eef3e6}
-.sc-desc{font-size:10.5px;color:var(--mut);text-align:center;margin-top:4px;line-height:1.5}
+
+
+
+
+
+
+
+
+
+.z-dark 
+
 
 /* ---------- скрол-гра ---------- */
 #scrollGame{position:fixed;right:18px;bottom:18px;z-index:90;width:64px;height:64px;cursor:pointer;
@@ -502,8 +493,8 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
 }
 
 
-.sc-desc{color:#4e5840}
-.z-dark .sc-desc{color:#9aa78d}
+
+.z-dark 
 .z-dark .step{color:#c6cfba}
 .z-dark .step p{color:#93a27e}
 .z-dark .fx-t p{color:#9aa78d}
