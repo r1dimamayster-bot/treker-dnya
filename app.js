@@ -818,13 +818,14 @@ function maybeDayCal() {
 /* ---------------- ознайомчий тур: авто на першому запуску, повтор — чип «▶ Тур» у Довіднику ---------------- */
 const TOUR = [
   ['🎯', 'Твій день — це гра', 'Кожен день — раунд: виконані завдання приносять <b>% продуктивності</b>, провали забирають. Мета — закрити день на <b>80%+</b>. Ця смуга — твоє імʼя, звання, серія й запас щитів.', '.gstrip'],
+  ['🔖', 'Закладки збоку', 'Усі розділи живуть на ярличках <b>ліворуч за краєм панелі</b> — наведи, закладка виїде з назвою, клік — і ти в розділі. Активна завжди лаймова. Лайфхак: <b>крути колесо миші</b> над закладками — розділи гортатимуться як сторінки!', '#mainNav'],
   ['✅', 'Завдання — серце гри', 'Це твій список на день. У рядку: <b>✓</b> виконано · <b>✕</b> провалено · <b>⏱</b> таймер під задачу · оцінка виконання 1–10 вирішує, скільки % реально принесе справа. Важкість і пріоритет збільшують внесок.', '.grid-today > .card'],
   ['＋', 'Перший крок — додай справи', 'Натисни <b>＋</b> → «Завдання» і додай 3–5 простих щоденних дій: вода, спорт, читання, прибирання… Кнопка <b>📋</b> поруч — керування списком (паузи, дні тижня, ваги). Це найважливіше, з чого почати.', '.act-split'],
   ['⏰', 'Швидкі справи з будильником', 'Поле під таблицею — разова справа на цей день: «зателефонувати», «купити хліб». Задай час — спрацює <b>будильник</b> (дозволь сповіщення браузера). Балів не дає — це просто органайзер.', '.quick-temp'],
   ['📊', 'Кільце дня і серія', 'Показує % сьогодні в реальному часі — і скільки ще реально взяти. Серія днів ≥80% росте тут; за кожні 7 днів серії накопичується <b>щит 🛡</b>, який автоматично прощає один провалений день.', '.today-col .card'],
-  ['🏖', 'Пауза без штрафу', 'Відпустка чи хвороба — кнопка <b>🏖</b>: день просто не рахується, серія й форма не падають. Поруч — стрілки днів: можна повернутись у вчора й дозаповнити пропущене.', '.week-nav'],
+  ['⏸', 'Пауза без штрафу', 'Відпустка чи хвороба — кнопка <b>⏸</b>: день просто не рахується, серія й форма не падають. Поруч <b>👁</b> — сховати виконані, <b>◎</b> — повернутись на сьогодні, а стрілки днів дають змогу дозаповнити вчорашнє.', '.week-nav'],
   ['🎖', 'Ранг росте з місяців', 'Місяць ≥50% → +1 бал стажу · ≥90% → +1.5 · ≥150% → +3. Шлях: Рекрут → Солдат → … → Генерал → аж до Нескореного Світла. Натисни панель справа — повний графік звань.', '.rank-panel'],
-  ['🗂', 'Все решта — у вкладках', '<b>Герой</b> — статистика, рекорди, досягнення · <b>Статистика</b> — графіки · <b>Календар</b> · <b>Органайзер</b> — справи, блокнот, мрії · <b>Нагороди</b> · <b>Цитати</b>. Почни з кнопки <b>＋</b> — і вперед!', '.pills'],
+  ['🗂', 'Все решта — у вкладках', '<b>Герой</b> — статистика, рекорди, досягнення · <b>Статистика</b> — графіки · <b>Календар</b> · <b>Органайзер</b> — справи, блокнот, мрії · <b>Нагороди</b> · <b>Цитати</b>. Усе це — на бічних закладках, гортай їх колесом миші. Почни з кнопки <b>＋</b> — і вперед!', '.pills'],
 ];
 let _tourStep = 0;
 /* модалка туру не повинна закривати підсвічений елемент — ставимо поруч: під ним, над ним чи збоку */
@@ -1982,6 +1983,22 @@ function openTimeline() {
 
 
 /* ---------- PNG-картка профілю для інста-сторіс (1080×1920) ---------- */
+/* інстаграм-сторінка проєкту — відгуки в дірект */
+const IG_URL = 'https://instagram.com/trekerdnya';
+
+/* спільні дані для шар-картки */
+function accShareData() {
+  const g = (typeof G === 'function') ? G() : {};
+  const lv = g.level || (typeof xpLevel === 'function' ? xpLevel(g.totalXP || 0) : 0);
+  const achN = Object.keys(g.ach || {}).length;
+  return { lv, achN };
+}
+function accInsigniaSvg(idx, w, h) {
+  if (typeof rankInsignia !== 'function') return '';
+  const col = typeof rankColor === 'function' ? rankColor(idx) : '#a9c83a';
+  return `<svg width="${w}" height="${h}" viewBox="0 0 70 96" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="62" height="88" rx="8" fill="#1c2418" stroke="${col}" stroke-width="3"/>${rankInsignia(idx)}</svg>`;
+}
+
 async function accSharePng() {
   const p = ACC.accounts[ACC.current]?.profile || {};
   const n = Object.keys(S.log || {}).length;
@@ -2023,20 +2040,36 @@ async function accSharePng() {
   x.textAlign = 'center';
   x.fillStyle = '#eef3e6'; x.font = '800 92px system-ui, sans-serif';
   x.fillText(p.name || 'Мій акаунт', 540, 950);
+  const sd = accShareData();
+  let rankY = 1030;
   if (rk) {
+    // шеврон зліва від звання
+    try {
+      const svg = accInsigniaSvg(rk.idx, 70, 96);
+      const im = await new Promise((res, rej) => {
+        const i2 = new Image();
+        i2.onload = () => res(i2); i2.onerror = rej;
+        i2.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+      });
+      x.drawImage(im, 540 - 46 - 150, rankY - 62, 92, 126);
+    } catch {}
     x.fillStyle = rcol; x.font = '800 46px system-ui, sans-serif';
-    x.fillText((typeof rankOf === 'function' ? rankOf(rk.idx) : '').toUpperCase(), 540, 1030);
+    x.fillText((typeof rankOf === 'function' ? rankOf(rk.idx) : '').toUpperCase(), 540 + 60, rankY);
   }
-  // статистика
-  const stats = [[n, 'днів історії'], [done, 'завдань виконано'], [si.n, 'днів серії ≥80%']];
+  if (sd.lv) {
+    x.fillStyle = '#d5f24e'; x.font = '700 34px system-ui, sans-serif';
+    x.fillText('РІВЕНЬ ' + sd.lv, 540, rankY + 58);
+  }
+  // статистика — 2×2
+  const stats = [[n, 'днів історії'], [done, 'завдань виконано'], [si.n, 'днів серії ≥80%'], [sd.achN, 'нагород']];
   stats.forEach(([v, l], i) => {
-    const bx = 140 + i * 280, by = 1150;
+    const bx = 170 + (i % 2) * 380, by = 1240 + Math.floor(i / 2) * 220;
     x.fillStyle = 'rgba(255,255,255,.07)';
-    x.beginPath(); x.roundRect(bx, by, 240, 190, 28); x.fill();
+    x.beginPath(); x.roundRect(bx, by, 340, 190, 28); x.fill();
     x.fillStyle = '#d5f24e'; x.font = '800 76px system-ui, sans-serif';
-    x.fillText(String(v), bx + 120, by + 95);
+    x.fillText(String(v), bx + 170, by + 95);
     x.fillStyle = '#b9c3b2'; x.font = '500 30px system-ui, sans-serif';
-    x.fillText(l, bx + 120, by + 150);
+    x.fillText(l, bx + 170, by + 150);
   });
   // футер
   x.fillStyle = '#d5f24e'; x.font = '800 44px system-ui, sans-serif';
@@ -2062,6 +2095,7 @@ function openAccEdit() {
   const rcol = rk && typeof rankColor === 'function' ? rankColor(rk.idx) : '#a9c83a';
   const done = Object.values(S.log || {}).reduce((a, d) =>
     a + Object.values(d.tasks || {}).filter(e => e.done).length, 0);
+  const sd = accShareData();
   const meta = [p.bday ? 'нар. ' + p.bday.split('-').reverse().join('.') + accAge(p.bday) : '',
     n ? n + ' дн. історії' : ''].filter(Boolean).join(' · ');
   m.classList.add('wide');
@@ -2075,10 +2109,10 @@ function openAccEdit() {
       <div class="acc-stars">
         ${[1,2,3,4,5].map(i => `<button data-action="acc-rate" data-v="${i}" title="${i}/5">⭐</button>`).join('')}
       </div>
-      <div class="acc-side-note" style="margin-bottom:10px">натисни зірку — відкриється лист з оцінкою</div>
+      <div class="acc-side-note" style="margin-bottom:10px">натисни зірку — відкриється наш інстаграм, напиши оцінку в дірект</div>
       <div class="spacer"></div>
-      <a class="btn lime sm acc-fb-btn" href="mailto:support@trekerdnya.ua?subject=${encodeURIComponent('Відгук про Трекер дня')}&body=${encodeURIComponent('Привіт! Мій відгук:\n\n')}" style="text-decoration:none;display:flex;justify-content:center">✉ Написати відгук</a>
-      <div class="acc-side-note" style="margin-top:10px;opacity:.75">або просто розкажи другу — це найкраща підтримка 🙂</div>
+      <a class="btn lime sm acc-fb-btn" href="${IG_URL}" target="_blank" rel="noopener" style="text-decoration:none;display:flex;justify-content:center">📸 Написати відгук</a>
+      <div class="acc-side-note" style="margin-top:10px;opacity:.75">відгук — у дірект інстаграму, а просто розказати другу — найкраща підтримка 🙂</div>
     </div>
     <div class="acc-main-col">
     <div class="acc-hero">
@@ -2134,11 +2168,16 @@ function openAccEdit() {
         <div class="shc-glow"></div>
         <div class="shc-ph">${p.photo ? `<img src="${p.photo}">` : '🧍'}</div>
         <b class="shc-name">${esc(p.name || 'Мій акаунт')}</b>
-        <span class="shc-rank" style="color:${rcol}">${rk && typeof rankOf === 'function' ? rankOf(rk.idx) : ''}</span>
+        <div class="shc-rankrow">
+          ${rk ? `<span class="shc-ins">${accInsigniaSvg(rk.idx, 24, 33)}</span>` : ''}
+          <span class="shc-rank" style="color:${rcol}">${rk && typeof rankOf === 'function' ? rankOf(rk.idx) : ''}</span>
+          ${sd.lv ? `<span class="shc-lv">рівень ${sd.lv}</span>` : ''}
+        </div>
         <div class="shc-stats">
           <div><b>${n}</b><span>днів історії</span></div>
           <div><b>${done}</b><span>завдань виконано</span></div>
           <div><b>${si.n}</b><span>днів серії ≥80%</span></div>
+          <div><b>${sd.achN}</b><span>нагород</span></div>
         </div>
         <div class="shc-foot">🌱 Трекер дня</div>
       </div>
@@ -3628,9 +3667,8 @@ document.addEventListener('click', async e => {
   else if (a === 'acc-exit-site') { if (_saveTimer) _saveNow(); location.href = 'index.html'; }
   else if (a === 'acc-share') accSharePng()
   else if (a === 'acc-rate') {
-    const v = +t.dataset.v || 5;
-    location.href = 'mailto:support@trekerdnya.ua?subject=' + encodeURIComponent('Відгук: ' + v + '/5 — Трекер дня') +
-      '&body=' + encodeURIComponent('Оцінка: ' + v + '/5\n\nЩо сподобалось:\n\nЩо покращити:\n');
+    window.open(IG_URL, '_blank', 'noopener');
+    if (typeof gToast === 'function') gToast('💬', 'Дякуємо за оцінку ' + (+t.dataset.v || 5) + '/5!', 'напиши її в дірект — ми читаємо все');
   }
   else if (a === 'install-app') {
     if (deferredInstall) {
@@ -4236,6 +4274,28 @@ document.addEventListener('mouseout', e => {
   if (!b) return;
   b.parentElement.querySelectorAll('button').forEach(x => x.classList.remove('hot'));
 });
+
+/* колесо миші над закладками — гортання розділів */
+(() => {
+  let acc = 0, lastT = 0;
+  document.addEventListener('wheel', e => {
+    if (!e.target.closest || !e.target.closest('#mainNav')) return;
+    e.preventDefault();
+    const now = Date.now();
+    if (now - lastT > 350) acc = 0;
+    lastT = now;
+    acc += e.deltaY;
+    if (Math.abs(acc) < 40) return;
+    const dir = acc > 0 ? 1 : -1;
+    acc = 0;
+    const keys = TABS.map(t => t[0]);
+    let i = keys.indexOf(S.ui.tab);
+    if (i < 0) i = 0;
+    S.ui.tab = keys[(i + dir + keys.length) % keys.length];
+    if (S.ui.tab === 'misc') S.ui.miscSec = 'home';
+    render();
+  }, { passive: false });
+})();
 
 async function boot() {
   loadSnd();

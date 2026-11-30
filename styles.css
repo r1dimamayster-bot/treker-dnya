@@ -1897,7 +1897,10 @@ body.dark .side-dock .nav-sep{background:rgba(150,165,140,.4)}
 .shc-ph img{width:100%;height:100%;object-fit:cover}
 .shc-name{font-size:16px;position:relative}
 .shc-rank{font-size:11px;font-weight:800;letter-spacing:.05em;position:relative}
-.shc-stats{display:flex;flex-direction:column;gap:5px;width:100%;margin-top:8px;position:relative}
+.shc-stats{display:grid;grid-template-columns:1fr 1fr;gap:7px;width:100%;margin-top:10px}
+.shc-rankrow{display:flex;align-items:center;gap:8px;margin-top:4px}
+.shc-ins{display:flex;line-height:0}
+.shc-lv{font-size:10.5px;font-weight:800;color:#d5f24e;background:rgba(213,242,78,.14);border:1px solid rgba(213,242,78,.35);padding:2px 8px;border-radius:20px;letter-spacing:.3px}
 .shc-stats div{background:rgba(255,255,255,.07);border-radius:10px;padding:6px 8px;display:flex;align-items:baseline;justify-content:center;gap:7px}
 .shc-stats b{font-size:16px;color:#d5f24e}
 .shc-stats span{font-size:9.5px;color:#b9c3b2}
