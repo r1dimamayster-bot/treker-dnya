@@ -139,7 +139,7 @@ body.z-dark .sec-sub{color:#9aa78d}
 .fx-t.off{opacity:0;transform:translateY(-36px)}
 .fx-num{font-size:11px;font-weight:900;letter-spacing:.3em;color:#a8c530;margin-bottom:12px}
 .z-dark .fx-num{color:#c8e34e}
-.fx-emo{font-size:34px;margin-bottom:10px}
+.fx-emo{display:none}
 .fx-t h3{font-size:clamp(26px,3.6vw,42px);font-weight:900;letter-spacing:-.02em;margin:0 0 14px;line-height:1.06}
 .fx-t p{font-size:13.5px;line-height:1.65;color:var(--mut);max-width:380px;margin:0}
 .fx-stage{position:relative;height:min(56vh,440px);overflow:visible}
@@ -683,7 +683,7 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
 <script>
 /* автолікування кешу: версія sw.js не збігається — стираємо все й перезавантажуємо */
 (async () => {
-  const VER = 134;
+  const VER = 135;
   try {
     const txt = await fetch('sw.js?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
     const m = txt.match(/td-web-v(\d+)/);
