@@ -274,9 +274,9 @@ body.z-dark .sec-sub{color:#9aa78d}
 .cont-banner b{font-size:14.5px;flex:1}
 .auth-side h3{font-size:clamp(22px,2.6vw,30px);font-weight:900;line-height:1.2;letter-spacing:-.02em;margin-bottom:16px;transition:color .6s}
 .auth-side p{font-size:14px;line-height:1.7;margin-bottom:14px;transition:color .6s;color:var(--mut)}
-.perk{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px;font-size:13.5px;line-height:1.5;transition:color .6s}
-.perk i{font-style:normal;width:32px;height:32px;flex:none;display:grid;place-items:center;font-size:16px;
-  border-radius:10px;background:rgba(213,242,78,.13);border:1px solid rgba(213,242,78,.28)}
+.perk{margin-bottom:11px;font-size:13.5px;line-height:1.5;transition:color .6s;padding-left:16px;position:relative}
+.perk::before{content:'';position:absolute;left:0;top:.52em;width:6px;height:6px;border-radius:50%;background:#d5f24e}
+.perk b{color:inherit}
 .perk-final{margin-top:20px;padding:14px 16px;border-radius:14px;font-size:13.5px;line-height:1.55;
   color:#d5f24e;background:rgba(213,242,78,.08);border:1px dashed rgba(213,242,78,.35)}
 body.z-dark .auth-side h3{color:#eef3e6}
@@ -707,7 +707,7 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
 <script>
 /* автолікування кешу: версія sw.js не збігається — стираємо все й перезавантажуємо */
 (async () => {
-  const VER = 139;
+  const VER = 140;
   try {
     const txt = await fetch('sw.js?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
     const m = txt.match(/td-web-v(\d+)/);
@@ -999,11 +999,11 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
 
     <div class="auth-side">
       <h3>Що чекає після входу</h3>
-      <p>Інтерактивний тур проведе за руку — за 2 хвилини знатимеш все, що треба.</p>
-      <div class="perk"><i>⚡</i><span><b>Перше завдання — за хвилину.</b> Великі кнопки й підказки не дадуть загубитись</span></div>
-      <div class="perk"><i>☀️</i><span><b>Золота цитата щоранку</b> — разом із оглядом твого тижня</span></div>
-      <div class="perk"><i>🛡️</i><span><b>Прогрес нікуди не дінеться.</b> Все локально в браузері, працює без інтернету</span></div>
-      <div class="perk"><i>📦</i><span><b>Експорт одним файлом.</b> Перенеси свою гру на будь-який пристрій</span></div>
+      <p>Інтерактивний тур навчить усьому за 2 хвилини.</p>
+      <div class="perk"><b>Перше завдання</b> — за хвилину</div>
+      <div class="perk"><b>Золота цитата</b> — щоранку з оглядом тижня</div>
+      <div class="perk"><b>Все локально</b> — працює без інтернету</div>
+      <div class="perk"><b>Експорт</b> — перенесення на інший пристрій одним файлом</div>
       <div class="perk-final">Звання Рекрута чекає на першого бійця. <b>Одне завдання сьогодні — і кампанія розпочата.</b></div>
     </div>
   </div>
@@ -1016,7 +1016,7 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
   </div>
 </footer>
 
-<script src="cloud.js?v=139"></script>
+<script src="cloud.js?v=140"></script>
 <script>
 /* ---------- морфинг теми при скролі: біла → салатова → темна ---------- */
 const ZONES = [                            // контрольні точки фону: [позиція f, колір]
