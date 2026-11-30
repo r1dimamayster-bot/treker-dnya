@@ -1236,7 +1236,7 @@ $('pwGo').onclick = async () => {
 $('pwIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('pwGo').click(); });
 
 /* ---------- реєстрація ---------- */
-const rgPackGet = renderPackGrid($('rgPackGrid'), 'morning');
+const rgPackGet = renderPackGrid($('rgPackGrid'), 'empty');
 $('rgGo').onclick = async () => {
   const name = $('rgName').value.trim();
   const p1 = $('rgP1').value, p2 = $('rgP2').value;
