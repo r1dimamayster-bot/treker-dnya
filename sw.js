@@ -1,6 +1,6 @@
-const CACHE = 'td-web-v127';  /* бамп версії при кожному релізі — інакше клієнти не отримають оновлення */
-const ASSETS = ['.', 'index.html', 'app.html', 'styles.css?v=127', 'app.js?v=127', 'game.js?v=127', 'quotes.js?v=127',
-  'cloud.js?v=127', 'guest.json', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'td-web-v128';  /* бамп версії при кожному релізі — інакше клієнти не отримають оновлення */
+const ASSETS = ['.', 'index.html', 'app.html', 'styles.css?v=128', 'app.js?v=128', 'game.js?v=128', 'quotes.js?v=128',
+  'cloud.js?v=128', 'guest.json', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -13,6 +13,19 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  const isHtml = e.request.mode === 'navigate' || e.request.url.endsWith('.html') || e.request.url.endsWith('/');
+  if (isHtml) {
+    // HTML — network-first: онлайн завжди свіжий, офлайн — з кешу
+    e.respondWith(
+      fetch(e.request).then(resp => {
+        if (resp.ok) {
+          const copy = resp.clone();
+          caches.open(CACHE).then(c => c.put(e.request, copy));
+        }
+        return resp;
+      }).catch(() => caches.match(e.request)));
+    return;
+  }
   e.respondWith(
     caches.match(e.request).then(hit =>
       hit || fetch(e.request).then(resp => {

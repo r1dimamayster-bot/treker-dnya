@@ -641,6 +641,23 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
 .mock-rank b.top{color:#f4d76a;text-shadow:0 0 14px rgba(232,201,92,.55)}
 
 </style>
+<script>
+/* автолікування кешу: версія sw.js не збігається — стираємо все й перезавантажуємо */
+(async () => {
+  const VER = 128;
+  try {
+    const txt = await fetch('sw.js?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
+    const m = txt.match(/td-web-v(\d+)/);
+    if (m && +m[1] !== VER) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map(k => caches.delete(k)));
+      const regs = navigator.serviceWorker ? await navigator.serviceWorker.getRegistrations() : [];
+      await Promise.all(regs.map(r => r.unregister()));
+      location.reload();
+    }
+  } catch (e) {}
+})();
+</script>
 </head>
 <body>
 
