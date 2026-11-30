@@ -1,0 +1,18 @@
+# Treker-dnya — правила для агентів
+
+## Бамп версії (ОБОВ'ЯЗКОВО всі місця разом!)
+При кожному релізі синхронно оновлювати:
+-  у index.html і app.html
+-  у index.html і app.html — ЧИСЛО БЕЗ ЛАПОК (regex: )
+-  у sw.js (regex: )
+-  у списку ASSETS у sw.js
+
+Розсинхрон VER і td-web-v → нескінченна петля перезавантажень у всіх користувачів (hotfix 65df9c7).
+
+## Деплой
+Пуш у main на https://github.com/r1dimamayster-bot/treker-dnya.git — GitHub Pages деплоїть 1-2 хв.
+Пушити через Windows PowerShell (з WSL немає мережі до github).
+
+## Тести
+Chrome headless через PowerShell-скрипти (.ps1 писати write-tool, не heredoc — bash їсть $).
+Локальний сервер: python -m http.server 53315 на Windows-стороні (WSL-сервер Windows не бачить).
