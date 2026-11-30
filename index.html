@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co; worker-src 'self'; object-src 'none'; base-uri 'self'">
 <title>Трекер дня — гра твого розвитку</title>
 <meta name="description" content="Перетвори свій день на гру: завдання, звання від Рекрута до Генерала, серії, досягнення, мрії й статистика.">
 <meta property="og:type" content="website">
@@ -736,7 +737,7 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
 <script>
 /* автолікування кешу: версія sw.js не збігається — стираємо все й перезавантажуємо */
 (async () => {
-  const VER = 148;
+  const VER = 149;
   try {
     const txt = await fetch('sw.js?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
     const m = txt.match(/td-web-v(\d+)/);
@@ -1063,7 +1064,7 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
   </div>
 </footer>
 
-<script src="cloud.js?v=148"></script>
+<script src="cloud.js?v=149"></script>
 <script>
 /* ---------- морфинг теми при скролі: біла → салатова → темна ---------- */
 const ZONES = [                            // контрольні точки фону: [позиція f, колір]
@@ -1108,11 +1109,32 @@ function loadStore() {
 }
 function persistStore(st) { localStorage.setItem(LS_KEY, JSON.stringify(st)); }
 
-/* той самий хеш, що й у програмі — паролі сумісні */
-const pwHash = async s => {
-  try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('tk' + s + 'v1'));
-    return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
-  } catch { return s.split('').reduce((a, c) => ((a << 5) - a + c.charCodeAt(0)) | 0, 0).toString(16); }
+/* PBKDF2-SHA256, 120k ітерацій, випадкова сіль на кожен пароль.
+   Формат: pb2$<сіль>$<хеш>. Старі SHA-256 хеші (64 hex) перевіряються
+   через pwVerify і мовчки апгрейдяться при наступному успішному вході. */
+const PW_ITER = 120000;
+const _hex = buf => [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, '0')).join('');
+const _weakHash = s => s.split('').reduce((a, c) => ((a << 5) - a + c.charCodeAt(0)) | 0, 0).toString(16);
+const pwHash = async (s, saltHex) => {
+  try {
+    saltHex = saltHex || _hex(crypto.getRandomValues(new Uint8Array(16)).buffer);
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(s), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode('td1' + saltHex), iterations: PW_ITER }, key, 256);
+    return `pb2$${saltHex}$${_hex(bits)}`;
+  } catch { return _weakHash(s); }
+};
+const pwIsLegacy = h => !!h && !h.startsWith('pb2$') && /^[0-9a-f]{64}$/.test(h);
+const pwVerify = async (pw, stored) => {
+  if (!stored) return false;
+  if (stored.startsWith('pb2$')) {
+    const salt = stored.split('$')[1];
+    return (await pwHash(pw, salt)) === stored;
+  }
+  try {
+    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('tk' + pw + 'v1'));
+    return _hex(b) === stored;
+  } catch { return _weakHash(pw) === stored; }
 };
 
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
@@ -1178,9 +1200,15 @@ function renderAccList() {
 $('pwBack').onclick = renderAccList;
 $('pwGo').onclick = async () => {
   if (!pwTarget) return;
-  const h = await pwHash($('pwIn').value);
-  if (h === loadStore().accounts[pwTarget].profile.pw) enter(pwTarget);
-  else { $('pwErr').classList.add('show'); $('pwIn').select(); }
+  const pw = $('pwIn').value;
+  const st0 = loadStore();
+  const ok = await pwVerify(pw, st0.accounts[pwTarget].profile.pw);
+  if (!ok) { $('pwErr').classList.add('show'); $('pwIn').select(); return; }
+  if (pwIsLegacy(st0.accounts[pwTarget].profile.pw)) {
+    st0.accounts[pwTarget].profile.pw = await pwHash(pw);
+    persistStore(st0);
+  }
+  enter(pwTarget);
 };
 $('pwIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('pwGo').click(); });
 

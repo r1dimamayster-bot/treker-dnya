@@ -3425,7 +3425,12 @@ document.addEventListener('click', async e => {
   else if (a === 'acc-login') {
     const id = el.dataset.id;
     const pw = document.getElementById('accPw').value;
-    pwHash(pw).then(h => { if (h === ACC.accounts[id].profile.pw) enterAccount(id); else showAccPw(id, 'невірний пароль'); });
+    pwVerify(pw, ACC.accounts[id].profile.pw).then(ok => {
+      if (!ok) return showAccPw(id, 'невірний пароль');
+      if (pwIsLegacy(ACC.accounts[id].profile.pw))
+        pwHash(pw).then(h => { ACC.accounts[id].profile.pw = h; persistAcc(); enterAccount(id); });
+      else enterAccount(id);
+    });
   }
   else if (a === 'acc-new') { accNewPhoto = null; showAccNew(); }
   else if (a === 'cloud-in') { e.preventDefault(); cloudSignIn(); }
@@ -3467,8 +3472,8 @@ document.addEventListener('click', async e => {
       else showAccPicker(false, !!ACC.current);
     };
     if (p.pw) {
-      pwHash(document.getElementById('accDelPw').value).then(h => {
-        if (h === p.pw) doDel(); else document.getElementById('accDelErr').hidden = false;
+      pwVerify(document.getElementById('accDelPw').value, p.pw).then(ok => {
+        if (ok) doDel(); else document.getElementById('accDelErr').hidden = false;
       });
     } else doDel();
   }
@@ -3481,8 +3486,8 @@ document.addEventListener('click', async e => {
     const bad = t => { if (err) { err.textContent = t; err.hidden = false; } };
     const cur = document.getElementById('accCurPw')?.value || '';
     const nw = (document.getElementById('accNewPw')?.value || '').trim();
-    pwHash(cur).then(h0 => {
-      if (p.pw && h0 !== p.pw) return bad('невірний поточний пароль');
+    pwVerify(cur, p.pw).then(okCur => {
+      if (p.pw && !okCur) return bad('невірний поточний пароль');
       if (!nw) return bad(p.pw ? 'введи новий пароль або натисни «Видалити пароль»' : 'введи пароль, який хочеш встановити');
       pwHash(nw).then(h => {
         p.pw = h; persistAcc();
@@ -3495,8 +3500,8 @@ document.addEventListener('click', async e => {
     const p = ACC.accounts[ACC.current]?.profile || {};
     const err = document.getElementById('accEditErr');
     const cur = document.getElementById('accCurPw')?.value || '';
-    pwHash(cur).then(h0 => {
-      if (p.pw && h0 !== p.pw) { if (err) { err.textContent = 'невірний поточний пароль'; err.hidden = false; } return; }
+    pwVerify(cur, p.pw).then(okCur => {
+      if (p.pw && !okCur) { if (err) { err.textContent = 'невірний поточний пароль'; err.hidden = false; } return; }
       p.pw = ''; persistAcc();
       document.getElementById('modalBackdrop').hidden = true;
       if (typeof gToast === 'function') gToast('🔓', 'Пароль видалено', 'акаунт відкриватиметься без запиту');
@@ -4083,10 +4088,32 @@ function enterAccount(id) {
 }
 
 /* ================= екран входу / акаунти ================= */
-const pwHash = async s => {
-  try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('tk' + s + 'v1'));
-    return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
-  } catch { return s.split('').reduce((a, c) => ((a << 5) - a + c.charCodeAt(0)) | 0, 0).toString(16); }
+/* PBKDF2-SHA256, 120k ітерацій, випадкова сіль на кожен пароль.
+   Формат: pb2$<сіль>$<хеш>. Старі SHA-256 хеші (64 hex) перевіряються
+   через pwVerify і мовчки апгрейдяться при наступному успішному вході. */
+const PW_ITER = 120000;
+const _hex = buf => [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, '0')).join('');
+const _weakHash = s => s.split('').reduce((a, c) => ((a << 5) - a + c.charCodeAt(0)) | 0, 0).toString(16);
+const pwHash = async (s, saltHex) => {
+  try {
+    saltHex = saltHex || _hex(crypto.getRandomValues(new Uint8Array(16)).buffer);
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(s), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode('td1' + saltHex), iterations: PW_ITER }, key, 256);
+    return `pb2$${saltHex}$${_hex(bits)}`;
+  } catch { return _weakHash(s); }
+};
+const pwIsLegacy = h => !!h && !h.startsWith('pb2$') && /^[0-9a-f]{64}$/.test(h);
+const pwVerify = async (pw, stored) => {
+  if (!stored) return false;
+  if (stored.startsWith('pb2$')) {
+    const salt = stored.split('$')[1];
+    return (await pwHash(pw, salt)) === stored;
+  }
+  try {
+    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('tk' + pw + 'v1'));
+    return _hex(b) === stored;
+  } catch { return _weakHash(pw) === stored; }
 };
 const accAge = b => { if (!b) return ''; const d = new Date(b + 'T12:00:00'); if (isNaN(d)) return '';
   const a = Math.floor((today() - d) / 31557600000); return a > 0 ? ` · ${a} р.` : ''; };
