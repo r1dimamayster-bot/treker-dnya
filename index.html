@@ -227,7 +227,7 @@ body.z-dark .sec-sub{color:#9aa78d}
 .quote-auth{margin-top:14px;font-size:14px;color:#a8956a}
 
 /* ---------- авторизація (темна зона) ---------- */
-.auth-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+.auth-grid{display:grid;grid-template-columns:1.05fr .95fr 1fr;gap:26px;align-items:stretch}
 .auth-card{border-radius:24px;padding:30px;background:#1a2115;border:1px solid rgba(213,242,78,.22);
   box-shadow:0 24px 70px rgba(0,0,0,.4);color:#eef3e6}
 .tabs{display:flex;gap:8px;margin-bottom:22px;background:rgba(255,255,255,.05);padding:5px;border-radius:14px}
@@ -291,17 +291,20 @@ body.z-dark .perk{color:#c6cfba}
 body
 footer{border-top:1px solid var(--line);padding:28px 0 34px;text-align:center;color:#8b9578;font-size:12px;line-height:1.8;transition:.6s}
 #support{padding:20px 0 70px}
-.sup-card{max-width:640px;margin:0 auto;text-align:center;padding:40px 30px;border-radius:26px;
+.sup-card{text-align:center;padding:30px 22px;border-radius:24px;height:100%;box-sizing:border-box;
   background:linear-gradient(160deg,rgba(213,242,78,.07),rgba(20,26,16,.5));border:1px solid rgba(213,242,78,.25)}
-.sup-t{font-size:clamp(24px,3vw,32px);font-weight:900;letter-spacing:-.02em;color:#eef3e6;margin:8px 0 14px}
-.sup-p{font-size:14px;line-height:1.7;color:#9aa78d;max-width:520px;margin:0 auto 24px}
-.sup-row{display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap}
-.sup-btn{text-decoration:none;padding:14px 22px;font-size:14.5px}
-.sup-num{display:flex;align-items:center;gap:8px;padding:13px 16px;border-radius:12px;cursor:pointer;
+.sup-t{font-size:clamp(19px,2.2vw,24px);font-weight:900;letter-spacing:-.02em;color:#eef3e6;margin:8px 0 12px}
+.sup-p{font-size:12.5px;line-height:1.65;color:#9aa78d;margin:0 auto 20px}
+.sup-row{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.sup-btn{text-decoration:none;padding:14px 16px;font-size:14px;box-sizing:border-box}
+.sup-num{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 14px;border-radius:12px;cursor:pointer;
   background:rgba(255,255,255,.05);border:1px dashed rgba(213,242,78,.35);color:#c6cfba;
   font:500 13px/1 inherit;font-family:inherit;transition:.15s}
 .sup-num:hover{border-color:rgba(213,242,78,.7);background:rgba(213,242,78,.07)}
 .sup-num b{font-weight:700;letter-spacing:.04em}
+.sup-ig{display:block;margin-top:12px;font-size:12px;color:#8b9977;text-decoration:none;transition:color .15s}
+.sup-ig b{color:#c6cfba;font-weight:700}
+.sup-ig:hover,.sup-ig:hover b{color:#d5f24e}
 .sup-num span{font-size:10.5px;color:#7a8a6a;text-transform:uppercase;letter-spacing:.1em}
 .ft-brand{margin-bottom:10px}
 .ft-links{display:flex;gap:22px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
@@ -731,7 +734,7 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
 <script>
 /* автолікування кешу: версія sw.js не збігається — стираємо все й перезавантажуємо */
 (async () => {
-  const VER = 144;
+  const VER = 146;
   try {
     const txt = await fetch('sw.js?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
     const m = txt.match(/td-web-v(\d+)/);
@@ -1030,11 +1033,7 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
       <div class="perk"><b>Експорт</b> — перенесення на інший пристрій одним файлом</div>
       <div class="perk-final">Звання Рекрута чекає на першого бійця. <b>Одне завдання сьогодні — і кампанія розпочата.</b></div>
     </div>
-  </div>
-</div></section>
-
-<section id="support"><div class="wrap">
-  <div class="sup-card">
+    <div class="sup-card sup-col">
     <div class="sec-cap">на створення нового 🇺🇦</div>
     <h2 class="sup-t">Пригостити автора кавою</h2>
     <p class="sup-p">Усі мої програми повністю безкоштовні, працюють офлайн і без жодної реклами. Якщо мій софт виявився корисним або заощадив тобі час — тут можна пригостити мене кавою та підтримати вихід нових проєктів і оновлень. Дякую кожному!</p>
@@ -1043,7 +1042,9 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
       <button class="sup-num" id="supCopy" title="натисни — скопіюється">
         💳 <b id="supCard">4874 1000 3534 8542</b><span id="supHint">копіювати</span>
       </button>
+      <a class="sup-ig" href="https://instagram.com/m.builds.ua" target="_blank" rel="noopener noreferrer">📸 відгуки та процес розробки — <b>@m.builds.ua</b></a>
     </div>
+  </div>
   </div>
 </div></section>
 
@@ -1053,13 +1054,14 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
     <div class="ft-links">
       <a href="privacy.html">Конфіденційність</a>
       <a href="terms.html">Умови використання</a>
+      <a href="https://instagram.com/m.builds.ua" target="_blank" rel="noopener noreferrer">Instagram</a>
       <a href="mailto:support@trekerdnya.ua">support@trekerdnya.ua</a>
     </div>
     <div class="ft-copy">© 2026 Трекер дня · дані зберігаються лише на твоєму пристрої</div>
   </div>
 </footer>
 
-<script src="cloud.js?v=144"></script>
+<script src="cloud.js?v=146"></script>
 <script>
 /* ---------- морфинг теми при скролі: біла → салатова → темна ---------- */
 const ZONES = [                            // контрольні точки фону: [позиція f, колір]
