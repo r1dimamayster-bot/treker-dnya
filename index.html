@@ -646,11 +646,19 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
 .fxv-flame b{color:#232b1c !important}
 .fxv-flame small{color:#3a4529 !important}
 
+
+/* fxscroll: власне світле тло-стрічка з пір'яними краями — секція не залежить від морфингу */
+.fxscroll{background:linear-gradient(180deg,transparent 0,#b3a071 90px,#b3a071 calc(100% - 90px),transparent 100%)}
+/* весь дрібний текст — темний */
+.fxv-cap span{color:#2e3620 !important}
+.fxv-hmleg{color:#2e3620 !important}
+.fx-t p{color:#333d24 !important}
+
 </style>
 <script>
 /* автолікування кешу: версія sw.js не збігається — стираємо все й перезавантажуємо */
 (async () => {
-  const VER = 130;
+  const VER = 131;
   try {
     const txt = await fetch('sw.js?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
     const m = txt.match(/td-web-v(\d+)/);
