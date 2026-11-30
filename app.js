@@ -508,6 +508,8 @@ function renderNav() {
     hr.insertAdjacentHTML('afterbegin', '<button class="wbtn ico" id="themeBtn" data-action="theme">🎨</button>');
   if (hr && !document.getElementById('syncBadge'))
     hr.insertAdjacentHTML('afterbegin', '<span class="sync-dot pend" id="syncBadge" hidden><i class="sdot"></i></span>');
+  if (hr && !document.getElementById('installBtn'))
+    hr.insertAdjacentHTML('beforeend', '<button class="wbtn ico" id="installBtn" data-action="install-app" title="Ярлик на робочий стіл — швидкий доступ">🖥</button>');
   const tb = document.getElementById('themeBtn');
   if (tb) {
     const tm = THEME_META[S.game.theme] || THEME_META.light;
@@ -3619,6 +3621,23 @@ document.addEventListener('click', async e => {
   else if (a === 'acc-switch') openAccEdit();
   else if (a === 'acc-exit-site') { if (_saveTimer) _saveNow(); location.href = 'index.html'; }
   else if (a === 'acc-share') accSharePng()
+  else if (a === 'install-app') {
+    if (deferredInstall) {
+      deferredInstall.prompt();
+      deferredInstall.userChoice.then(c => {
+        if (c.outcome === 'accepted' && typeof gToast === 'function') gToast('🖥', 'Встановлено!', 'ярлик вже на робочому столі');
+        deferredInstall = null;
+      });
+    } else {
+      const url = location.origin + location.pathname;
+      const blob = new Blob(['[InternetShortcut]\nURL=' + url + '\nIconFile=' + url.replace(/app\.html$/, '') + 'icon-192.png\nIconIndex=0'], { type: 'text/plain' });
+      const a2 = document.createElement('a');
+      a2.download = 'Трекер дня.url';
+      a2.href = URL.createObjectURL(blob);
+      a2.click();
+      if (typeof gToast === 'function') gToast('🖥', 'Ярлик завантажено', 'перетягни файл «Трекер дня.url» з Завантажень на робочий стіл');
+    }
+  }
   else if (a === 'acc-pw-save') {
     const p = ACC.accounts[ACC.current]?.profile || {};
     const err = document.getElementById('accEditErr');
@@ -4189,6 +4208,10 @@ async function sync() {
 /* режим «панель»: вікно #panel:<tab> — дзеркало вкладки на другий монітор */
 const PANEL = location.hash.startsWith('#panel');
 const PANEL_TAB = (location.hash.split(':')[1] || 'hero');
+
+/* PWA-встановлення: перехоплюємо нативний промпт, інакше — .url ярлик */
+let deferredInstall = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; });
 
 async function boot() {
   loadSnd();

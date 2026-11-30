@@ -1819,13 +1819,13 @@ body.dark .btn.ghost.sm.on{color:#171c12}
 .side-dock .pill{
   position:relative;display:flex;align-items:center;justify-content:flex-start;
   width:46px;height:48px;padding:0 0 0 13px;border:none;cursor:pointer;
-  border-radius:12px;margin-left:-7px;
+  border-radius:12px;margin-left:-12px;
   background:rgba(29,36,26,.96);color:#dde5d6;font:600 15px/1 inherit;font-family:inherit;
   box-shadow:3px 4px 14px rgba(20,26,18,.4);
   overflow:hidden;white-space:nowrap;
-  transition:transform .18s ease,width .18s ease,background .15s;
+  transition:transform .18s ease .3s,width .18s ease .3s,background .15s;
 }
-.side-dock .pill:hover{transform:translateX(-100%);width:132px;background:rgba(43,53,37,.98)}
+.side-dock .pill:hover{transform:translateX(-100%);width:132px;background:rgba(43,53,37,.98);transition-delay:0s,0s,0s}
 .side-dock .pill.active:hover{background:var(--lime)}
 .side-dock .pill .pi{flex:none;font-size:16px}
 .side-dock .pill .lbl{
