@@ -19,3 +19,8 @@ Chrome headless через PowerShell-скрипти (.ps1 писати write-to
 
 ## Python-патчі з JS-рядками
 При записі \n всередину JS-рядків через write-tool+python подвійне декодування: JSON \\n → python-файл \n → python інтерпретує як newline. Надійний спосіб: BS=chr(92); n=BS+"n" і конкатенація (див. інцидент hotfix v209 — зламаний синтаксис app.js потрапив на прод).
+
+## Домен
+Продакшн: https://treker.pp.ua (pp.ua через nic.ua, безкоштовний, продовження щороку руками в кабінеті).
+GitHub Pages сам редіректить r1dimamayster-bot.github.io/treker-dnya/ → treker.pp.ua.
+Всі посилання в коді динамічні (location.origin) — НЕ хардкодити домен.
