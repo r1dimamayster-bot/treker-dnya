@@ -1375,8 +1375,14 @@ streakDays = () => streakInfo().n;
 /* ---------------- запуск ---------------- */
 window.Game = { onChange, compute: computeGame, strip: gameStrip };
 
-/* app.js вантажиться РАНІШЕ game.js — перший рендер іде без смуги героя; доганяємо перший рендер */
-if (typeof render === 'function') { try { render(); } catch (e) {} }
+/* app.js вантажиться РАНІШЕ game.js — перший рендер іде без смуги героя.
+   Викликати render() тут синхронно НЕМОЖЛИВО: gameStrip використовує const-кеші,
+   оголошені нижче у файлі (TDZ) — тому відкладаємо до завершення виконання скрипта.
+   Плюс самозцілення: якщо через 800мс смуги досі нема — рендеримо ще раз. */
+if (typeof render === 'function') {
+  setTimeout(() => { try { render(); } catch (e) {} }, 0);
+  setTimeout(() => { try { if (!document.querySelector('.gstrip')) render(); } catch (e) {} }, 800);
+}
 
 
 /* ---------- кеш продуктивності: перерахунок лише після зміни даних (_dRev з app.js) ---------- */
