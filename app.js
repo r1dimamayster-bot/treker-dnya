@@ -4695,7 +4695,15 @@ function enterAccount(id) {
     setInterval(sync, 2000);
     setInterval(checkAlarms, 15000);
     setInterval(eveningReminder, 300000); eveningReminder();
-    setInterval(() => { if (!document.hidden) { S.appTime = (S.appTime || 0) + 60; save(); } }, 60000);
+    setInterval(() => {
+      // тихий запис часу в апці: БЕЗ бампа updatedAt і БЕЗ пушу в хмару —
+      // інакше фонові записи перекривали б свіжі дані з інших пристроїв
+      if (!document.hidden && ACC.current && ACC.accounts[ACC.current]) {
+        S.appTime = (S.appTime || 0) + 60;
+        ACC.accounts[ACC.current].data = packData();
+        try { if (!hasPy()) localStorage.setItem(LS_KEY, JSON.stringify(ACC)); } catch {}
+      }
+    }, 60000);
     setInterval(() => {   // живий відлік таймера у стрічці + помодоро-фази
       pomoTick();
       const t = S.timer;
