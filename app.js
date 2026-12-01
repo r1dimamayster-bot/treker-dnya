@@ -2181,6 +2181,17 @@ function openAccEdit() {
             <button class="btn ghost sm" data-action="cloud-in">🔵 Увійти через Google</button></div>`}
     </div>
     <div class="acc-block">
+      <div class="acc-bh">🖼 Фон панелі</div>
+      <div class="acc-mng">
+        <button class="btn ghost sm" data-action="acc-bgpick">📷 ${p.bg ? 'Змінити фото' : 'Завантажити фото'}</button>
+        ${p.bg ? '<button class="btn ghost sm" data-action="acc-bgdel">🗑 Прибрати</button>' : ''}
+      </div>
+      ${p.bg
+        ? `<div class="f-row" style="margin-top:8px"><label>Видимість фото: <b id="bgOpV">${p.bgOp == null ? 45 : p.bgOp}%</b></label>
+            <input type="range" class="f-range" min="10" max="90" step="5" value="${p.bgOp == null ? 45 : p.bgOp}" oninput="bgOpLive(this)"></div>`
+        : '<div class="muted" style="font-size:11.5px;margin-top:6px">своя фотографія фоном верхньої панелі — і повзунок її прозорості</div>'}
+    </div>
+    <div class="acc-block">
       <div class="acc-bh">⚙ Керування</div>
       <div class="acc-mng">
         <button class="btn ghost sm" data-action="acc-rename" title="змінити ім'я цього акаунта">✎ Перейменувати</button>
@@ -2903,7 +2914,7 @@ function openModal(id) {
     <h3>${t ? 'Редагувати завдання' : 'Нове завдання'}</h3>
     <div class="f2">
       <div class="f2-l">
-        <div class="f-sec">1 · Що за завдання</div>
+        <div class="f-sec">1 · Завдання</div>
         <div class="f-row"><label>Назва</label>
           <input type="text" id="fName" value="${t ? esc(t.name) : ''}" placeholder="Наприклад: Читання книги" maxlength="120"></div>
         <div class="f-2col">
@@ -2911,22 +2922,22 @@ function openModal(id) {
             <select id="fCat">${Object.entries(CATS).map(([k, c]) =>
               `<option value="${k}" ${t?.cat === k ? 'selected' : ''}>${c.n}</option>`).join('')}
               <option value="__new" class="f-newcat">＋ Нова категорія…</option></select></div>
-          <div class="f-row"><label>Час (план) <span class="f-opt">— необов'язково</span></label>
+          <div class="f-row"><label>Час <span class="f-opt">— необов'язково</span></label>
             <input type="time" id="fTime" class="t-in" value="${t?.time || ''}"></div>
         </div>
-        <div class="f-sec">2 · Скільки балів приносить</div>
+        <div class="f-sec">2 · Бали</div>
         <div class="f-row"><label>Вага завдання: <span class="w-out" id="fWv">${t ? t.w : 5}</span> / 10</label>
           <div class="w-range-row"><input type="range" class="f-range" id="fW" min="1" max="10" step="1" value="${t ? t.w : 5}"></div>
-          <div class="f-hint"><b>наскільки велика це справа.</b> Дрібна (полити квіти, винести сміття) — 1–3 · звичайна — 4–6 · велика (тренування, генеральне прибирання) — 7–10. Більша вага = більше відсотків у підсумку дня</div></div>
+          <div class="f-hint">дрібна — 1–3 · звичайна — 4–6 · велика — 7–10</div></div>
         <div class="f-row"><label>Пріоритет: <b id="fPv">${t?.prio || 3} — ${['низький', 'середній', 'важливий', 'дуже важливий', 'критичний'][(t?.prio || 3) - 1]}</b></label>
           <input type="range" class="f-range" id="fPrio" min="1" max="5" step="1" value="${t?.prio || 3}">
-          <div class="f-hint"><b>наскільки терміново.</b> 1 — можна коли-завгодно · 3 — звичайне · 5 — критичне, не можна пропускати. Кожен рівень додає +10% до максимуму балів: <i>вага × 10 + пріоритет × 10</i></div></div>
-        <div class="f-sec">3 · Наскільки важко виконувати</div>
+          <div class="f-hint">1 — коли-завгодно · 5 — критичне. Кожен рівень: +10% балів</div></div>
+        <div class="f-sec">3 · Складність</div>
         <div class="f-row"><label>Типова складність: <span class="w-out" id="fD0v">${t?.diff0 || 5}</span> / 10</label>
           <div class="w-range-row"><input type="range" class="f-range" id="fD0" min="1" max="10" step="1" value="${t?.diff0 || 5}"></div>
-          <div class="f-hint"><b>наскільки важко дається особисто тобі.</b> На бали не впливає — потрібна для чесної статистики графіків. Підставляється в оцінку виконання, де її завжди можна змінити</div></div>
-        <div class="f-sec">4 · Цифровий результат — необов'язково</div>
-        <div class="f-row"><label class="f-check"><input type="checkbox" id="fHasM" ${t?.metric ? 'checked' : ''}> Цифровий результат — рахувати кількість (читання, спорт, витрати…)</label>
+          <div class="f-hint">на бали не впливає — тільки для чесної статистики</div></div>
+        <div class="f-sec">4 · Кількість <span class="f-opt">— необов'язково</span></div>
+        <div class="f-row"><label class="f-check"><input type="checkbox" id="fHasM" ${t?.metric ? 'checked' : ''}> Рахувати кількість (сторінки, км, грн…)</label>
           <div id="fMbox" class="f-mbox" style="${t?.metric ? '' : 'display:none'}">
             <label class="f-sublabel">Чим вимірюємо</label>
             <div class="f-units">
@@ -2937,11 +2948,11 @@ function openModal(id) {
             <label class="f-sublabel" style="margin-top:12px">Як рахувати у статистиці</label>
             <div class="f-modes">
               <label class="f-mode"><input type="radio" name="fConvR" value="" ${!t?.metric?.conv ? 'checked' : ''}>
-                <span><b>Просто сума</b><i>ввів 120 → у статистиці «120 стор.»</i></span></label>
+                <span><b>Просто сума</b><i>120 → «120 стор.»</i></span></label>
               <label class="f-mode"><input type="radio" name="fConvR" value="fuel" ${t?.metric?.conv?.type === 'fuel' ? 'checked' : ''}>
-                <span><b>Паливо</b><i>вводиш км → програма рахує літри і вартість</i></span></label>
+                <span><b>Паливо</b><i>км → літри і вартість</i></span></label>
               <label class="f-mode"><input type="radio" name="fConvR" value="coef" ${t?.metric?.conv?.type === 'coef' ? 'checked' : ''}>
-                <span><b>Перерахунок</b><i>скільки зробив × коефіцієнт → результат в іншій одиниці (напр. хв роботи → грн заробітку)</i></span></label>
+                <span><b>Перерахунок</b><i>кількість × коефіцієнт → інша одиниця</i></span></label>
             </div>
             <select id="fConv" hidden>
               <option value="" ${!t?.metric?.conv ? 'selected' : ''}>Просто сума</option>
@@ -2961,7 +2972,7 @@ function openModal(id) {
                 <span class="f-eq-f"><input type="text" id="fRes" value="${t?.metric?.conv?.result ? esc(t.metric.conv.result) : 'грн'}" placeholder="грн"><i>одиниця результату</i></span>
               </div>
               <div class="f-hint">приклад: введеш 100 ${t?.metric?.unit ? esc(t.metric.unit) : 'од.'} → зарахується <b id="fEqX">${(t?.metric?.conv?.k ?? 1) * 100} ${t?.metric?.conv?.result ? esc(t.metric.conv.result) : 'грн'}</b></div>
-              <div class="f-hint">«грн» — лише приклад: тут може бути будь-яка одиниця (бали, л, %, рази). Корисно, коли хочеш бачити не саму кількість, а її еквівалент — напр. вартість чи вагу зусилля.</div>
+              
             </div>
           </div></div>
       </div>
@@ -3424,6 +3435,44 @@ function cloudNag() {
   el.hidden = !ACC.current || authed || coolDown || typeof SUPA_URL === 'string' && SUPA_URL.includes('YOUR-');
 }
 
+/* ---------- користувацький фон верхньої панелі ---------- */
+function applyHeroBg() {
+  const hero = document.querySelector('.hero');
+  if (!hero) return;
+  const p = (ACC.accounts && ACC.accounts[ACC.current] && ACC.accounts[ACC.current].profile) || {};
+  if (p.bg) {
+    const vis = Math.max(0, Math.min(100, p.bgOp == null ? 45 : p.bgOp)) / 100;
+    const a = Math.max(0.25, 1 - vis);
+    const a2 = Math.min(0.95, a + 0.33);
+    hero.style.backgroundImage =
+      'linear-gradient(180deg,rgba(16,22,15,' + a.toFixed(2) + '),rgba(16,22,15,' + a2.toFixed(2) + ')),' +
+      'repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 2px,transparent 2px 16px),' +
+      'repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 9px),' +
+      'url("' + p.bg + '"),' +
+      'linear-gradient(115deg,#46543f 0%,#2c352a 45%,#1d241c 100%)';
+    hero.style.backgroundSize = 'auto,auto,auto,cover,auto';
+    hero.style.backgroundPosition = '0 0,0 0,0 0,center,0 0';
+  } else {
+    hero.style.backgroundImage = '';
+    hero.style.backgroundSize = '';
+    hero.style.backgroundPosition = '';
+  }
+}
+
+/* живий повзунок прозорості фону (inline-обробник як у qslider) */
+function bgOpLive(el) {
+  const v = +el.value;
+  const out = document.getElementById('bgOpV');
+  if (out) out.textContent = v + '%';
+  const acc = ACC.accounts && ACC.accounts[ACC.current];
+  if (!acc) return;
+  acc.profile = acc.profile || {};
+  acc.profile.bgOp = v;
+  applyHeroBg();
+  clearTimeout(bgOpLive._t);
+  bgOpLive._t = setTimeout(() => persistAcc(), 600);
+}
+
 function render() {
   catLvCache = null;                    // рівні категорій — перерахувати на цьому рендері
   if (S.ui.tab === 'future') S.ui.tab = 'today';   // розділ видалений — відкат зі старих збережень
@@ -3450,6 +3499,7 @@ function render() {
   maybeDayCal();
   demoAnim();
   cloudNag();
+  applyHeroBg();
 }
 
 /* анімований приклад у порожній таблиці — друкує справу, додає рядок, відмічаеться */
@@ -3712,6 +3762,47 @@ document.addEventListener('click', async e => {
         render();
         openAccEdit();
       }
+    }
+  }
+  else if (a === 'acc-bgpick') {
+    const acc = ACC.accounts[ACC.current];
+    if (!acc) return;
+    const inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = 'image/*';
+    inp.onchange = () => {
+      const f = inp.files && inp.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 1600;
+          const scale = Math.min(1, maxW / img.width);
+          const cv = document.createElement('canvas');
+          cv.width = Math.round(img.width * scale);
+          cv.height = Math.round(img.height * scale);
+          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+          acc.profile = acc.profile || {};
+          acc.profile.bg = cv.toDataURL('image/jpeg', 0.72);
+          if (acc.profile.bgOp == null) acc.profile.bgOp = 45;
+          persistAcc();
+          applyHeroBg();
+          openAccEdit();
+        };
+        img.src = r.result;
+      };
+      r.readAsDataURL(f);
+    };
+    inp.click();
+  }
+  else if (a === 'acc-bgdel') {
+    const acc = ACC.accounts[ACC.current];
+    if (acc && acc.profile) {
+      delete acc.profile.bg;
+      persistAcc();
+      applyHeroBg();
+      openAccEdit();
     }
   }
   else if (a === 'acc-delme') {
