@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>T1:pending</title>
+<script>
+// синтаксис-тест: парсимо файли через new Function (без виконання) — ловить помилки парсингу
+(async () => {
+  const files = ['packs.js', 'quotes.js', 'cloud.js', 'app.js', 'game.js'];
+  const bad = [];
+  for (const f of files) {
+    try {
+      const src = await (await fetch(f + '?v=232')).text();
+      new Function(src);
+    } catch (e) { bad.push(f + ':' + e.message); }
+  }
+  document.title = bad.length ? 'T1:ERR ' + bad.join(' | ').slice(0, 180) : 'T1:ok';
+})();
+</script>

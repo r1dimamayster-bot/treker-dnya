@@ -3607,3 +3607,15 @@ input[type=range].f-range{accent-color:var(--acc,#a8c530)}
 body.dark .tsheet{background:#26261f}
 body.dark .tsheet-btn{border-color:rgba(255,255,255,.18)}
 body.dark .tsheet-close{background:rgba(255,255,255,.1)}
+
+/* ---------- v233: веб — кнопки вікна повністю приховані ---------- */
+body.web .wctl{display:none}
+/* мобільні рядки завдань: категорія і пуста колонка значень приховані — відсоток праворуч */
+@media(max-width:760px){
+  .grid-today .task-table td:nth-child(4){display:none}
+  .grid-today .task-table td:nth-child(6){display:none}
+  .grid-today .task-table{width:100%}
+  .grid-today .task-table td.task-name{width:100%}
+  .grid-today .task-table td:nth-child(5){white-space:nowrap;text-align:right;padding-right:4px}
+  .grid-today .w-badge{font-size:12px}
+}

@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="styles.css?v=232">
+<link rel="stylesheet" href="styles.css?v=233">
 </head>
 <body>
 <script>
@@ -36,7 +36,7 @@ try {
 /* автолікування кешу: якщо сторінку віддано зі старого кешу SW — стираємо все й перезавантажуємо.
    VER тримаємо синхронним із ?v= та td-web-v */
 (async () => {
-  const VER = 232;
+  const VER = 233;
   try {
     const t = await fetch('sw.js?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
     const m = t.match(/td-web-v(\d+)/);
@@ -50,6 +50,7 @@ try {
   } catch {}
 })();
 </script>
+<script>if(location.protocol.startsWith("http"))document.body.classList.add("web")</script>
 <div class="wctl">
   <button class="wbtn ico" data-action="win-min" title="Згорнути">—</button>
   <button class="wbtn ico" data-action="win-full" title="Вікно / на весь екран">◱</button>
@@ -105,11 +106,11 @@ try {
 </div>
 <input type="file" id="accImportFile" accept=".json,application/json" hidden>
 <div id="verTag" style="position:fixed;right:8px;bottom:6px;font-size:10px;color:#7a8272;opacity:.7;z-index:5;pointer-events:none"></div><script>document.getElementById('verTag').textContent = 'v' + VER;</script>
-<script src="cloud.js?v=232"></script>
-<script src="quotes.js?v=232"></script>
-<script src="packs.js?v=232"></script>
-<script src="app.js?v=232"></script>
-<script src="game.js?v=232"></script>
+<script src="cloud.js?v=233"></script>
+<script src="quotes.js?v=233"></script>
+<script src="packs.js?v=233"></script>
+<script src="app.js?v=233"></script>
+<script src="game.js?v=233"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
 </body>
 </html>
