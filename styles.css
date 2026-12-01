@@ -3428,3 +3428,13 @@ body.dark .acc-side{background:linear-gradient(180deg,#23282d,#1e2327);border-co
 /* перейменування акаунта — олівець біля імені */
 .acc-editname{background:none;border:none;color:#8b9184;font-size:13px;cursor:pointer;padding:2px 4px;vertical-align:2px;border-radius:6px}
 .acc-editname:hover{color:#d5f24e;background:rgba(213,242,78,.1)}
+
+/* день-чипи в темній темі: вибрані — лаймові, невибрані — темні */
+body.dark .day-chip span{background:#272d33;border-color:#3a4147;color:#c9d0c2}
+body.dark .day-chip input:checked + span{background:var(--lime);color:#1b2018;border-color:var(--lime)}
+
+/* маленька іконка-підказка поруч з параметрами */
+.f-info{display:inline-grid;place-items:center;width:14px;height:14px;border-radius:50%;
+  background:var(--line);color:var(--muted);font-size:9.5px;font-style:normal;font-weight:700;
+  cursor:help;vertical-align:1px;font-family:serif}
+.f-info:hover{background:var(--lime);color:#1b2018}

@@ -2921,24 +2921,24 @@ function openModal(id) {
         <div class="f-row"><label>Назва</label>
           <input type="text" id="fName" value="${t ? esc(t.name) : ''}" placeholder="Наприклад: Читання книги" maxlength="120"></div>
         <div class="f-2col">
-          <div class="f-row"><label>Категорія</label>
+          <div class="f-row"><label>Категорія <span class="f-info" title="Група завдань. Категорії качаються окремо — виконання дає XP категорії і піднімає її рівень">i</span></label>
             <select id="fCat">${Object.entries(CATS).map(([k, c]) =>
               `<option value="${k}" ${t?.cat === k ? 'selected' : ''}>${c.n}</option>`).join('')}
               <option value="__new" class="f-newcat">＋ Нова категорія…</option></select></div>
-          <div class="f-row"><label>Час <span class="f-opt">— необов'язково</span></label>
+          <div class="f-row"><label>Час <span class="f-info" title="Плановий час виконання — показується біля назви і нагадує в стрічці. Необов'язково">i</span></label>
             <input type="time" id="fTime" class="t-in" value="${t?.time || ''}"></div>
         </div>
         <div class="f-sec">2 · Бали</div>
-        <div class="f-row"><label>Вага завдання: <span class="w-out" id="fWv">${t ? t.w : 5}</span> / 10</label>
+        <div class="f-row"><label>Вага завдання: <span class="w-out" id="fWv">${t ? t.w : 5}</span> / 10 <span class="f-info" title="Наскільки велика це справа. Дрібна (полити квіти, винести сміття) — 1–3 · звичайна — 4–6 · велика (тренування, генеральне прибирання) — 7–10. Більша вага = більше відсотків у підсумку дня">i</span></label>
           <div class="w-range-row"><input type="range" class="f-range" id="fW" min="1" max="10" step="1" value="${t ? t.w : 5}"></div>
-          <div class="f-hint">дрібна — 1–3 · звичайна — 4–6 · велика — 7–10</div></div>
-        <div class="f-row"><label>Пріоритет: <b id="fPv">${t?.prio || 3} — ${['низький', 'середній', 'важливий', 'дуже важливий', 'критичний'][(t?.prio || 3) - 1]}</b></label>
+        </div>
+        <div class="f-row"><label>Пріоритет: <b id="fPv">${t?.prio || 3} — ${['низький', 'середній', 'важливий', 'дуже важливий', 'критичний'][(t?.prio || 3) - 1]}</b> <span class="f-info" title="Наскільки терміново. 1 — можна коли-завгодно · 3 — звичайне · 5 — критичне, не можна пропускати. Кожен рівень додає +10% до максимуму балів: вага × 10 + пріоритет × 10">i</span></label>
           <input type="range" class="f-range" id="fPrio" min="1" max="5" step="1" value="${t?.prio || 3}">
-          <div class="f-hint">1 — коли-завгодно · 5 — критичне. Кожен рівень: +10% балів</div></div>
+        </div>
         <div class="f-sec">3 · Складність</div>
-        <div class="f-row"><label>Типова складність: <span class="w-out" id="fD0v">${t?.diff0 || 5}</span> / 10</label>
+        <div class="f-row"><label>Типова складність: <span class="w-out" id="fD0v">${t?.diff0 || 5}</span> / 10 <span class="f-info" title="Наскільки важко дається особисто тобі. На бали не впливає — потрібна для чесної статистики графіків. Підставляється в оцінку виконання, де її завжди можна змінити">i</span></label>
           <div class="w-range-row"><input type="range" class="f-range" id="fD0" min="1" max="10" step="1" value="${t?.diff0 || 5}"></div>
-          <div class="f-hint">на бали не впливає — тільки для чесної статистики</div></div>
+        </div>
         <div class="f-sec">4 · Кількість <span class="f-opt">— необов'язково</span></div>
         <div class="f-row"><label class="f-check"><input type="checkbox" id="fHasM" ${t?.metric ? 'checked' : ''}> Рахувати кількість (сторінки, км, грн…)</label>
           <div id="fMbox" class="f-mbox" style="${t?.metric ? '' : 'display:none'}">
@@ -2951,11 +2951,11 @@ function openModal(id) {
             <label class="f-sublabel" style="margin-top:12px">Як рахувати у статистиці</label>
             <div class="f-modes">
               <label class="f-mode"><input type="radio" name="fConvR" value="" ${!t?.metric?.conv ? 'checked' : ''}>
-                <span><b>Просто сума</b><i>120 → «120 стор.»</i></span></label>
+                <span title="Ввів 120 → у статистиці «120 стор.» — число просто сумується"><b>Просто сума</b></span></label>
               <label class="f-mode"><input type="radio" name="fConvR" value="fuel" ${t?.metric?.conv?.type === 'fuel' ? 'checked' : ''}>
-                <span><b>Паливо</b><i>км → літри і вартість</i></span></label>
+                <span title="Вводиш кілометри — програма сама рахує літри палива і вартість за ціною"><b>Паливо</b></span></label>
               <label class="f-mode"><input type="radio" name="fConvR" value="coef" ${t?.metric?.conv?.type === 'coef' ? 'checked' : ''}>
-                <span><b>Перерахунок</b><i>кількість × коефіцієнт → інша одиниця</i></span></label>
+                <span title="Скільки зробив × коефіцієнт → результат в іншій одиниці (напр. хвилини роботи → грн заробітку)"><b>Перерахунок</b></span></label>
             </div>
             <select id="fConv" hidden>
               <option value="" ${!t?.metric?.conv ? 'selected' : ''}>Просто сума</option>
@@ -2996,16 +2996,16 @@ function openModal(id) {
             <button type="button" class="f-pre" data-days="0,1,2,3,4">Будні</button>
             <button type="button" class="f-pre" data-days="5,6">Вихідні</button>
           </div></div>
-        <div class="f-row" id="fMonthBox" style="${rep === 'month' ? '' : 'display:none'}"><label>Числа місяця</label>
+        <div class="f-row" id="fMonthBox" style="${rep === 'month' ? '' : 'display:none'}"><label>Числа місяця <span class="f-info" title="У місяцях без такого числа завдання просто пропускається">i</span></label>
           <div class="day-chips mdays">${Array.from({ length: 31 }, (_, i) => i + 1).map(dn =>
             `<label class="day-chip"><input type="checkbox" class="fMDay" value="${dn}" ${mdays.includes(dn) ? 'checked' : ''}><span>${dn}</span></label>`).join('')}</div>
-          <div class="f-hint">у місяцях без такого числа завдання пропускається</div></div>
-        <div class="f-row" id="fOnceBox" style="${rep === 'once' ? '' : 'display:none'}"><label>Дата виконання</label>
+        </div>
+        <div class="f-row" id="fOnceBox" style="${rep === 'once' ? '' : 'display:none'}"><label>Дата виконання <span class="f-info" title="Завдання з'явиться лише в цей єдиний день">i</span></label>
           <input type="date" id="fDate" class="date-in" value="${t?.date || fmtD(addDays(today(), S.ui.dayOffset || 0))}">
-          <div class="f-hint">з'явиться лише в цей день</div></div>
-        <div class="f-row" id="fFromBox" style="${rep === 'once' ? 'display:none' : ''}"><label>Діє з дати</label>
+        </div>
+        <div class="f-row" id="fFromBox" style="${rep === 'once' ? 'display:none' : ''}"><label>Діє з дати <span class="f-info" title="Раніше цієї дати завдання не показується і не рахується у статистиці">i</span></label>
           <input type="date" id="fFrom" class="date-in" value="${t?.from || fmtD(today())}">
-          <div class="f-hint">раніше не показується і не рахується</div></div>
+        </div>
       </div>
     </div>
     <div class="modal-actions">
