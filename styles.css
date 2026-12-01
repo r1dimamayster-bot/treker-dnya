@@ -3652,3 +3652,13 @@ body.web .wctl{display:none}
   /* body не скролиться під відкритою модалкою — саме це давало здвиг */
   body:has(.modal-backdrop:not([hidden])){overflow:hidden}
 }
+
+/* ---------- v237: текст hero не вилазить за межі ---------- */
+.hero{overflow:hidden}
+.hero-sub{overflow-wrap:break-word;max-width:100%}
+.hero-main{min-width:0}
+body{overflow-x:hidden}
+@media(max-width:760px){
+  .top-row{max-width:100%}
+  .hero-sub{font-size:11.5px;line-height:1.35}
+}

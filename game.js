@@ -1177,7 +1177,7 @@ function rankInsignia(idx) {
     <rect x="17" y="53" width="36" height="8" rx="2.5" fill="${col}"/>`;
   const star = (r, cy) => `<path d="M35 ${cy - r} L${(35 + r * .3).toFixed(1)} ${(cy - r * .3).toFixed(1)} L${35 + r} ${(cy - r * .1).toFixed(1)} L${(35 + r * .45).toFixed(1)} ${(cy + r * .22).toFixed(1)} L${(35 + r * .58).toFixed(1)} ${(cy + r * .85).toFixed(1)} L35 ${(cy + r * .5).toFixed(1)} L${(35 - r * .58).toFixed(1)} ${(cy + r * .85).toFixed(1)} L${(35 - r * .45).toFixed(1)} ${(cy + r * .22).toFixed(1)} L${35 - r} ${(cy - r * .1).toFixed(1)} L${(35 - r * .3).toFixed(1)} ${(cy - r * .3).toFixed(1)} z" fill="${col}"/>`;
 
-  if (idx === 0) return '';                                        // Рекрут — чистий погон
+  if (idx === 0) return `<rect x="23" y="80" width="24" height="5" rx="2.5" fill="${col}" opacity=".6"/>`;  // Рекрут — тонка смужка, щоб погон не виглядав пустим
   if (idx === 1) return `<path d="M21 66 L35 57 L49 66" stroke="${col}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;                               // Солдат
   if (idx === 2) return chev(1, 20);                               // Ст. солдат — широкий кутник
   if (idx <= 6) return chev(idx - 1, 17);                          // мол./ст. сержанти 2–5 кутників
