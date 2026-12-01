@@ -3519,7 +3519,9 @@ function applyHeroBg() {
     if (ext > H) H = ext;
   }
   const iw = p.bgW || 1600, ih = p.bgH || 900;
-  const scale = Math.max(W / iw, H / ih);
+  /* запас 6% в обох осях: без нього на вузьких/широких екранах одна вісь знала нульовий
+     переповнення — і виставлена користувачем фокусна точка кадру просто губилась */
+  const scale = Math.max(W * 1.06 / iw, H * 1.06 / ih);
   const pw = Math.round(iw * scale), ph = Math.round(ih * scale);
   const offX = -Math.round(Math.max(0, pw - W) * bx);
   const offY = -Math.round(Math.max(0, ph - H) * by);
