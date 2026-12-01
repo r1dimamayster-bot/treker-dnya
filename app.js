@@ -3068,6 +3068,36 @@ function openModal(id) {
 }
 
 /* примітка до завдання на конкретний день */
+/* ---------- мобільна шторка дій по завданню ---------- */
+function closeTaskSheet() {
+  const x = document.querySelector('.tsheet-bd');
+  if (x) x.remove();
+}
+function openTaskSheet(ds, id) {
+  closeTaskSheet();
+  const t = S.tasks.find(x => x.id === id); if (!t) return;
+  const e = entry(ds, id);
+  const done = !!e?.done, fail = !!e?.fail;
+  const bd = document.createElement('div');
+  bd.className = 'tsheet-bd';
+  bd.innerHTML = `<div class="tsheet">
+    <div class="tsheet-name">${esc(t.name)}</div>
+    <div class="tsheet-btns">
+      <button class="tsheet-btn ok${done ? ' on' : ''}" data-action="toggle" data-date="${ds}" data-id="${id}">✓<span>Виконано</span></button>
+      <button class="tsheet-btn no${fail ? ' on' : ''}" data-action="fail" data-date="${ds}" data-id="${id}">✕<span>Не виконано</span></button>
+      <button class="tsheet-btn" data-action="timer-start" data-id="${id}">⏱<span>Таймер</span></button>
+      <button class="tsheet-btn" data-action="note-open" data-date="${ds}" data-id="${id}">🗒<span>Примітки</span></button>
+    </div>
+    <button class="tsheet-close">Скасувати</button>
+  </div>`;
+  document.body.appendChild(bd);
+  bd.addEventListener('click', ev => {
+    if (ev.target === bd || ev.target.closest('.tsheet-close')) { closeTaskSheet(); return; }
+    const act = ev.target.closest('[data-action]');
+    if (act && act.dataset.action !== 'note-open') setTimeout(closeTaskSheet, 140);
+  });
+}
+
 function openTaskNote(dateStr, id) {
   const t = S.tasks.find(x => x.id === id);
   if (!t) return;
@@ -3732,7 +3762,11 @@ document.addEventListener('click', async e => {
   else if (a === 'day-prev') { S.ui.dayOffset = Math.max(-backLimit(), (S.ui.dayOffset || 0) - 1); render(); }
   else if (a === 'day-next') { S.ui.dayOffset++; render(); }
   else if (a === 'day-now') { S.ui.dayOffset = 0; render(); }
-  else if (a === 'note-open') openTaskNote(el.dataset.date, el.dataset.id);
+  else if (a === 'note-open') {
+    const mob = matchMedia('(max-width:760px)').matches;
+    if (mob && !el.closest('.tsheet')) openTaskSheet(el.dataset.date, el.dataset.id);
+    else { closeTaskSheet(); openTaskNote(el.dataset.date, el.dataset.id); }
+  }
   else if (a === 'note-save') saveTaskNote(el.dataset.date, el.dataset.id);
   else if (a === 'note-clear') {
     const day = S.log[el.dataset.date];
