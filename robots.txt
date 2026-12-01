@@ -1,5 +1,5 @@
 User-agent: *
 Allow: /
-Disallow: /treker-dnya/app.html
+Disallow: /app.html
 
-Sitemap: https://r1dimamayster-bot.github.io/treker-dnya/sitemap.xml
+Sitemap: https://treker.pp.ua/sitemap.xml
