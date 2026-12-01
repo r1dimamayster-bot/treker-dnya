@@ -206,9 +206,19 @@ body.z-dark .sec-sub{color:#9aa78d}
 @media(max-width:880px){
   .fxscroll{height:540vh}
   .fx-body{grid-template-columns:1fr;gap:10px;align-content:center}
-  .fx-texts{height:190px}
-  .fx-t p{font-size:12px;max-width:none}
+  .fx-texts{height:200px}
+  .fx-t{text-align:center}
+  .fx-t p{font-size:12px;max-width:none;margin:0 auto}
+  .fx-t h3{font-size:clamp(22px,7vw,30px)}
   .fx-stage{height:35vh}
+  .fx-vin{padding:8px}
+  .fxv-wd{width:38px;height:38px;font-size:10px;border-radius:10px}
+  .fxv-week{gap:6px}
+  .fxv-hm{zoom:.52}
+  .fxv-hmleg{zoom:.85;flex-wrap:wrap}
+  .fxv-epls{gap:10px}
+  .fxv-jars{gap:10px}
+  .fx-head{padding:18px 0 4px}
 }
 
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:st}
@@ -784,7 +794,7 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
 <script>
 /* автолікування кешу: версія sw.js не збігається — стираємо все й перезавантажуємо */
 (async () => {
-  const VER = 221;
+  const VER = 222;
   try {
     const txt = await fetch('sw.js?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
     const m = txt.match(/td-web-v(\d+)/);
@@ -1127,8 +1137,8 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
   </div>
 </footer>
 
-<script src="cloud.js?v=221"></script>
-<script src="packs.js?v=221"></script>
+<script src="cloud.js?v=222"></script>
+<script src="packs.js?v=222"></script>
 <script>
 /* ---------- морфинг теми при скролі: біла → салатова → темна ---------- */
 const ZONES = [                            // контрольні точки фону: [позиція f, колір]
