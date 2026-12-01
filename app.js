@@ -491,10 +491,15 @@ const uiPrompt = (msg, def = '', title = 'Введення') =>
 
 const persistAcc = () => {
   if (_saveTimer) _saveNow();
+  ACC.updatedAt = Date.now();   // зміни профілю (фото, фон, пароль) — такі ж дані: мітка + пуш у хмару
   const json = JSON.stringify(ACC);
   lastSaved = json;
   if (hasPy()) { try { window.pywebview.api.save(json); } catch {} }
-  else localStorage.setItem(LS_KEY, json);
+  else {
+    try { localStorage.setItem(LS_KEY, json); }
+    catch (e) { console.warn('[persistAcc] localStorage переповнений:', e); }
+  }
+  if (typeof cloudPush === 'function') cloudPush();
 };
 
 function renderNav() {
