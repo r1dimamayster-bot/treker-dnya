@@ -3424,3 +3424,7 @@ body.dark .acc-side{background:linear-gradient(180deg,#23282d,#1e2327);border-co
   .cloud-nag{flex-wrap:wrap;bottom:10px;padding:9px 10px}
   .cloud-nag .cn-btn{width:100%;order:3}
 }
+
+/* перейменування акаунта — олівець біля імені */
+.acc-editname{background:none;border:none;color:#8b9184;font-size:13px;cursor:pointer;padding:2px 4px;vertical-align:2px;border-radius:6px}
+.acc-editname:hover{color:#d5f24e;background:rgba(213,242,78,.1)}

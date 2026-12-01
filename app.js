@@ -2138,7 +2138,7 @@ function openAccEdit() {
     <div class="acc-hero">
       <span class="acc-ph">${p.photo ? `<img src="${p.photo}">` : '🧍'}</span>
       <div class="acc-hero-mid">
-        <b>${esc(p.name || 'Мій акаунт')}</b>
+        <b>${esc(p.name || 'Мій акаунт')} <button class="acc-editname" data-action="acc-rename" title="перейменувати">✎</button></b>
         <span>${esc(meta) || 'профіль'}</span>
       </div>
       ${rk ? `<span class="acc-hero-rank" style="color:${rcol}">${typeof rankOf === 'function' ? rankOf(rk.idx) : ''}</span>` : ''}
@@ -2176,9 +2176,11 @@ function openAccEdit() {
     <div class="acc-block">
       <div class="acc-bh">⚙ Керування</div>
       <div class="acc-mng">
+        <button class="btn ghost sm" data-action="acc-rename" title="змінити ім'я цього акаунта">✎ Перейменувати</button>
         <button class="btn ghost sm" data-action="tour-again" title="Пройти ознайомчий тур ще раз — з усіма новинками">🎓 Навчання ще раз</button>
         <button class="btn ghost sm" data-action="acc-exit-site">🚪 Вийти на сайт</button>
         <button class="btn ghost danger-t sm" data-action="new-game" title="скинути весь прогрес — про завдання спитає окремо">↻ Нова гра</button>
+        <button class="btn ghost danger-t sm" data-action="acc-delme" title="видалити цей акаунт з усіма даними назавжди">🗑 Видалити акаунт</button>
       </div>
     </div>
     <div class="modal-actions">
@@ -3686,14 +3688,29 @@ document.addEventListener('click', async e => {
   }
   else if (a === 'acc-del') {
     e.stopPropagation();
-    const id = el.dataset.id, p = ACC.accounts[id]?.profile || {};
-    document.getElementById('accBox').innerHTML = `<h2>Видалити «${esc(p.name || 'Акаунт')}»?</h2>
-      <div class="muted" style="margin-bottom:14px">Усі дані акаунта буде стерто назавжди</div>
-      <div class="acc-err" id="accDelErr" hidden>невірний пароль</div>
-      ${p.pw ? '<input type="password" id="accDelPw" class="acc-in" placeholder="пароль акаунта" autocomplete="off">' : ''}
-      <div class="modal-actions"><button class="btn ghost" data-action="acc-list">← назад</button>
-        <button class="btn danger" data-action="acc-del-ok" data-id="${id}">Видалити</button></div>`;
-    const i = document.getElementById('accDelPw'); if (i) i.focus();
+    showAccDelete(el.dataset.id);
+  }
+  else if (a === 'acc-rename') {
+    const cur = ACC.accounts[ACC.current];
+    if (cur) {
+      const nm = ((await uiPrompt("Ім'я гравця:", (cur.profile || {}).name || '', '✎ Перейменування')) || '').trim();
+      if (nm) {
+        cur.profile = cur.profile || {};
+        cur.profile.name = nm;
+        if (S.game) S.game.name = nm;
+        persistAcc();
+        save();
+        render();
+        openAccEdit();
+      }
+    }
+  }
+  else if (a === 'acc-delme') {
+    const id = ACC.current;
+    if (!id) return;
+    document.getElementById('modalBackdrop').hidden = true;
+    showAccPicker(false, true);
+    showAccDelete(id);
   }
   else if (a === 'acc-del-ok') {
     const id = el.dataset.id, p = ACC.accounts[id]?.profile || {};
@@ -4488,6 +4505,18 @@ const pwVerify = async (pw, stored) => {
 };
 const accAge = b => { if (!b) return ''; const d = new Date(b + 'T12:00:00'); if (isNaN(d)) return '';
   const a = Math.floor((today() - d) / 31557600000); return a > 0 ? ` · ${a} р.` : ''; };
+
+/* екран підтвердження видалення акаунта — спільний для пікера і вікна акаунта */
+function showAccDelete(id) {
+  const p = ACC.accounts[id]?.profile || {};
+  document.getElementById('accBox').innerHTML = `<h2>Видалити «${esc(p.name || 'Акаунт')}»?</h2>
+    <div class="muted" style="margin-bottom:14px">Усі дані акаунта буде стерто назавжди.${cloudOn() ? '<br>Хмарна копія залишиться — для повного видалення спочатку вийди з Google.' : ''}</div>
+    <div class="acc-err" id="accDelErr" hidden>невірний пароль</div>
+    ${p.pw ? '<input type="password" id="accDelPw" class="acc-in" placeholder="пароль акаунта" autocomplete="off">' : ''}
+    <div class="modal-actions"><button class="btn ghost" data-action="acc-list">← назад</button>
+      <button class="btn danger" data-action="acc-del-ok" data-id="${id}">Видалити</button></div>`;
+  const i = document.getElementById('accDelPw'); if (i) i.focus();
+}
 
 function showAccPicker(first = false, back = false) {
   const box = document.getElementById('accBox');
