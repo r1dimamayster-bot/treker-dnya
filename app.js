@@ -510,6 +510,15 @@ function renderNav() {
     hr.insertAdjacentHTML('afterbegin', '<span class="sync-dot pend" id="syncBadge" hidden><i class="sdot"></i></span>');
   if (hr && !document.getElementById('installBtn'))
     hr.insertAdjacentHTML('beforeend', '<button class="wbtn ico" id="installBtn" data-action="install-app" title="Ярлик на робочий стіл — швидкий доступ">🖥</button>');
+  // логічний порядок кружечків: статус • розділи ‖ системні ‖ акаунт
+  if (hr && !hr.dataset.ordered) {
+    hr.dataset.ordered = 1;
+    const nav = document.getElementById('mainNav'), tb = document.getElementById('themeBtn'),
+      ib = document.getElementById('installBtn'), sb = document.getElementById('syncBadge'),
+      acc = hr.querySelector('[data-action="acc-switch"]');
+    const sep = () => { const i = document.createElement('i'); i.className = 'hdr-sep'; return i; };
+    [sb, nav, sep(), tb, ib, sep(), acc].forEach(x => x && hr.appendChild(x));
+  }
   const tb = document.getElementById('themeBtn');
   if (tb) {
     const tm = THEME_META[S.game.theme] || THEME_META.light;
