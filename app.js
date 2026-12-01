@@ -2172,16 +2172,19 @@ function openAccEdit() {
       </div>
     </div>
     <div class="acc-block">
-      <div class="acc-bh">☁ Хмарна синхронізація ${cloudOn() ? '<i class="acc-tag on">увімкнено</i>' : ''}</div>
+      <div class="acc-bh acc-coll-h" data-action="acc-coll" data-t="accCloudBody" style="cursor:pointer;user-select:none">☁ Хмарна синхронізація ${cloudOn() ? '<i class="acc-tag on">увімкнено</i>' : ''}<span class="acc-coll-ico">▸</span></div>
+      <div id="accCloudBody" hidden>
       ${cloudOn()
         ? `<div class="acc-cloud"><span class="acc-cloud-em">☁ ${esc(supaUser.email || 'Google-акаунт')}</span>
             <span class="muted">синхронізується між пристроями</span>
             <button class="btn ghost sm" data-action="cloud-out">вийти з Google</button></div>`
         : `<div class="acc-cloud"><span class="muted">Дані лише на цьому пристрої. Увійди — і прогрес синхронізується між телефоном і комп'ютером.</span>
             <button class="btn ghost sm" data-action="cloud-in">🔵 Увійти через Google</button></div>`}
+      </div>
     </div>
     <div class="acc-block">
-      <div class="acc-bh">🖼 Фон панелі</div>
+      <div class="acc-bh acc-coll-h" data-action="acc-coll" data-t="accBgBody" style="cursor:pointer;user-select:none">🖼 Фон панелі ${p.bg ? '<i class="acc-tag on">увімкнено</i>' : ''}<span class="acc-coll-ico">▸</span></div>
+      <div id="accBgBody" hidden>
       <div class="acc-mng">
         <button class="btn ghost sm" data-action="acc-bgpick">📷 ${p.bg ? 'Змінити фото' : 'Завантажити фото'}</button>
         ${p.bg ? '<button class="btn ghost sm" data-action="acc-bgdel">🗑 Прибрати</button>' : ''}
@@ -2189,19 +2192,20 @@ function openAccEdit() {
       ${p.bg
         ? `<div class="f-row" style="margin-top:8px"><label>Видимість фото: <b id="bgOpV">${p.bgOp == null ? 45 : p.bgOp}%</b></label>
             <input type="range" class="f-range" min="10" max="90" step="5" value="${p.bgOp == null ? 45 : p.bgOp}" oninput="bgOpLive(this)"></div>
-          <div class="f-row" style="margin-top:2px"><label>Область фото: ↔ <b id="bgXV">${p.bgX == null ? 50 : p.bgX}%</b> · ↕ <b id="bgYV">${p.bgY == null ? 50 : p.bgY}%</b></label>
-            <input type="range" class="f-range" min="0" max="100" step="5" value="${p.bgX == null ? 50 : p.bgX}" oninput="bgXYLive(this,'bgX')" title="горизонталь" style="margin-bottom:4px">
-            <input type="range" class="f-range" min="0" max="100" step="5" value="${p.bgY == null ? 50 : p.bgY}" oninput="bgXYLive(this,'bgY')" title="вертикаль"></div>`
-        : '<div class="muted" style="font-size:11.5px;margin-top:6px">своя фотографія фоном верхньої панелі — і повзунок її прозорості</div>'}
+          <div class="bg-crop" id="bgCrop"><div class="bg-crop-img" id="bgCropImg"></div><div class="bg-crop-ov"></div><div class="bg-crop-tag">✥ тягни фото — так воно ляже в панель</div></div>`
+        : '<div class="muted" style="font-size:11.5px;margin-top:6px">своя фотографія фоном верхньої панелі</div>'}
+      </div>
     </div>
     <div class="acc-block">
-      <div class="acc-bh">⚙ Керування</div>
+      <div class="acc-bh acc-coll-h" data-action="acc-coll" data-t="accMngBody" style="cursor:pointer;user-select:none">⚙ Керування<span class="acc-coll-ico">▸</span></div>
+      <div id="accMngBody" hidden>
       <div class="acc-mng">
         <button class="btn ghost sm" data-action="acc-rename" title="змінити ім'я цього акаунта">✎ Перейменувати</button>
         <button class="btn ghost sm" data-action="tour-again" title="Пройти ознайомчий тур ще раз — з усіма новинками">🎓 Навчання ще раз</button>
         <button class="btn ghost sm" data-action="acc-exit-site">🚪 Вийти на сайт</button>
         <button class="btn ghost danger-t sm" data-action="new-game" title="скинути весь прогрес — про завдання спитає окремо">↻ Нова гра</button>
         <button class="btn ghost danger-t sm" data-action="acc-delme" title="видалити цей акаунт з усіма даними назавжди">🗑 Видалити акаунт</button>
+      </div>
       </div>
     </div>
     <div class="modal-actions">
@@ -2948,35 +2952,6 @@ function openModal(id) {
                 `<button type="button" class="f-unit" data-u="${u}" ${t?.metric?.unit === u ? 'data-on' : ''}>${u}</button>`).join('')}
             </div>
             <input type="text" id="fUnit" class="f-unit-in" value="${t?.metric ? esc(t.metric.unit) : ''}" placeholder="…або своя одиниця (напр. км греблі)">
-            <label class="f-sublabel" style="margin-top:12px">Як рахувати у статистиці</label>
-            <div class="f-modes">
-              <label class="f-mode"><input type="radio" name="fConvR" value="" ${!t?.metric?.conv ? 'checked' : ''}>
-                <span title="Ввів 120 → у статистиці «120 стор.» — число просто сумується"><b>Просто сума</b></span></label>
-              <label class="f-mode"><input type="radio" name="fConvR" value="fuel" ${t?.metric?.conv?.type === 'fuel' ? 'checked' : ''}>
-                <span title="Вводиш кілометри — програма сама рахує літри палива і вартість за ціною"><b>Паливо</b></span></label>
-              <label class="f-mode"><input type="radio" name="fConvR" value="coef" ${t?.metric?.conv?.type === 'coef' ? 'checked' : ''}>
-                <span title="Скільки зробив × коефіцієнт → результат в іншій одиниці (напр. хвилини роботи → грн заробітку)"><b>Перерахунок</b></span></label>
-            </div>
-            <select id="fConv" hidden>
-              <option value="" ${!t?.metric?.conv ? 'selected' : ''}>Просто сума</option>
-              <option value="fuel" ${t?.metric?.conv?.type === 'fuel' ? 'selected' : ''}>Паливо</option>
-              <option value="coef" ${t?.metric?.conv?.type === 'coef' ? 'selected' : ''}>Коефіцієнт</option>
-            </select>
-            <div id="fFuel" class="f-params" style="display:${t?.metric?.conv?.type === 'fuel' ? 'grid' : 'none'}">
-              <div><label>Витрата, л / 100 км</label>
-                <input type="number" id="fRate" min="0" step="0.1" value="${t?.metric?.conv?.rate ?? 8}"></div>
-              <div><label>Ціна палива, грн / л</label>
-                <input type="number" id="fPrice" min="0" step="0.01" value="${t?.metric?.conv?.price ?? 56}"></div>
-            </div>
-            <div id="fCoef" style="display:${t?.metric?.conv?.type === 'coef' ? 'block' : 'none'}">
-              <div class="f-eq">
-                <span>1 <b id="fEqU">${t?.metric?.unit ? esc(t.metric.unit) : 'од.'}</b> =</span>
-                <span class="f-eq-f"><input type="number" id="fK" step="0.01" value="${t?.metric?.conv?.k ?? 1}"><i>коефіцієнт</i></span>
-                <span class="f-eq-f"><input type="text" id="fRes" value="${t?.metric?.conv?.result ? esc(t.metric.conv.result) : 'грн'}" placeholder="грн"><i>одиниця результату</i></span>
-              </div>
-              <div class="f-hint">приклад: введеш 100 ${t?.metric?.unit ? esc(t.metric.unit) : 'од.'} → зарахується <b id="fEqX">${(t?.metric?.conv?.k ?? 1) * 100} ${t?.metric?.conv?.result ? esc(t.metric.conv.result) : 'грн'}</b></div>
-              
-            </div>
           </div></div>
       </div>
       <div class="f2-r">
@@ -3061,20 +3036,6 @@ function openModal(id) {
     b.setAttribute('data-on', '');
     m.querySelector('#fUnit').dispatchEvent(new Event('input'));
   }));
-  m.querySelectorAll('input[name=fConvR]').forEach(r => r.addEventListener('change', () => {
-    const v = m.querySelector('input[name=fConvR]:checked').value;
-    m.querySelector('#fConv').value = v;
-    m.querySelector('#fFuel').style.display = v === 'fuel' ? 'grid' : 'none';
-    m.querySelector('#fCoef').style.display = v === 'coef' ? 'block' : 'none';
-  }));
-  const updEq = () => {
-    const u = m.querySelector('#fUnit').value.trim() || 'од.';
-    const k = +m.querySelector('#fK').value || 0;
-    const res = m.querySelector('#fRes').value.trim() || 'грн';
-    m.querySelector('#fEqU').textContent = u;
-    m.querySelector('#fEqX').textContent = `${Math.round(100 * k * 100) / 100} ${res}`;
-  };
-  ['fUnit', 'fK', 'fRes'].forEach(id => m.querySelector('#' + id).addEventListener('input', updEq));
   m.querySelector('#fName').focus();
 }
 
@@ -3134,20 +3095,7 @@ function saveTask(id) {
   const hasM = m.querySelector('#fHasM').checked;
   const unit = m.querySelector('#fUnit').value.trim() || 'од.';
   let metric = null;
-  if (hasM) {
-    metric = { unit };
-    const conv = m.querySelector('#fConv').value;
-    if (conv === 'fuel') metric.conv = {
-      type: 'fuel',
-      rate: +m.querySelector('#fRate').value || 8,
-      price: +m.querySelector('#fPrice').value || 0
-    };
-    if (conv === 'coef') metric.conv = {
-      type: 'coef',
-      k: +m.querySelector('#fK').value || 1,
-      result: m.querySelector('#fRes').value.trim() || 'од.'
-    };
-  }
+  if (hasM) metric = { unit };
   const oldT = id ? S.tasks.find(t2 => t2.id === id) : null;
   const data = { name, cat: m.querySelector('#fCat').value, w: +m.querySelector('#fW').value,
                  days, mdays, date, metric,
@@ -3519,8 +3467,62 @@ function bgOpLive(el) {
   acc.profile = acc.profile || {};
   acc.profile.bgOp = v;
   applyHeroBg();
+  cropOverlayPaint(v);
   clearTimeout(bgOpLive._t);
   bgOpLive._t = setTimeout(() => persistAcc(), 600);
+}
+
+/* затемнення превью редактора — та сама формула що й у панелі */
+function cropOverlayPaint(v) {
+  const ov = document.querySelector('#bgCrop .bg-crop-ov');
+  if (!ov) return;
+  const vis = v / 100;
+  const a = Math.max(0.25, 1 - vis), a2 = Math.min(0.95, a + 0.33);
+  ov.style.background = 'linear-gradient(180deg,rgba(16,22,15,' + a.toFixed(2) + '),rgba(16,22,15,' + a2.toFixed(2) + '))';
+}
+
+/* інтерактивне перетягування області фото панелі */
+function initBgCrop() {
+  const frame = document.getElementById('bgCrop');
+  const img = document.getElementById('bgCropImg');
+  if (!frame || !img) return;
+  const acc = ACC.accounts && ACC.accounts[ACC.current];
+  if (!acc || !acc.profile || !acc.profile.bg) return;
+  const p = acc.profile;
+  const fw = frame.clientWidth, fh = frame.clientHeight;
+  if (!fw) return;
+  const iw = p.bgW || 1600, ih = p.bgH || 900;
+  const scale = Math.max(fw / iw, fh / ih);
+  const pw = Math.round(iw * scale), ph = Math.round(ih * scale);
+  img.style.width = pw + 'px';
+  img.style.height = ph + 'px';
+  img.style.backgroundImage = 'url("' + p.bg + '")';
+  cropOverlayPaint(p.bgOp == null ? 45 : p.bgOp);
+  const place = () => {
+    const ox = -Math.round(Math.max(0, pw - fw) * (p.bgX == null ? 50 : p.bgX) / 100);
+    const oy = -Math.round(Math.max(0, ph - fh) * (p.bgY == null ? 50 : p.bgY) / 100);
+    img.style.transform = 'translate(' + ox + 'px,' + oy + 'px)';
+  };
+  place();
+  frame.onpointerdown = e => {
+    e.preventDefault();
+    const sx = e.clientX, sy = e.clientY;
+    const bx0 = p.bgX == null ? 50 : p.bgX, by0 = p.bgY == null ? 50 : p.bgY;
+    const rx = Math.max(1, pw - fw), ry = Math.max(1, ph - fh);
+    const move = ev => {
+      p.bgX = Math.max(0, Math.min(100, bx0 - (ev.clientX - sx) / rx * 100));
+      p.bgY = Math.max(0, Math.min(100, by0 - (ev.clientY - sy) / ry * 100));
+      place();
+      applyHeroBg();
+    };
+    const up = () => {
+      removeEventListener('pointermove', move);
+      removeEventListener('pointerup', up);
+      persistAcc();
+    };
+    addEventListener('pointermove', move);
+    addEventListener('pointerup', up);
+  };
 }
 
 function render() {
@@ -3841,6 +3843,7 @@ document.addEventListener('click', async e => {
           persistAcc();
           applyHeroBg();
           openAccEdit();
+          document.querySelector('[data-t="accBgBody"]')?.click();
         };
         img.src = r.result;
       };
@@ -3855,6 +3858,7 @@ document.addEventListener('click', async e => {
       persistAcc();
       applyHeroBg();
       openAccEdit();
+      document.querySelector('[data-t="accBgBody"]')?.click();
     }
   }
   else if (a === 'acc-delme') {
@@ -3889,8 +3893,9 @@ document.addEventListener('click', async e => {
     const body = document.getElementById(el.dataset.t);
     if (!body) return;
     body.hidden = !body.hidden;
-    const ico = document.getElementById('accPwIco');
+    const ico = el.querySelector('.acc-coll-ico');
     if (ico) ico.textContent = body.hidden ? '▸' : '▾';
+    if (!body.hidden && typeof initBgCrop === 'function') initBgCrop();
   }
   else if (a === 'tour-again') {
     document.getElementById('modalBackdrop').hidden = true;

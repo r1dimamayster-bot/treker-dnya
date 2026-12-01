@@ -3438,3 +3438,9 @@ body.dark .day-chip input:checked + span{background:var(--lime);color:#1b2018;bo
   background:var(--line);color:var(--muted);font-size:9.5px;font-style:normal;font-weight:700;
   cursor:help;vertical-align:1px;font-family:serif}
 .f-info:hover{background:var(--lime);color:#1b2018}
+
+.bg-crop{position:relative;overflow:hidden;border-radius:10px;height:64px;margin-top:10px;cursor:grab;border:1px solid rgba(255,255,255,.14);touch-action:none;user-select:none}
+.bg-crop:active{cursor:grabbing}
+.bg-crop-img{position:absolute;left:0;top:0;background-size:cover;background-position:0 0;background-repeat:no-repeat;will-change:transform}
+.bg-crop-ov{position:absolute;inset:0;pointer-events:none}
+.bg-crop-tag{position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:10.5px;color:#e8f5d0;opacity:.85;pointer-events:none;padding:2px 4px 4px;text-shadow:0 1px 3px rgba(0,0,0,.7)}
