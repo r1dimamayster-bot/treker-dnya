@@ -2112,12 +2112,23 @@ async function accSharePng() {
   x.fillText('🌱 Трекер дня', 540, 1720);
   x.fillStyle = '#8a947f'; x.font = '500 30px system-ui, sans-serif';
   x.fillText('treker.pp.ua', 540, 1775);
-  // завантаження
-  const a = document.createElement('a');
-  a.download = 'treker-dnya-story.png';
-  a.href = cv.toDataURL('image/png');
-  a.click();
-  if (typeof gToast === 'function') gToast('📸', 'Картка збережена', 'пости в сторіс і тегай друзів');
+  // поширити через нативне меню (інстаграм, телеграм…) — або завантажити PNG
+  cv.toBlob(async blob => {
+    if (!blob) return;
+    const file = new File([blob], 'treker-dnya-story.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: 'Мій прогрес · Трекер дня' });
+        return;
+      } catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a');
+    a.download = 'treker-dnya-story.png';
+    a.href = URL.createObjectURL(blob);
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    if (typeof gToast === 'function') gToast('📸', 'Картка збережена', 'пости в сторіс і тегай друзів');
+  }, 'image/png');
 }
 
 /* ================= акаунт: редагування пароля ================= */
@@ -2241,7 +2252,7 @@ function openAccEdit() {
         </div>
         <div class="shc-foot">🌱 Трекер дня</div>
       </div>
-      <button class="btn ghost sm" data-action="acc-share" style="width:100%;justify-content:center;margin-top:10px">⬇ PNG для інста-сторіс</button>
+      <button class="btn ghost sm" data-action="acc-share" style="width:100%;justify-content:center;margin-top:10px">📤 Поширити прогрес</button>
     </div>
    </div>`;
   document.getElementById('modalBackdrop').hidden = false;
