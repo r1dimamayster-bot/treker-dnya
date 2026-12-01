@@ -3400,6 +3400,8 @@ function applyHeroBg() {
     hero.style.backgroundSize = '';
     hero.style.backgroundPosition = '';
     if (rank) { rank.style.backgroundImage = ''; rank.style.backgroundSize = ''; rank.style.backgroundPosition = ''; }
+    const st0 = document.querySelector('.gstrip');
+    if (st0) { st0.style.backgroundImage = ''; st0.style.backgroundSize = ''; st0.style.backgroundPosition = ''; }
     return;
   }
   const vis = Math.max(0, Math.min(100, p.bgOp == null ? 45 : p.bgOp)) / 100;
@@ -3411,7 +3413,13 @@ function applyHeroBg() {
   /* cover-математика: спільне полотно шириною в увесь рядок */
   const row = hero.parentElement;
   const W = row ? row.offsetWidth : hero.offsetWidth;
-  const H = hero.offsetHeight || 120;
+  const strip = document.querySelector('.gstrip');
+  let H = hero.offsetHeight || 120;
+  if (strip) {
+    /* полотно продовжується вертикально аж до низу смуги героя */
+    const ext = strip.getBoundingClientRect().bottom - hero.getBoundingClientRect().top;
+    if (ext > H) H = ext;
+  }
   const iw = p.bgW || 1600, ih = p.bgH || 900;
   const scale = Math.max(W / iw, H / ih);
   const pw = Math.round(iw * scale), ph = Math.round(ih * scale);
@@ -3437,6 +3445,16 @@ function applyHeroBg() {
     rank.style.backgroundSize = 'auto,' + pw + 'px ' + ph + 'px,auto';
     rank.style.backgroundPosition = '0 0,' + offXR + 'px ' + offY + 'px,0 0';
     rank.style.backgroundRepeat = 'no-repeat,no-repeat,no-repeat';
+  }
+
+  if (strip) {
+    /* смуга героя — вертикальне продовження того самого полотна */
+    const sr = strip.getBoundingClientRect(), hr = hero.getBoundingClientRect();
+    const dxS = sr.left - hr.left, dyS = sr.top - hr.top;
+    strip.style.backgroundImage = overlay + ',url("' + p.bg + '"),' + base;
+    strip.style.backgroundSize = 'auto,' + pw + 'px ' + ph + 'px,auto';
+    strip.style.backgroundPosition = '0 0,' + (offX - dxS) + 'px ' + (offY - dyS) + 'px,0 0';
+    strip.style.backgroundRepeat = 'no-repeat,no-repeat,no-repeat';
   }
 }
 if (!window._heroBgRs) {
