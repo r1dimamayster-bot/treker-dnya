@@ -3464,3 +3464,25 @@ body.dark .day-chip input:checked + span{background:var(--lime);color:#1b2018;bo
 @media(max-width:420px){
   .hero-title{font-size:21px}
 }
+
+/* ---------- мобільна навігація: одна кнопка-меню + звання в один рядок ---------- */
+@media(max-width:760px){
+  /* top-row залишається горизонтальним: hero + вузька панель звання збоку */
+  .top-row{flex-direction:row !important;align-items:stretch}
+  .rank-panel{flex:0 0 74px;padding:8px 6px;display:flex;align-items:center;justify-content:center}
+  .rank-panel .rank-badge{flex-direction:column !important;gap:5px;text-align:center}
+  .rank-panel .rank-badge svg{width:40px !important;height:auto}
+  .rank-panel .rank-badge .rank-name{font-size:11px !important;line-height:1.15}
+  .rank-panel .rank-badge .rank-grp{font-size:8px !important}
+  /* навігація згорнута в кнопку */
+  #navTgl{display:grid !important}
+  .hero-rgt{display:none;flex-wrap:wrap;gap:7px;justify-content:flex-start}
+  .hero-rgt.open{display:flex}
+  .hero-top{margin-bottom:2px}
+}
+@media(min-width:761px){
+  #navTgl{display:none}
+}
+#navTgl{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.22);
+  background:rgba(255,255,255,.09);color:#eef3e6;font-size:16px;cursor:pointer;
+  place-items:center;flex:none;margin-left:auto}

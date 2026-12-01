@@ -1366,6 +1366,9 @@ streakDays = () => streakInfo().n;
 /* ---------------- запуск ---------------- */
 window.Game = { onChange, compute: computeGame, strip: gameStrip };
 
+/* app.js вантажиться РАНІШЕ game.js — перший рендер іде без смуги героя; доганяємо перший рендер */
+if (typeof render === 'function') { try { render(); } catch (e) {} }
+
 
 /* ---------- кеш продуктивності: перерахунок лише після зміни даних (_dRev з app.js) ---------- */
 const _revGet = () => (typeof _dRev === 'number' ? _dRev : 0);

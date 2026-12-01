@@ -513,6 +513,11 @@ function renderNav() {
     hr.insertAdjacentHTML('afterbegin', '<button class="wbtn ico" id="themeBtn" data-action="theme">🎨</button>');
   if (hr && !document.getElementById('syncBadge'))
     hr.insertAdjacentHTML('afterbegin', '<span class="sync-dot pend" id="syncBadge" hidden><i class="sdot"></i></span>');
+  /* мобільна кнопка-меню: згортає всі іконки в один кружечок */
+  const ht = document.querySelector('.hero-top');
+  if (ht && !document.getElementById('navTgl')) {
+    ht.insertAdjacentHTML('beforeend', '<button id="navTgl" title="меню" onclick="document.querySelector(\'.hero-rgt\').classList.toggle(\'open\')">☰</button>');
+  }
   if (hr && !document.getElementById('installBtn'))
     hr.insertAdjacentHTML('beforeend', '<button class="wbtn ico" id="installBtn" data-action="install-app" title="Ярлик на робочий стіл — швидкий доступ">🖥</button>');
   // логічний порядок кружечків: статус • розділи ‖ системні ‖ акаунт
