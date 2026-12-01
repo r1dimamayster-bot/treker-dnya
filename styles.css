@@ -3639,3 +3639,16 @@ body.web .wctl{display:none}
   /* KPI-картки в один стовпчик без стиснення */
   .metric-cards{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
 }
+
+/* ---------- v236: клавіатура на мобільному не зсуває апку ---------- */
+.modal{max-height:86dvh}
+@supports not (height:100dvh){
+  .modal{max-height:86vh}
+}
+@media(max-width:760px){
+  /* модалка центрується у видимій області над клавіатурою і скролиться сама */
+  .modal-backdrop{padding:12px;overflow-y:auto}
+  .modal{max-height:calc(100dvh - 24px);overscroll-behavior:contain}
+  /* body не скролиться під відкритою модалкою — саме це давало здвиг */
+  body:has(.modal-backdrop:not([hidden])){overflow:hidden}
+}
