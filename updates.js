@@ -1,14 +1,31 @@
 /* ---------- Центр оновлень: іконка у хедері + центральне вікно ---------- */
-/* Формат запису: { d:'дата', i:'емодзі', t:'заголовок', x:'опис' } — новіші ЗВЕРХУ.
+/* Формат запису: { d, i, t, x, imgs?:[...], custom?:'html-ключ' } — новіші ЗВЕРХУ.
    Записи додаються ТІЛЬКИ на прохання власника — нічого автоматично. */
 const UPDATES = [
-  { d: '01.12.2026', i: '💬', t: 'Апка заговорила по-людськи', x: 'Підбадьорюючі повідомлення з характером і гумором: перші дні — підтримка, повністю закритий день — привітання з мудрим нагадуванням про відпочинок.' },
-  { d: '01.12.2026', i: '☁️', t: 'Синхронізація нарешті надійна', x: 'Знайшли і знешкодили підступного жука: фонові записи затирали хмарні дані. Тепер фон, фото і прогрес мандрують між пристроями без втрат.' },
-  { d: '01.12.2026', i: '📱', t: 'Мобільна версія — нова якість', x: 'Шторка дій по завданню, компактна дата, меню в одній кнопці, стабільний масштаб без зуму, клавіатура більше не зсуває екран.' },
-  { d: '01.12.2026', i: '🖥', t: 'Встановлення як застосунок', x: 'Трекер став справжнім застосунком: власне вікно без браузера, іконка на робочому столі й головному екрані телефона, робота офлайн.' },
-  { d: '30.11.2026', i: '🎖', t: 'Погони ожили', x: 'Кожне звання має власні шеврони — від чистого погона рекрута до булев генерала. Разом з фоном панелі — справжня військова кампанія твого дня.' },
-  { d: '28.11.2026', i: '🖼', t: 'Твій фон — твої правила', x: 'Власне фото панелі з інтерактивним кадруванням: просто тягниш фото як обкладинку — і панель звання продовжує полотно безшовно.' },
+  {
+    d: 'грудень 2026', i: '🖼', t: 'Панель оживає з твоїми фото',
+    x: 'Раніше панель була одноманітною — три стандартні теми на вибір, і все. Тепер завантажуй власне фото: панель «Огляд дня», смуга звання і погон зливаються в одне безшовне полотно. Область кадру виставляється простим перетягуванням, видимість — повзунком. Синхронізується між усіма пристроями.',
+    custom: 'bgCompare'
+  },
 ];
+
+/* «до/після» для оновлення фону: стандартні теми vs фото користувача */
+function bgCompareHTML() {
+  const theme = (name, bg, fg) =>
+    `<div class="uc-theme" style="background:${bg};color:${fg}"><b>Огляд дня</b><span>${name}</span></div>`;
+  const photos = [6, 0, 5].map(n =>
+    `<div class="uc-photo" style="background-image:url('updates/bg${n}.jpg')"><b>Огляд дня</b></div>`).join('');
+  return `<div class="uc-cmp">
+    <div class="uc-cap">😴 як було — три однакові теми</div>
+    <div class="uc-row">
+      ${theme('світла', 'linear-gradient(115deg,#e8ecdd,#cfd6bd)', '#3a4430')}
+      ${theme('темна', 'linear-gradient(115deg,#46543f,#1d241c)', '#edf2e8')}
+      ${theme('пісочна', 'linear-gradient(115deg,#8a6f4d,#4d3d28)', '#f5e9d2')}
+    </div>
+    <div class="uc-cap">🔥 як стало — твоє фото, твій настрій</div>
+    <div class="uc-row">${photos}</div>
+  </div>`;
+}
 
 (function () {
   const css = document.createElement('style');
@@ -22,31 +39,42 @@ const UPDATES = [
 .upd-bd{position:fixed;inset:0;background:rgba(14,18,9,.55);backdrop-filter:blur(5px);z-index:800;
   display:none;align-items:center;justify-content:center;padding:20px}
 .upd-bd.open{display:flex}
-.upd-win{width:min(520px,94vw);max-height:min(80vh,720px);display:flex;flex-direction:column;
+.upd-win{width:min(760px,95vw);max-height:min(86vh,860px);display:flex;flex-direction:column;
   background:linear-gradient(165deg,#242b1d 0%,#171c12 100%);color:#eef2e6;border-radius:26px;
   box-shadow:0 40px 90px rgba(0,0,0,.5);overflow:hidden;
   animation:updIn .35s cubic-bezier(.2,1.1,.3,1)}
 @keyframes updIn{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:none}}
-.upd-head{padding:20px 22px 14px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,.08)}
-.upd-head h2{margin:0;font-size:19px;letter-spacing:-.01em;flex:1}
+.upd-head{padding:20px 24px 14px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,.08)}
+.upd-head h2{margin:0;font-size:21px;letter-spacing:-.01em;flex:1}
 .upd-close{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:inherit;
   width:34px;height:34px;border-radius:50%;font-size:14px;cursor:pointer;transition:background .2s}
 .upd-close:hover{background:rgba(255,255,255,.16)}
-.upd-list{flex:1;overflow-y:auto;padding:6px 22px 22px;scrollbar-width:thin}
-.upd-item{display:flex;gap:13px;padding:15px 0;border-bottom:1px solid rgba(255,255,255,.06);
+.upd-list{flex:1;overflow-y:auto;padding:8px 24px 26px;scrollbar-width:thin}
+.upd-item{display:flex;gap:15px;padding:18px 0;border-bottom:1px solid rgba(255,255,255,.06);
   opacity:0;transform:translateY(12px);transition:opacity .35s,transform .35s}
 .upd-item.vis{opacity:1;transform:none}
 .upd-item:last-child{border-bottom:none}
-.upd-ico{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:20px;
+.upd-ico{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:22px;
   background:linear-gradient(145deg,rgba(200,227,90,.18),rgba(200,227,90,.05));border:1px solid rgba(200,227,90,.25)}
-.upd-item h4{margin:0 0 4px;font-size:14.5px;color:#f2f6ea}
-.upd-item p{margin:0;font-size:12.5px;line-height:1.55;color:#b6c0a8}
-.upd-date{display:inline-block;margin-top:6px;font-size:10px;font-weight:700;letter-spacing:.06em;
+.upd-item h4{margin:0 0 5px;font-size:17px;color:#f2f6ea}
+.upd-item p{margin:0;font-size:13.5px;line-height:1.6;color:#b6c0a8}
+.upd-date{display:inline-block;margin-top:8px;font-size:10.5px;font-weight:700;letter-spacing:.06em;
   text-transform:uppercase;color:#c8e35a;opacity:.9}
+/* вітрина до/після */
+.uc-cmp{margin-top:12px}
+.uc-cap{font-size:12px;font-weight:700;color:#d8e2c6;margin:10px 0 7px}
+.uc-row{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.uc-theme,.uc-photo{height:92px;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;
+  font-size:11px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.uc-theme b,.uc-photo b{font-size:13px}
+.uc-photo{background-size:cover;background-position:center;position:relative;color:#fff;
+  text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.uc-photo::before{content:'';position:absolute;inset:0;border-radius:12px;background:linear-gradient(180deg,rgba(16,22,15,.25),rgba(16,22,15,.6))}
+.uc-photo b{position:relative}
+@media(max-width:560px){.uc-row{grid-template-columns:1fr 1fr}.uc-theme,.uc-photo{height:74px}}
 `;
   document.head.appendChild(css);
 
-  /* вставляємо кнопку в хедер праворуч — шукаємо навігацію сайту */
   const nav = document.querySelector('.nav-in, header nav, .nav');
   const btn = document.createElement('button');
   btn.className = 'upd-btn';
@@ -60,7 +88,10 @@ const UPDATES = [
     <div class="upd-list">${UPDATES.map(u => `
       <div class="upd-item">
         <div class="upd-ico">${u.i}</div>
-        <div><h4>${u.t}</h4><p>${u.x}</p><span class="upd-date">${u.d}</span></div>
+        <div style="flex:1;min-width:0"><h4>${u.t}</h4><p>${u.x}</p>
+          ${u.custom === 'bgCompare' ? bgCompareHTML() : ''}
+          ${u.imgs ? `<div class="uc-row" style="margin-top:10px">${u.imgs.map(src => `<div class="uc-photo" style="background-image:url('${src}')"></div>`).join('')}</div>` : ''}
+          <span class="upd-date">${u.d}</span></div>
       </div>`).join('')}
     </div>
   </div>`;
