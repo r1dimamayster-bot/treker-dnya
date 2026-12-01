@@ -3687,3 +3687,6 @@ body{overflow-x:hidden}
   .week-nav .date-in,.dp-label{font-size:13px !important}
   .dp-wrap .date-in{font-size:16px !important}
 }
+
+/* v245: порожній таймер у стрічці героя не малює сірий прямокутник */
+.gs-timer:empty{display:none}

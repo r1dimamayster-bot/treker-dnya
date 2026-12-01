@@ -4743,7 +4743,13 @@ function enterAccount(id) {
       if (!document.hidden && ACC.current && ACC.accounts[ACC.current]) {
         S.appTime = (S.appTime || 0) + 60;
         ACC.accounts[ACC.current].data = packData();
-        try { if (!hasPy()) localStorage.setItem(LS_KEY, JSON.stringify(ACC)); } catch {}
+        try {
+          if (!hasPy()) {
+            const qj = JSON.stringify(ACC);
+            localStorage.setItem(LS_KEY, qj);
+            lastSaved = qj;   // інакше sync() щохвилини бачив фантомну зміну і робив зайвий re-render
+          }
+        } catch {}
       }
     }, 60000);
     setInterval(() => {   // живий відлік таймера у стрічці + помодоро-фази
