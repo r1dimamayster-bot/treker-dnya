@@ -3703,12 +3703,7 @@ document.addEventListener('click', async e => {
   else if (a === 'acc-rate') {
     const v = +el.dataset.v || 5;
     location.href = 'mailto:' + FB_MAIL + '?subject=' + encodeURIComponent('Відгук: ' + v + '/5 — Трекер дня') +
-      '&body=' + encodeURIComponent('Оцінка: ' + v + '/5' + '
-
-' + 'Що сподобалось:' + '
-
-' + 'Що покращити:' + '
-');
+      '&body=' + encodeURIComponent('Оцінка: ' + v + '/5\n\nЩо сподобалось:\n\nЩо покращити:\n');
   }
   else if (a === 'install-app') {
     const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
