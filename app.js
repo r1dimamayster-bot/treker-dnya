@@ -2188,7 +2188,10 @@ function openAccEdit() {
       </div>
       ${p.bg
         ? `<div class="f-row" style="margin-top:8px"><label>Видимість фото: <b id="bgOpV">${p.bgOp == null ? 45 : p.bgOp}%</b></label>
-            <input type="range" class="f-range" min="10" max="90" step="5" value="${p.bgOp == null ? 45 : p.bgOp}" oninput="bgOpLive(this)"></div>`
+            <input type="range" class="f-range" min="10" max="90" step="5" value="${p.bgOp == null ? 45 : p.bgOp}" oninput="bgOpLive(this)"></div>
+          <div class="f-row" style="margin-top:2px"><label>Область фото: ↔ <b id="bgXV">${p.bgX == null ? 50 : p.bgX}%</b> · ↕ <b id="bgYV">${p.bgY == null ? 50 : p.bgY}%</b></label>
+            <input type="range" class="f-range" min="0" max="100" step="5" value="${p.bgX == null ? 50 : p.bgX}" oninput="bgXYLive(this,'bgX')" title="горизонталь" style="margin-bottom:4px">
+            <input type="range" class="f-range" min="0" max="100" step="5" value="${p.bgY == null ? 50 : p.bgY}" oninput="bgXYLive(this,'bgY')" title="вертикаль"></div>`
         : '<div class="muted" style="font-size:11.5px;margin-top:6px">своя фотографія фоном верхньої панелі — і повзунок її прозорості</div>'}
     </div>
     <div class="acc-block">
@@ -3435,31 +3438,78 @@ function cloudNag() {
   el.hidden = !ACC.current || authed || coolDown || typeof SUPA_URL === 'string' && SUPA_URL.includes('YOUR-');
 }
 
-/* ---------- користувацький фон верхньої панелі ---------- */
+/* ---------- користувацький фон верхньої панелі ----------
+   фото покриває hero і панель звання як ЄДИНЕ полотно —
+   обчислюємо cover-розміри в px і зсув правої панелі.
+   p.bgX/p.bgY (0-100) — яка область фото видима */
 function applyHeroBg() {
   const hero = document.querySelector('.hero');
   if (!hero) return;
+  const rank = document.querySelector('.rank-panel');
   const p = (ACC.accounts && ACC.accounts[ACC.current] && ACC.accounts[ACC.current].profile) || {};
-  if (p.bg) {
-    const vis = Math.max(0, Math.min(100, p.bgOp == null ? 45 : p.bgOp)) / 100;
-    const a = Math.max(0.25, 1 - vis);
-    const a2 = Math.min(0.95, a + 0.33);
-    hero.style.backgroundImage =
-      'linear-gradient(180deg,rgba(16,22,15,' + a.toFixed(2) + '),rgba(16,22,15,' + a2.toFixed(2) + ')),' +
-      'repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 2px,transparent 2px 16px),' +
-      'repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 9px),' +
-      'url("' + p.bg + '"),' +
-      'linear-gradient(115deg,#46543f 0%,#2c352a 45%,#1d241c 100%)';
-    hero.style.backgroundSize = 'auto,auto,auto,cover,auto';
-    hero.style.backgroundPosition = '0 0,0 0,0 0,center,0 0';
-  } else {
+  if (!p.bg) {
     hero.style.backgroundImage = '';
     hero.style.backgroundSize = '';
     hero.style.backgroundPosition = '';
+    if (rank) { rank.style.backgroundImage = ''; rank.style.backgroundSize = ''; rank.style.backgroundPosition = ''; }
+    return;
   }
+  const vis = Math.max(0, Math.min(100, p.bgOp == null ? 45 : p.bgOp)) / 100;
+  const a = Math.max(0.25, 1 - vis);
+  const a2 = Math.min(0.95, a + 0.33);
+  const bx = Math.max(0, Math.min(100, p.bgX == null ? 50 : p.bgX)) / 100;
+  const by = Math.max(0, Math.min(100, p.bgY == null ? 50 : p.bgY)) / 100;
+
+  /* cover-математика: спільне полотно шириною в увесь рядок */
+  const row = hero.parentElement;
+  const W = row ? row.offsetWidth : hero.offsetWidth;
+  const H = hero.offsetHeight || 120;
+  const iw = p.bgW || 1600, ih = p.bgH || 900;
+  const scale = Math.max(W / iw, H / ih);
+  const pw = Math.round(iw * scale), ph = Math.round(ih * scale);
+  const offX = -Math.round(Math.max(0, pw - W) * bx);
+  const offY = -Math.round(Math.max(0, ph - H) * by);
+
+  const overlay = 'linear-gradient(180deg,rgba(16,22,15,' + a.toFixed(2) + '),rgba(16,22,15,' + a2.toFixed(2) + '))';
+  const tex = 'repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 2px,transparent 2px 16px),' +
+    'repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 9px)';
+  const base = 'linear-gradient(115deg,#46543f 0%,#2c352a 45%,#1d241c 100%)';
+
+  hero.style.backgroundImage = overlay + ',' + tex + ',url("' + p.bg + '"),' + base;
+  hero.style.backgroundSize = 'auto,auto,auto,' + pw + 'px ' + ph + 'px,auto';
+  hero.style.backgroundPosition = '0 0,0 0,0 0,' + offX + 'px ' + offY + 'px,0 0';
+  hero.style.backgroundRepeat = 'no-repeat,no-repeat,no-repeat,no-repeat,no-repeat';
+
+  if (rank) {
+    /* ТОЙ САМИЙ масштаб полотна що й hero — інакше шов буде видно.
+       зсув правої панелі відносно лівої — фото продовжується безшовно */
+    const shift = rank.offsetLeft - hero.offsetLeft;
+    const offXR = offX - shift;
+    rank.style.backgroundImage = overlay + ',url("' + p.bg + '"),' + base;
+    rank.style.backgroundSize = 'auto,' + pw + 'px ' + ph + 'px,auto';
+    rank.style.backgroundPosition = '0 0,' + offXR + 'px ' + offY + 'px,0 0';
+    rank.style.backgroundRepeat = 'no-repeat,no-repeat,no-repeat';
+  }
+}
+if (!window._heroBgRs) {
+  window._heroBgRs = true;
+  addEventListener('resize', () => { clearTimeout(window._heroBgRt); window._heroBgRt = setTimeout(applyHeroBg, 200); });
 }
 
 /* живий повзунок прозорості фону (inline-обробник як у qslider) */
+function bgXYLive(el, key) {
+  const v = +el.value;
+  const acc = ACC.accounts && ACC.accounts[ACC.current];
+  if (!acc) return;
+  acc.profile = acc.profile || {};
+  acc.profile[key] = v;
+  const out = document.getElementById(key + 'V');
+  if (out) out.textContent = v + '%';
+  applyHeroBg();
+  clearTimeout(bgXYLive._t);
+  bgXYLive._t = setTimeout(() => persistAcc(), 600);
+}
+
 function bgOpLive(el) {
   const v = +el.value;
   const out = document.getElementById('bgOpV');
@@ -3785,6 +3835,8 @@ document.addEventListener('click', async e => {
           cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
           acc.profile = acc.profile || {};
           acc.profile.bg = cv.toDataURL('image/jpeg', 0.72);
+          acc.profile.bgW = cv.width;
+          acc.profile.bgH = cv.height;
           if (acc.profile.bgOp == null) acc.profile.bgOp = 45;
           persistAcc();
           applyHeroBg();
