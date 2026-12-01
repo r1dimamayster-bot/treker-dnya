@@ -3675,3 +3675,15 @@ body{overflow-x:hidden}
   .week-nav{flex-wrap:nowrap;gap:5px}
   .week-nav .btn,.week-nav .nav-btn{flex:none}
 }
+
+/* ---------- v239: мої завдання — список не зникає; інпути без авто-зуму ---------- */
+@media(max-width:760px){
+  /* категорії більше не витісняють список завдань — все скролиться разом у модалці */
+  .tm-wrap{max-height:none;overflow:visible;display:block}
+  .tm-tasks{overflow:visible;padding-right:0}
+  .tm-cats{overflow:visible;border-left:none;border-top:1px solid var(--line);padding:12px 0 0;margin-top:12px}
+  /* браузер не зумить при фоусі: шрифт інпутів >= 16px */
+  input,select,textarea{font-size:16px !important}
+  .week-nav .date-in,.dp-label{font-size:13px !important}
+  .dp-wrap .date-in{font-size:16px !important}
+}
