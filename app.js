@@ -2002,7 +2002,8 @@ function openTimeline() {
 
 /* ---------- PNG-картка профілю для інста-сторіс (1080×1920) ---------- */
 /* інстаграм-сторінка проєкту — відгуки в дірект */
-const IG_URL = 'https://instagram.com/trekerdnya';
+const IG_URL = 'https://instagram.com/trekerdnya';   // коли з’явиться інстаграм — перемкнути відгуки сюди
+const FB_MAIL = 'dailytracker.ua@gmail.com';
 
 /* спільні дані для шар-картки */
 function accShareData() {
@@ -2128,10 +2129,10 @@ function openAccEdit() {
       <div class="acc-stars">
         ${[1,2,3,4,5].map(i => `<button data-action="acc-rate" data-v="${i}" title="${i}/5">⭐</button>`).join('')}
       </div>
-      <div class="acc-side-note" style="margin-bottom:10px">натисни зірку — відкриється наш інстаграм, напиши оцінку в дірект</div>
+      <div class="acc-side-note" style="margin-bottom:10px">натисни зірку — відкриється лист з оцінкою</div>
       <div class="spacer"></div>
-      <a class="btn lime sm acc-fb-btn" href="${IG_URL}" target="_blank" rel="noopener" style="text-decoration:none;display:flex;justify-content:center">📸 Написати відгук</a>
-      <div class="acc-side-note" style="margin-top:10px;opacity:.75">відгук — у дірект інстаграму, а просто розказати другу — найкраща підтримка 🙂</div>
+      <a class="btn lime sm acc-fb-btn" href="mailto:dailytracker.ua@gmail.com?subject=${encodeURIComponent('Відгук про Трекер дня')}" style="text-decoration:none;display:flex;justify-content:center">✉ Написати відгук</a>
+      <div class="acc-side-note" style="margin-top:10px;opacity:.75">листи читаємо всі — а розказати другу про трекер це найкраща підтримка 🙂</div>
     </div>
     <div class="acc-main-col">
     <div class="acc-hero">
@@ -3700,8 +3701,14 @@ document.addEventListener('click', async e => {
     setTimeout(() => openTour(0), 150);   // tourDone НЕ чіпаємо — інакше maybeTour перезапускає тур після фінішу
   }
   else if (a === 'acc-rate') {
-    window.open(IG_URL, '_blank', 'noopener');
-    if (typeof gToast === 'function') gToast('💬', 'Дякуємо за оцінку ' + (+el.dataset.v || 5) + '/5!', 'напиши її в дірект — ми читаємо все');
+    const v = +el.dataset.v || 5;
+    location.href = 'mailto:' + FB_MAIL + '?subject=' + encodeURIComponent('Відгук: ' + v + '/5 — Трекер дня') +
+      '&body=' + encodeURIComponent('Оцінка: ' + v + '/5' + '
+
+' + 'Що сподобалось:' + '
+
+' + 'Що покращити:' + '
+');
   }
   else if (a === 'install-app') {
     const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
