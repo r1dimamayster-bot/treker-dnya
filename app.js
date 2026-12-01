@@ -3387,6 +3387,32 @@ function vMisc() {
 }
 
 /* ================= рендер ================= */
+
+/* ---------- нагадування про хмару для локальних акаунтів ----------
+   показується коли акаунт локальний (не Google); × ховає на 3 дні */
+function cloudNag() {
+  let el = document.getElementById('cloudNag');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'cloudNag';
+    el.className = 'cloud-nag';
+    el.hidden = true;
+    el.innerHTML = '<div class="cn-txt">💾 Дані цього акаунта живуть <b>лише на цьому пристрої</b>. Увійди через Google — і прогрес синхронізуватиметься з хмарою, нічого не втратиться.</div>' +
+      '<button class="cn-btn" type="button">☁ Увійти через Google</button>' +
+      '<button class="cn-x" type="button" title="Нагадати пізніше">×</button>';
+    document.body.appendChild(el);
+    el.querySelector('.cn-btn').onclick = () => { if (typeof cloudSignIn === 'function') cloudSignIn(); };
+    el.querySelector('.cn-x').onclick = () => {
+      try { localStorage.setItem('ht.cloudnag', String(Date.now())); } catch {}
+      el.hidden = true;
+    };
+  }
+  const authed = typeof cloudOn === 'function' && cloudOn();
+  const dismissed = +(localStorage.getItem('ht.cloudnag') || 0);
+  const coolDown = Date.now() - dismissed < 3 * 24 * 3600 * 1000;
+  el.hidden = !ACC.current || authed || coolDown || typeof SUPA_URL === 'string' && SUPA_URL.includes('YOUR-');
+}
+
 function render() {
   catLvCache = null;                    // рівні категорій — перерахувати на цьому рендері
   if (S.ui.tab === 'future') S.ui.tab = 'today';   // розділ видалений — відкат зі старих збережень
@@ -3412,6 +3438,7 @@ function render() {
   weekReviewAuto();
   maybeDayCal();
   demoAnim();
+  cloudNag();
 }
 
 /* анімований приклад у порожній таблиці — друкує справу, додає рядок, відмічаеться */
