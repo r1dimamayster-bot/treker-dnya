@@ -3561,3 +3561,18 @@ body.dark .day-chip input:checked + span{background:var(--lime);color:#1b2018;bo
   /* модалки: скрол коли контент не влазить — «Мої завдання» обрізались */
   .modal{overflow-y:auto;overscroll-behavior:contain}
 }
+
+/* ---------- v230: нормалізація контролів у модалках ---------- */
+@media(max-width:760px){
+  .modal select,.modal input[type=text],.modal input[type=number],.modal input[type=date],
+  .modal input[type=time],.modal input[type=password],.modal textarea{
+    width:100%;max-width:100%;box-sizing:border-box}
+  .modal input[type=range]{width:100%;max-width:100%;box-sizing:border-box;margin:0}
+  .modal .f-row,.modal .f-check,.modal .f-units,.modal .f-modes{max-width:100%;box-sizing:border-box}
+  .modal .f2-r,.modal .f2-l{min-width:0}
+  .modal img,.modal canvas{max-width:100%}
+  .modal table{max-width:100%}
+  .modal{overflow-x:hidden}
+}
+/* повзунки — кросбразерна нормалізація: однаковий вигляд скрізь */
+input[type=range].f-range{accent-color:var(--acc,#a8c530)}
