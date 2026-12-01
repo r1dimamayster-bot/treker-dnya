@@ -16,3 +16,6 @@
 ## Тести
 Chrome headless через PowerShell-скрипти (.ps1 писати write-tool, не heredoc — bash їсть $).
 Локальний сервер: python -m http.server 53315 на Windows-стороні (WSL-сервер Windows не бачить).
+
+## Python-патчі з JS-рядками
+При записі \n всередину JS-рядків через write-tool+python подвійне декодування: JSON \\n → python-файл \n → python інтерпретує як newline. Надійний спосіб: BS=chr(92); n=BS+"n" і конкатенація (див. інцидент hotfix v209 — зламаний синтаксис app.js потрапив на прод).
