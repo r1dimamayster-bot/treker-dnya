@@ -3662,3 +3662,16 @@ body{overflow-x:hidden}
   .top-row{max-width:100%}
   .hero-sub{font-size:11.5px;line-height:1.35}
 }
+
+/* ---------- v238: компактна дата на мобільному ---------- */
+.dp-wrap{position:relative;display:inline-flex;align-items:center}
+.dp-label{display:none}
+@media(max-width:760px){
+  .dp-wrap{width:76px;height:34px;flex:none}
+  .dp-wrap .date-in{position:absolute;inset:0;width:100%;height:100%;opacity:0;z-index:2;max-width:none;cursor:pointer}
+  .dp-wrap .dp-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:12.5px;font-weight:700;border:1.5px solid var(--line,#d4d8c8);border-radius:11px;
+    background:var(--card,#fff);color:inherit;pointer-events:none;white-space:nowrap}
+  .week-nav{flex-wrap:nowrap;gap:5px}
+  .week-nav .btn,.week-nav .nav-btn{flex:none}
+}
