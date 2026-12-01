@@ -807,6 +807,7 @@ function monthCalHtml(y, m) {
 function openWeekCal() {
   const mon = mondayOf(today()), end = addDays(mon, 6);
   const m = document.getElementById('modal');
+  m.classList.remove('accwide');
   m.classList.add('wide');
   m.innerHTML = `<h3>📅 Твій тиждень · ${mon.getDate()}.${pad(mon.getMonth() + 1)} – ${end.getDate()}.${pad(end.getMonth() + 1)}</h3>
     <div class="muted" style="margin:-6px 0 12px">% = продуктивність дня · клік по дню — деталі і планування</div>
@@ -932,7 +933,7 @@ function openTour(i) {
   _tourStep = i = Math.max(0, Math.min(TOUR.length - 1, i));
   const [ic, tt, tx, sel] = TOUR[i], last = i === TOUR.length - 1;
   const m = document.getElementById('modal');
-  m.classList.remove('wide');
+  m.classList.remove('wide', 'accwide');
   m.innerHTML = `<div class="tour-ico">${ic}</div>
     <div class="tour-ttl">${tt}</div>
     <div class="tour-txt">${tx}</div>
@@ -1432,6 +1433,7 @@ function weekGroups(items, maxW = WEEK_SHOW) {           // items: [{d:Date,...}
 function openStatCard(k) {
   const meta = statCardMeta(k);
   const mm = document.getElementById('modal');
+  mm.classList.remove('accwide');
   mm.classList.add('wide');
   const first = Object.keys(S.log).sort()[0] || fmtD(today());
   const allDays = [];
@@ -1505,6 +1507,7 @@ function openAchBonus() {
     </div>`;
   }).join('');
   const m = document.getElementById('modal');
+  m.classList.remove('accwide');
   m.classList.add('wide');
   m.innerHTML = `<h3>Бонусні відсотки · ${achBonus() >= 0 ? '+' : ''}${achBonus()}%</h3>
     <div class="muted" style="margin:-8px 0 12px">Кожне зароблене досягнення назавжди додає свій відсоток до % поточного місяця (для звання). Кожні ×10 повторів одного досягнення — +1 його базовий бонус (×10 → ×2, ×20 → ×3 …). Штрафи від антидосягнень сумарно не більші за −0.3%.</div>
@@ -1550,6 +1553,7 @@ function openWeekReview(monday) {
   const delta = (w.avg != null && w.pAvg != null) ? w.avg - w.pAvg : null;
   const units = Object.entries(w.units).map(([u, v]) => `${fmtNum(Math.round(v * 10) / 10)} ${u}`).join(' · ');
   const m = document.getElementById('modal');
+  m.classList.remove('accwide');
   m.classList.add('wide');
   m.innerHTML = `<h3>📊 Підсумок тижня · ${f(monday)}–${f(sun)}</h3>
     <div class="stat-row" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:14px">
@@ -1804,7 +1808,7 @@ function openPause() {
       title="${ds2.split('-').reverse().join('.')}${on ? ' — на паузі · клік знімає' : ' — клік ставить на паузу'}">${d}</span>`);
   }
   const m = document.getElementById('modal');
-  m.classList.remove('wide');
+  m.classList.remove('wide', 'accwide');
   m.innerHTML = `<h3>🏖 Відпустка / Хвороба</h3>
     <div class="muted" style="margin:-6px 0 12px">Дні паузи <b>не рахуються</b>: ні 0%, ні 100% — дня просто «не було». Серія 🔥 не рветься. <b>Клік по дню</b> ставить або знімає паузу.</div>
     <div class="pz-cal-head">
@@ -1859,6 +1863,7 @@ function openRankChart() {
   const total = series.reduce((a, s) => a + s.pts.length, 0);
   const rk = rankInfo();
   const m = document.getElementById('modal');
+  m.classList.remove('accwide');
   m.classList.add('wide');
   if (!total) {
     m.innerHTML = `<h3>Шлях до звання</h3>
@@ -1969,6 +1974,7 @@ function openTimeline() {
   }
   ev.sort((a, b) => a.t < b.t ? -1 : a.t > b.t ? 1 : 0);
   const m = document.getElementById('modal');
+  m.classList.remove('accwide');
   m.classList.add('wide');
   if (!ev.length) {
     m.innerHTML = `<h3>Хронологія</h3><div class="muted" style="padding:30px 0">поки порожньо — стартуй, і тут з'явиться твоя історія.</div>
@@ -2109,7 +2115,7 @@ function openAccEdit() {
   const p = ACC.accounts[ACC.current]?.profile || {};
   const n = Object.keys(S.log || {}).length;
   const m = document.getElementById('modal');
-  m.classList.remove('wide');
+  m.classList.remove('wide', 'accwide');
   const si = (typeof streakInfo === 'function') ? streakInfo() : { n: streakDays() };
   const rk = (typeof rankInfo === 'function') ? rankInfo() : null;
   const rcol = rk && typeof rankColor === 'function' ? rankColor(rk.idx) : '#a9c83a';
@@ -2118,6 +2124,7 @@ function openAccEdit() {
   const sd = accShareData();
   const meta = [p.bday ? 'нар. ' + p.bday.split('-').reverse().join('.') + accAge(p.bday) : '',
     n ? n + ' дн. історії' : ''].filter(Boolean).join(' · ');
+  m.classList.remove('accwide');
   m.classList.add('wide');
   m.classList.add('accwide');
   m.innerHTML = `<h3>Акаунт</h3>
@@ -2674,7 +2681,7 @@ function openDreamModal(id) {
   const d = S.dreams.find(x => x.id === id);
   if (!d) return;
   const m = document.getElementById('modal');
-  m.classList.remove('wide');
+  m.classList.remove('wide', 'accwide');
   m.innerHTML = `
     <h3>Редагувати мрію</h3>
     <div class="f-row"><label>Назва</label>
@@ -2786,7 +2793,7 @@ function openRateModal(dateStr, id, mode) {
     if (prevR !== null && prevD !== null) break;
   }
   const m = document.getElementById('modal');
-  m.classList.remove('wide');
+  m.classList.remove('wide', 'accwide');
   m.innerHTML = `
     <h3 style="font-size:15px;line-height:1.35">${esc(t.name)}</h3>
     <div class="muted" style="margin:-8px 0 8px">${mode === 'done' ? '✓ відмічаємо як виконано' : '✕ відмічаємо як не виконано'}</div>
@@ -2850,6 +2857,7 @@ function openTasksMgr() {
     </div>`;
   }).join('');
   const m = document.getElementById('modal');
+  m.classList.remove('accwide');
   m.classList.add('wide');
   m.innerHTML = `<h3>Мої завдання · ${S.tasks.length}</h3>
     <div class="tm-wrap">
@@ -2888,7 +2896,8 @@ function openModal(id) {
   const rep = t?.date ? 'once' : t?.mdays?.length ? 'month' : (t && t.days.length === 7 ? 'day' : 'week');
   const mdays = t?.mdays || [];
   const m = document.getElementById('modal');
-  m.classList.remove('wide');
+  m.classList.remove('wide', 'accwide');
+  m.classList.remove('accwide');
   m.classList.add('wide');
   m.innerHTML = `
     <h3>${t ? 'Редагувати завдання' : 'Нове завдання'}</h3>
@@ -3061,7 +3070,7 @@ function openTaskNote(dateStr, id) {
   if (!t) return;
   const e = entry(dateStr, id) || {};
   const m = document.getElementById('modal');
-  m.classList.remove('wide');
+  m.classList.remove('wide', 'accwide');
   m.innerHTML = `
     <h3 style="font-size:15px;line-height:1.35">${esc(t.name)}</h3>
     <div class="muted" style="margin:-8px 0 14px">${esc(dateStr)} · примітка до цього дня</div>
@@ -3089,7 +3098,7 @@ function saveTaskNote(dateStr, id) {
 
 function saveTask(id) {
   const m = document.getElementById('modal');
-  m.classList.remove('wide');
+  m.classList.remove('wide', 'accwide');
   const name = m.querySelector('#fName').value.trim();
   if (!name) { m.querySelector('#fName').focus(); return; }
   const rep = m.querySelector('#fRep')?.value || 'week';
@@ -3234,7 +3243,7 @@ function openQuickAdd(kind) {
           <input type="number" id="qaPrice" min="0" step="1"></div></div>`
   };
   const m = document.getElementById('modal');
-  m.classList.remove('wide');
+  m.classList.remove('wide', 'accwide');
   m.innerHTML = `<h3>Швидке додавання <span class="muted" style="font-size:12px;font-weight:500">· Ctrl+N</span></h3>
     <div class="qa-tabs">${QA_TABS.map(([k2, l]) =>
       `<button class="qa-tab ${k === k2 ? 'active' : ''}" data-action="qa-tab" data-k="${k2}">${l}</button>`).join('')}</div>
@@ -3843,7 +3852,7 @@ document.addEventListener('click', async e => {
     if (!t) return;
     pendingDel = t.id;
     const mm = document.getElementById('modal');
-    mm.classList.remove('wide');
+    mm.classList.remove('wide', 'accwide');
     mm.innerHTML = `<h3 style="font-size:15px">Видалити «${esc(t.name)}»?</h3>
       <div class="muted" style="margin-bottom:12px;font-size:12px">«Статистику зберегти» — завдання лишається сірим у минулих днях і в статистиці, але більше не планується.<br>«Видалити все» — стирається повністю разом з історією.</div>
       <div class="modal-actions" style="justify-content:space-between">
@@ -3895,7 +3904,7 @@ document.addEventListener('click', async e => {
       const mmss = `${String(Math.floor(lf / 60)).padStart(2, '0')}:${String(Math.floor(lf % 60)).padStart(2, '0')}`;
       const kind = t.mode === 'focus' ? `🍅 фокус, цикл ${t.cycle || 1}` : t.mode === 'break' ? '☕ перерва' : '⏱ таймер';
       const m = document.getElementById('modal');
-      m.classList.remove('wide');
+      m.classList.remove('wide', 'accwide');
       m.innerHTML = `<h3>${kind}</h3>
         <div style="text-align:center;padding:8px 0 4px">
           <div style="font-size:15px;font-weight:600;margin-bottom:4px">${esc(t.label || 'Таймер')}</div>
@@ -4057,7 +4066,7 @@ document.addEventListener('click', async e => {
   else if (a === 'dream-save') {
     const d = S.dreams.find(x => x.id === el.dataset.id);
     const m = document.getElementById('modal');
-  m.classList.remove('wide');
+  m.classList.remove('wide', 'accwide');
     if (d) {
       const title = m.querySelector('#dETitle').value.trim();
       if (title) d.title = title;
