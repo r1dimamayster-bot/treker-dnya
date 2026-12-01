@@ -514,9 +514,16 @@ function renderNav() {
   if (hr && !document.getElementById('syncBadge'))
     hr.insertAdjacentHTML('afterbegin', '<span class="sync-dot pend" id="syncBadge" hidden><i class="sdot"></i></span>');
   /* мобільна кнопка-меню: згортає всі іконки в один кружечок */
+  if (!window.navTglMenu) window.navTglMenu = () => {
+    const r = document.querySelector('.hero-rgt');
+    if (!r) return;
+    r.classList.toggle('open');
+    clearTimeout(window._navTglT);
+    if (r.classList.contains('open')) window._navTglT = setTimeout(() => r.classList.remove('open'), 5000);
+  };
   const ht = document.querySelector('.hero-top');
   if (ht && !document.getElementById('navTgl')) {
-    ht.insertAdjacentHTML('beforeend', '<button id="navTgl" title="меню" onclick="document.querySelector(\'.hero-rgt\').classList.toggle(\'open\')">☰</button>');
+    ht.insertAdjacentHTML('beforeend', '<button id="navTgl" title="меню" onclick="navTglMenu()">☰</button>');
   }
   if (hr && !document.getElementById('installBtn'))
     hr.insertAdjacentHTML('beforeend', '<button class="wbtn ico" id="installBtn" data-action="install-app" title="Ярлик на робочий стіл — швидкий доступ">🖥</button>');
