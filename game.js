@@ -248,10 +248,13 @@ function vQuotes() {
     <div class="card-h"><h3>💬 Цитати (${all.length}${customN ? ` · своїх ${customN}` : ''})</h3></div>
     <div class="qt-add">
       <input id="qAddTxt" class="t-in" style="flex:1" maxlength="300" placeholder="«Текст цитати» — Автор"
+        oninput="var c=document.getElementById('qAddCnt');if(c)c.textContent=this.value.length+'/300'"
         onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('qAddBtn').click();}">
       <button class="btn sm" id="qAddBtn" data-action="q-add">＋ Додати</button>
       <button class="btn ghost sm" data-action="q-reset" title="повернути базові цитати (свої лишаться)">↺ Базові</button>
+      <button class="btn danger sm" data-action="q-clear" title="видалити всі цитати — і базові, і свої">🗑 Очистити</button>
     </div>
+    <div class="muted" id="qAddCnt" style="font-size:10.5px;margin:-6px 2px 8px;text-align:right">0/300</div>
     <input class="t-in qt-search" placeholder="🔍 пошук цитати…" oninput="qFilter(this.value)">
     <div class="qt-list">${rows}</div>
   </section>`;
@@ -266,12 +269,18 @@ async function qAct(a, el) {
   const q = (S.game.q = S.game.q || {});
   if (a === 'q-add') {
     const inp = document.getElementById('qAddTxt');
-    const t = (inp && inp.value || '').trim();
+    const t = (inp && inp.value || '').trim().slice(0, 300);
     if (!t) return;
     (q.add = q.add || []).push(t);
     save(); render();
     setTimeout(() => { const n = document.querySelector('.qt-list'); if (n) n.scrollTop = n.scrollHeight; }, 30);
     return;
+  }
+  if (a === 'q-clear') {
+    if (!(await uiConfirm('Видалити ВСІ цитати — і базові, і свої? Список стане порожнім. Повернути базові можна кнопкою «↺ Базові».', { danger: true, ok: 'Видалити все', title: '💬 Цитати' }))) return;
+    for (const o of quotesAll()) if (o.id[0] === 'b') (q.del = q.del || {})[o.id] = 1;
+    q.add = []; q.fix = {};
+    save(); render(); return;
   }
   if (a === 'q-reset') {
     if (!(await uiConfirm('Повернути базові цитати? Вилучені відновляться, правки скинуться. Свої лишаться.', { ok: 'Повернути', title: '💬 Цитати' }))) return;
