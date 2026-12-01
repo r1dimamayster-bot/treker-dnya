@@ -394,7 +394,8 @@ body.z-dark footer{border-top-color:rgba(255,255,255,.09);color:#5c6850}
 }
 
 @media(max-width:860px){
-  .hero{grid-template-columns:1fr;padding:52px 0 40px;gap:36px}
+  .hero{grid-template-columns:1fr;padding:52px 22px 40px;gap:36px}
+  .nav-in{padding-left:22px;padding-right:22px}
   .feats{grid-template-columns:1fr}
   .steps{grid-template-columns:1fr}
   .auth-grid{grid-template-columns:1fr}
@@ -518,6 +519,29 @@ body.z-dark footer{border-top-color:rgba(255,255,255,.09);color:#5c6850}
 .sg-toast.gold .sgt-i{background:rgba(232,201,92,.14);border-color:rgba(232,201,92,.4)}
 .cf{position:fixed;width:8px;height:8px;z-index:99;pointer-events:none;border-radius:2px}
 @media(max-width:640px){#scrollGame{width:52px;height:52px}.sg-toast{right:80px;width:210px}}
+
+/* вузькі телефони — гармонійні відступи й розміри */
+@media(max-width:520px){
+  section{padding:46px 0}
+  .hero{padding-top:42px;padding-bottom:34px}
+  .hero h1{font-size:clamp(30px,9vw,38px)}
+  .hero p{font-size:15px;line-height:1.6}
+  .hero-cta .btn{width:100%;text-align:center;box-sizing:border-box}
+  .hero-note{font-size:11.5px;line-height:1.55}
+  .mock{transform:rotate(.6deg);padding:16px}
+  .mock-hint{display:none}
+  .mock-row{padding:10px 10px;gap:9px}
+  .mock-name{font-size:12px}
+  .mock-foot{gap:11px}
+  .mock-ring{width:54px;height:54px}
+  .mock-ring i{width:40px;height:40px;font-size:12px}
+  .mock-rank{font-size:11px}
+  .sec-sub{margin-bottom:28px;font-size:13.5px}
+  .sec-t{font-size:clamp(21px,6.4vw,27px)}
+  .step{padding:20px 18px 18px}
+  .auth-card{padding:18px 14px}
+  .btn{padding:12px 20px}
+}
 
 
 /* ---------- climb: липка секція зростання ---------- */
@@ -760,7 +784,7 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
 <script>
 /* автолікування кешу: версія sw.js не збігається — стираємо все й перезавантажуємо */
 (async () => {
-  const VER = 219;
+  const VER = 220;
   try {
     const txt = await fetch('sw.js?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
     const m = txt.match(/td-web-v(\d+)/);
@@ -1103,8 +1127,8 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
   </div>
 </footer>
 
-<script src="cloud.js?v=219"></script>
-<script src="packs.js?v=219"></script>
+<script src="cloud.js?v=220"></script>
+<script src="packs.js?v=220"></script>
 <script>
 /* ---------- морфинг теми при скролі: біла → салатова → темна ---------- */
 const ZONES = [                            // контрольні точки фону: [позиція f, колір]
