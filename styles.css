@@ -99,7 +99,7 @@ body{
 .hero-title{font-size:36px;font-weight:700;margin:0 0 2px;letter-spacing:-.02em}
 
 .hero-sub{font-size:13px;color:#aeb8a4}
-.pills{display:flex;gap:9px;align-items:center;flex-wrap:nowrap;flex:1;justify-content:center}
+.pills{display:flex;gap:8px;align-items:center;flex-wrap:nowrap;margin-right:6px}
 .pill{
   padding:10px 22px;border-radius:999px;border:none;cursor:pointer;
   background:rgba(255,255,255,.13);color:#dde5d6;font:600 15px/1 inherit;
@@ -1922,7 +1922,7 @@ body.dark .acc-side{background:linear-gradient(180deg,#23282d,#1e2327);border-co
 /* розділи-квадратики в хедері */
 .pills{align-items:stretch}
 .pills .pill{
-  width:46px;height:46px;padding:0;border-radius:50%;cursor:pointer;flex:none;
+  width:36px;height:36px;padding:0;border-radius:50%;cursor:pointer;flex:none;
   display:grid;place-items:center;
   border:1px solid rgba(255,255,255,.22);
   background:rgba(255,255,255,.1);color:#dde5d6;font:600 15px/1 inherit;font-family:inherit;
@@ -1930,12 +1930,13 @@ body.dark .acc-side{background:linear-gradient(180deg,#23282d,#1e2327);border-co
 }
 .pills .pill:hover{background:rgba(255,255,255,.24);transform:translateY(-2px)}
 .pills .pill.active{background:var(--lime);border-color:var(--lime);color:#171c12;box-shadow:0 3px 12px rgba(20,26,18,.4)}
-.pills .pill .pi{font-size:18px;line-height:1}
+.pills .pill .pi{font-size:15px;line-height:1;filter:grayscale(1) opacity(.85)}
 .pills .pill .lbl{display:none}
+.pills .pill.active .pi{filter:none}
 .pills .nav-sep{display:none}
 @media(max-width:880px){
   .pills{flex-wrap:wrap;justify-content:flex-start}
-  .pills .pill{width:40px;height:40px}
-  .pills .pill .pi{font-size:16px}
+  .pills .pill{width:32px;height:32px}
+  .pills .pill .pi{font-size:13px}
   .hero-main{flex-wrap:wrap}
 }
