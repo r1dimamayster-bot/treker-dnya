@@ -1694,7 +1694,7 @@ main{padding:16px 4px 6px}
 .check.fail-on{background:#b04030;border-color:#b04030;color:#fff}
 .check.tmr{border-color:#d5dccd;color:#8a927f;font-size:11px}
 .check.tmr:hover{border-color:#5b9bd5;color:#5b9bd5}
-.row-fail .task-name{color:#c05746;text-decoration:line-through;text-decoration-color:#e2b3aa}
+.row-fail .task-name{color:#c05746}
 .t-item.failed .t-dot{background:#b04030;box-shadow:0 0 0 1.5px #b04030}
 .status-pill{display:inline-block;padding:4px 12px;border-radius:999px;font-size:11.5px;font-weight:600;
   background:#f0f2ea;color:var(--muted)}
@@ -3576,3 +3576,11 @@ body.dark .day-chip input:checked + span{background:var(--lime);color:#1b2018;bo
 }
 /* повзунки — кросбразерна нормалізація: однаковий вигляд скрізь */
 input[type=range].f-range{accent-color:var(--acc,#a8c530)}
+
+/* ---------- v231: статистика дня — єдине вирівнювання на всіх ширинах ---------- */
+.progress-wrap .stat-row{display:flex;flex-direction:column;gap:9px;width:auto;flex:1;min-width:0}
+.progress-wrap .s-item{display:flex;align-items:baseline;gap:10px;white-space:nowrap}
+.progress-wrap .s-item .s-num{font-size:18px;font-weight:800;min-width:86px;text-align:right;font-variant-numeric:tabular-nums;flex:none}
+.progress-wrap .s-item .s-cap{font-size:11.5px;color:var(--muted);white-space:normal;line-height:1.25}
+/* закреслення проваленого — тільки на тексті назви, чіпи чисті */
+.row-fail .nm-text{text-decoration:line-through;text-decoration-color:#e2b3aa}
