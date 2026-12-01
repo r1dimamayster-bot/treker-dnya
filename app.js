@@ -635,8 +635,7 @@ function vToday() {
         <span class="check x ${fail ? 'fail-on' : ''}${futDay ? ' fut' : ''}" data-action="fail" data-date="${ds}" data-id="${t.id}" title="${futDay ? 'день ще не настав' : 'не виконано'}">✕</span>
         <span class="check tmr" data-action="timer-start" data-id="${t.id}" title="таймер / помодоро під задачу">⏱</span>
       </div></td>
-      <td class="task-name"><span class="nm-click" data-action="note-open" data-date="${ds}" data-id="${t.id}"
-        title="відкрити примітку">${(t.prio || 3) !== 3 ? `<i class="p-chip p${t.prio || 3}" title="${PRION[t.prio || 3]} пріоритет">${t.prio || 3}</i>` : ''}<span class="nm-text">${esc(t.name)}</span>${dl ? `<i class="dl-chip" title="пов'язано з мрією «${esc(dl.title)}» — виконання дає +10% ваги">🔗 мрія</i>` : ''}${isQ ? '<i class="q-chip" title="квест дня — виконання дає ×2 бали">⚔ квест ×2</i>' : ''}${e?.note ? '<i class="note-ind">🗒</i>' : ''}${t.time ? ` <i class="tm-chip">${t.time}</i>` : ''}${t.est ? ` <i class="est-chip">~${fmtDur(t.est)}</i>` : ''}${missed ? ' <i class="miss-chip">пропущено</i>' : ''}${t.until ? ' <i class="miss-chip" title="архівне — більше не планується">архів</i>' : ''}${e?.done && (!e.rating || !e.diff) ? ` <i class="warn-chip" title="немає ${!e.rating ? 'оцінки' : ''}${!e.rating && !e.diff ? ' і ' : ''}${!e.diff ? 'складності' : ''} — натисни ✓ і дозаповни">!</i>` : ''}${fr >= 3 ? ` <i class="warn-chip" title="✕ провалено ${fr} разів поспіль — зверни увагу">⚠</i>` : ''}${tsk >= 2 ? ` <i class="st-chip" title="серія: ${tsk} запланованих днів поспіль виконано">🔥${tsk}</i>` : ''}</span></td>
+      <td class="task-name"><span class="nm-click" data-action="task-menu" data-date="${ds}" data-id="${t.id}">${(t.prio || 3) !== 3 ? `<i class="p-chip p${t.prio || 3}" title="${PRION[t.prio || 3]} пріоритет">${t.prio || 3}</i>` : ''}<span class="nm-text">${esc(t.name)}</span>${dl ? `<i class="dl-chip" title="пов'язано з мрією «${esc(dl.title)}» — виконання дає +10% ваги">🔗 мрія</i>` : ''}${isQ ? '<i class="q-chip" title="квест дня — виконання дає ×2 бали">⚔ квест ×2</i>' : ''}${e?.note ? '<i class="note-ind">🗒</i>' : ''}${t.time ? ` <i class="tm-chip">${t.time}</i>` : ''}${t.est ? ` <i class="est-chip">~${fmtDur(t.est)}</i>` : ''}${missed ? ' <i class="miss-chip">пропущено</i>' : ''}${t.until ? ' <i class="miss-chip" title="архівне — більше не планується">архів</i>' : ''}${e?.done && (!e.rating || !e.diff) ? ` <i class="warn-chip" title="немає ${!e.rating ? 'оцінки' : ''}${!e.rating && !e.diff ? ' і ' : ''}${!e.diff ? 'складності' : ''} — натисни ✓ і дозаповни">!</i>` : ''}${fr >= 3 ? ` <i class="warn-chip" title="✕ провалено ${fr} разів поспіль — зверни увагу">⚠</i>` : ''}${tsk >= 2 ? ` <i class="st-chip" title="серія: ${tsk} запланованих днів поспіль виконано">🔥${tsk}</i>` : ''}</span></td>
       <td><span class="cat-chip" style="${catStyle(t.cat)}">${CATS[t.cat]?.n || 'Інше'}</span><i class="clvl" title="рівень категорії · ${fmtNum(cl.xp)} XP">р${cl.lvl}</i></td>
       <td>${done ? (() => { const r = e.rating || 10, tm = t.w * 10 + (t.prio || 3) * 10, earned = tm * r / 10 * (dl ? 1.1 : 1) * (isQ ? 2 : 1);
             const bonus = (sc.bmap && sc.bmap[t.id]) || 0;
@@ -3085,8 +3084,7 @@ function openTaskSheet(ds, id) {
     <div class="tsheet-btns">
       <button class="tsheet-btn ok${done ? ' on' : ''}" data-action="toggle" data-date="${ds}" data-id="${id}">✓<span>Виконано</span></button>
       <button class="tsheet-btn no${fail ? ' on' : ''}" data-action="fail" data-date="${ds}" data-id="${id}">✕<span>Не виконано</span></button>
-      <button class="tsheet-btn" data-action="timer-start" data-id="${id}">⏱<span>Таймер</span></button>
-      <button class="tsheet-btn" data-action="note-open" data-date="${ds}" data-id="${id}">🗒<span>Примітки</span></button>
+      <button class="tsheet-btn wide" data-action="timer-start" data-id="${id}">⏱<span>Таймер</span></button>
     </div>
     <button class="tsheet-close">Скасувати</button>
   </div>`;
@@ -3762,10 +3760,9 @@ document.addEventListener('click', async e => {
   else if (a === 'day-prev') { S.ui.dayOffset = Math.max(-backLimit(), (S.ui.dayOffset || 0) - 1); render(); }
   else if (a === 'day-next') { S.ui.dayOffset++; render(); }
   else if (a === 'day-now') { S.ui.dayOffset = 0; render(); }
-  else if (a === 'note-open') {
-    const mob = matchMedia('(max-width:760px)').matches;
-    if (mob && !el.closest('.tsheet')) openTaskSheet(el.dataset.date, el.dataset.id);
-    else { closeTaskSheet(); openTaskNote(el.dataset.date, el.dataset.id); }
+  else if (a === 'note-open') openTaskNote(el.dataset.date, el.dataset.id);
+  else if (a === 'task-menu') {
+    if (matchMedia('(max-width:760px)').matches) openTaskSheet(el.dataset.date, el.dataset.id);
   }
   else if (a === 'note-save') saveTaskNote(el.dataset.date, el.dataset.id);
   else if (a === 'note-clear') {

@@ -3619,3 +3619,6 @@ body.web .wctl{display:none}
   .grid-today .task-table td:nth-child(5){white-space:nowrap;text-align:right;padding-right:4px}
   .grid-today .w-badge{font-size:12px}
 }
+
+/* v234: таймер у шторці на всю ширину */
+.tsheet-btn.wide{grid-column:1/-1;flex-direction:row;justify-content:center;gap:10px;font-size:19px;padding:13px 8px}
