@@ -2229,9 +2229,6 @@ function openAccEdit() {
       </div>
       </div>
     </div>
-    <div class="modal-actions">
-      <button class="btn ghost" data-action="close-modal">Закрити</button>
-    </div>
     </div>
     <div class="acc-side">
       <div class="acc-bh">📸 Поділись</div>
@@ -2253,6 +2250,9 @@ function openAccEdit() {
         <div class="shc-foot">🌱 Трекер дня</div>
       </div>
       <button class="btn ghost sm" data-action="acc-share" style="width:100%;justify-content:center;margin-top:10px">📤 Поширити прогрес</button>
+    </div>
+    <div class="modal-actions" style="grid-column:1/-1">
+      <button class="btn ghost" data-action="close-modal">Закрити</button>
     </div>
    </div>`;
   document.getElementById('modalBackdrop').hidden = false;

@@ -3515,3 +3515,13 @@ body.dark .day-chip input:checked + span{background:var(--lime);color:#1b2018;bo
   .cell-btns{align-items:center}
   td.task-name{line-height:1.3}
 }
+
+/* тур на мобільному — компактна шторка знизу, контент видно */
+@media(max-width:760px){
+  .modal-backdrop.turing,.modal-backdrop.touring{align-items:flex-end !important;padding:0 8px 10px !important}
+  .modal-backdrop.touring .modal{width:100% !important;max-height:46vh;overflow-y:auto;padding:14px 16px !important;margin:0}
+  .modal-backdrop.touring .tour-txt{min-height:0;font-size:12px}
+  .modal-backdrop.touring .tour-ico{font-size:28px;margin:0}
+  .modal-backdrop.touring .tour-ttl{font-size:16px;margin-bottom:6px}
+  .modal-backdrop.touring .tour-dots{margin:8px 0 2px}
+}
