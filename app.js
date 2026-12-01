@@ -2095,7 +2095,7 @@ async function accSharePng() {
   x.fillStyle = '#d5f24e'; x.font = '800 44px system-ui, sans-serif';
   x.fillText('🌱 Трекер дня', 540, 1720);
   x.fillStyle = '#8a947f'; x.font = '500 30px system-ui, sans-serif';
-  x.fillText('r1dimamayster-bot.github.io/treker-dnya', 540, 1775);
+  x.fillText('treker.pp.ua', 540, 1775);
   // завантаження
   const a = document.createElement('a');
   a.download = 'treker-dnya-story.png';
