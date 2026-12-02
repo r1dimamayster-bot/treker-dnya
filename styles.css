@@ -3011,6 +3011,10 @@ body.sand .check.on{background:var(--dark);border-color:var(--dark);color:var(--
   .hero{border-radius:20px;padding:16px 14px 12px}
   .hero-title{font-size:26px;margin-top:14px}
   .hero-sub{font-size:12px}
+  .hero-tt{flex:1 1 auto;min-width:0;padding-bottom:4px}
+  .hero-main{gap:12px}
+  .hero-title{font-size:26px;overflow-wrap:break-word}
+  .hero-sub{overflow-wrap:break-word}
   /* вкладки — горизонтальний скрол без переносу */
   .pills{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;margin-top:12px;
     scrollbar-width:none;-webkit-overflow-scrolling:touch}
