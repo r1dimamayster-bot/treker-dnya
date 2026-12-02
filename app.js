@@ -3003,17 +3003,14 @@ function openModal(id) {
             <input type="time" id="fTime" class="t-in" value="${t?.time || ''}"></div>
         </div>
         <div class="f-sec">2 · Бали</div>
-        <div class="f-row"><label>Вага завдання: <span class="w-out" id="fWv">${t ? t.w : 5}</span> / 10 <span class="f-info" title="Наскільки велика це справа. Дрібна (полити квіти, винести сміття) — 1–3 · звичайна — 4–6 · велика (тренування, генеральне прибирання) — 7–10. Більша вага = більше відсотків у підсумку дня">i</span></label>
+        <div class="f-row"><label>Важкість: <span class="w-out" id="fWv">${t ? t.w : 5}</span> / 10 <span class="f-info" title="Наскільки велика це справа. Дрібна (полити квіти, винести сміття) — 1–3 · звичайна — 4–6 · велика (тренування, генеральне прибирання) — 7–10. Більша вага = більше відсотків у підсумку дня">i</span></label>
           <div class="w-range-row"><input type="range" class="f-range" id="fW" min="1" max="10" step="1" value="${t ? t.w : 5}"></div>
         </div>
         <div class="f-row"><label>Пріоритет: <b id="fPv">${t?.prio || 3} — ${['низький', 'середній', 'важливий', 'дуже важливий', 'критичний'][(t?.prio || 3) - 1]}</b> <span class="f-info" title="Наскільки терміново. 1 — можна коли-завгодно · 3 — звичайне · 5 — критичне, не можна пропускати. Кожен рівень додає +10% до максимуму балів: вага × 10 + пріоритет × 10">i</span></label>
           <input type="range" class="f-range" id="fPrio" min="1" max="5" step="1" value="${t?.prio || 3}">
         </div>
-        <div class="f-sec">3 · Складність</div>
-        <div class="f-row"><label>Типова складність: <span class="w-out" id="fD0v">${t?.diff0 || 5}</span> / 10 <span class="f-info" title="Наскільки важко дається особисто тобі. На бали не впливає — потрібна для чесної статистики графіків. Підставляється в оцінку виконання, де її завжди можна змінити">i</span></label>
-          <div class="w-range-row"><input type="range" class="f-range" id="fD0" min="1" max="10" step="1" value="${t?.diff0 || 5}"></div>
-        </div>
-        <div class="f-sec">4 · Кількість <span class="f-opt">— необов'язково</span></div>
+        <input type="hidden" id="fD0" value="${t?.diff0 || 5}"><span id="fD0v" hidden>${t?.diff0 || 5}</span>
+        <div class="f-sec">3 · Кількість <span class="f-opt">— необов'язково</span></div>
         <div class="f-row"><label class="f-check"><input type="checkbox" id="fHasM" ${t?.metric ? 'checked' : ''}> Рахувати кількість (сторінки, км, грн…)</label>
           <div id="fMbox" class="f-mbox" style="${t?.metric ? '' : 'display:none'}">
             <label class="f-sublabel">Чим вимірюємо</label>

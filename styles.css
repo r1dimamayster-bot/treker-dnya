@@ -3046,7 +3046,8 @@ body.sand .check.on{background:var(--dark);border-color:var(--dark);color:var(--
   .aw-grid{grid-template-columns:repeat(2,1fr)}
   .g-achgrid{grid-template-columns:repeat(2,1fr)}
   
-  .modal{border-radius:20px;padding:16px;max-height:92vh}
+  .modal{border-radius:20px;padding:16px;max-height:92vh;width:100%!important;max-width:100%;margin:0}
+  .modal-backdrop{padding:10px}
   .modal-backdrop{padding:8px}
   .modal h3{font-size:16px}
   .dc-week{gap:6px}
