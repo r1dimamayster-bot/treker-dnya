@@ -2922,12 +2922,12 @@ function taskRowsHTML() {
       <span class="cat-chip" style="${catStyle(t.cat)}">${CATS[t.cat]?.n || 'Інше'}</span>
       <div class="grow">
         <div class="task-name">${esc(t.name)}${dreamOfTask(t.id) ? ' <i class="dl-chip" title="пов\'язано з мрією">🔗 мрія</i>' : ''}${t.until ? ' <i class="miss-chip">архів</i>' : ''}</div>
-        <div class="t-sub">${daysLabel(t)} · вага ${t.w}/10${t.date && t.date < ds0 ? ` · завершилось ${t.date.slice(8, 10)}.${t.date.slice(5, 7)}` : ''}${t.from ? ` · з ${t.from.split('-').reverse().join('.')}` : ''}${t.until ? ` · архів з ${t.until.split('-').reverse().join('.')}` : ''}${t.metric
-          ? ` · метрика: ${esc(t.metric.unit)}${t.metric.conv?.type === 'fuel' ? ' (км → л → грн)' : t.metric.conv?.type === 'coef' ? ' (× коеф.)' : ''}`
+        <div class="t-sub">${daysLabel(t)} · ${t.w}/10${t.date && t.date < ds0 ? ` · завершилось ${t.date.slice(8, 10)}.${t.date.slice(5, 7)}` : ''}${t.from ? ` · з ${t.from.split('-').reverse().join('.')}` : ''}${t.until ? ` · архів з ${t.until.split('-').reverse().join('.')}` : ''}${t.metric
+          ? ` · ${esc(t.metric.unit)}${t.metric.conv?.type === 'fuel' ? ' → грн' : t.metric.conv?.type === 'coef' ? ' ×коеф' : ''}`
           : ''}</div>
       </div>
       ${t.until ? `<button class="btn ghost sm" data-action="task-restore" data-id="${t.id}" title="повернути в план">♻</button>` : ''}
-      <button class="btn ghost sm" data-action="edit" data-id="${t.id}">Змінити</button>
+      <button class="btn ghost sm" data-action="edit" data-id="${t.id}" title="змінити">✎</button>
       <button class="btn danger sm" data-action="del" data-id="${t.id}">✕</button>
     </div>`).join('');
 }

@@ -2819,6 +2819,16 @@ body.dark .pz-d.on{background:#4a3f1e;border-color:#a08434;color:#f0d98a}
   .tm-cats{flex:none;width:auto;border-left:none;border-top:1px solid var(--line);padding:12px 0 0}
   .cat-row{grid-template-columns:110px 1fr 48px}
   .cat-row .cat-w{display:none}
+  /* рядок завдання: назва+мета на всю ширину першим рядком, стрілки/категорія/кнопки — другим */
+  .tm-tasks .manage-row{flex-wrap:wrap;gap:6px 8px;padding:12px 2px}
+  .tm-tasks .manage-row .grip{display:none}                 /* на тачі drag не працює — лишаються стрілки */
+  .tm-tasks .manage-row .grow{flex:1 1 100%;order:-1}
+  .tm-tasks .manage-row .task-name{font-size:15px;line-height:1.3}
+  .tm-tasks .manage-row .t-sub{font-size:11px}
+  .tm-tasks .manage-row .mv{display:inline-flex;flex-direction:row;gap:3px}
+  .tm-tasks .manage-row .mv-btn{width:32px;height:32px;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+  .tm-tasks .manage-row .btn.sm{min-width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center}
+  .tm-tasks .manage-row .cat-chip{margin-left:auto}
 }
 
 /* ---------- привітання дня · звички · швидка справа · шаблони ---------- */
