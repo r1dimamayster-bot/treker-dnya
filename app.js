@@ -1779,7 +1779,7 @@ function heatmapSVG(y) {
 
 function vCal() {
   const now = new Date(), cy = now.getFullYear(), cm = now.getMonth();
-  const view = S.ui.calView || 'week';
+  const view = S.ui.calView || 'month';
   const seg = `<div class="chip-row cal-seg">${[['week', 'Тиждень'], ['month', 'Місяць'], ['year', 'Рік']]
     .map(([k, l]) => `<button class="chip${view === k ? ' sel' : ''}" data-action="cal-view" data-v="${k}">${l}</button>`).join('')}</div>`;
   if (view === 'week') {

@@ -1019,8 +1019,9 @@ function vHero() {
     <div class="card-label">Продуктивність · % за день · 14 днів</div>
     ${sparkHasData ? '' : emptyVeil('📈', 'Це графік твоєї продуктивності: кожен стовпчик — % одного дня. Виконай сьогоднішні завдання — і завтра тут зʼявиться перший результат.')}
     ${xpSpark(g)}
-    <div class="g-spark-foot"><span>висота = % дня · середнє ${g.avgPct}%</span>
-      <span class="g-lg"><i style="background:#a9c83a"></i>≥80 <i style="background:#d5b24e"></i>55+ <i style="background:#e8963c"></i>35+ <i style="background:#c05746"></i>&lt;35 <i></i>без завдань</span></div>
+    <div class="g-spark-foot"><span></span><details class="g-lg-pop"><summary title="пояснення графіка">i</summary>
+      <div class="g-lg-drop">висота стовпчика = % дня · середнє <b>${g.avgPct}%</b><br>
+      <i style="background:#a9c83a"></i>≥80 зелений &nbsp;<i style="background:#d5b24e"></i>55+ жовтий &nbsp;<i style="background:#e8963c"></i>35+ оранжевий &nbsp;<i style="background:#c05746"></i>&lt;35 червоний &nbsp;<i></i>без завдань</div></details></div>
   </div>`;
 
   /* форма за 14 днів: кожен день = середнє продуктивності за 3 дні до нього включно */
@@ -1047,8 +1048,9 @@ function vHero() {
     <div class="g-spark">${fpts.map(p =>
       `<i style="height:${Math.max(4, p.v ?? 4)}%;${p.v == null ? 'opacity:.3' : `background:${FORM_COL(p.v)}`}" title="${sparkDay(p.ds)} — ${p.v == null ? 'без даних' : p.v + ' · ' + FORM_LBL(p.v)}"></i>`).join('')}<em class="g-spark-line" style="bottom:80%" title="ціль: ≥80"></em></div>
     ${sparkXRow(fpts)}
-    <div class="g-spark-foot"><span class="g-lg"><i style="background:#a9c83a"></i>≥80 пік <i style="background:#d5b24e"></i>55+ стабільна <i style="background:#e8963c"></i>35+ просідає <i style="background:#c05746"></i>&lt;35 відновлення <i></i>без даних</span>
-      <span>висота = середній % за 3 дні</span></div>
+    <div class="g-spark-foot"><span></span><details class="g-lg-pop"><summary title="пояснення графіка">i</summary>
+      <div class="g-lg-drop">висота = середній % за 3 дні<br>
+      <i style="background:#a9c83a"></i>≥80 пік &nbsp;<i style="background:#d5b24e"></i>55+ стабільна &nbsp;<i style="background:#e8963c"></i>35+ просідає &nbsp;<i style="background:#c05746"></i>&lt;35 відновлення &nbsp;<i></i>без даних</div></details></div>
   </div>`;
 
   return `
