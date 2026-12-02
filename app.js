@@ -927,6 +927,7 @@ function tourModalPos(r) {
     top = innerHeight - mh - M;
   }
   m.style.position = 'fixed';
+  m.style.width = mw + 'px';   /* без явної ширини модалка лишалась min(480px,100%) — ширшою за розрахунок, вилазила за край і створювала горизонтальний скрол всієї апки */
   m.style.left = left + 'px'; m.style.top = Math.max(M, top) + 'px'; m.style.margin = '0';
 }
 let _tourEl = null;
@@ -969,7 +970,7 @@ function tourEnd() {
   document.querySelectorAll('.tour-spot').forEach(e => e.remove());
   document.getElementById('modalBackdrop').classList.remove('touring');
   const m = document.getElementById('modal');
-  if (m) m.style.position = m.style.left = m.style.top = m.style.margin = '';
+  if (m) m.style.position = m.style.left = m.style.top = m.style.margin = m.style.width = '';
 }
 /* будь-яке закриття модалки (клік по бекдропу, інша модалка тощо) — прибирає підсвітку туру */
 new MutationObserver(() => {
