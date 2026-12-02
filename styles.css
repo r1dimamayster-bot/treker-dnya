@@ -3086,7 +3086,10 @@ body.sand .check.on{background:var(--dark);border-color:var(--dark);color:var(--
   .dc-day{padding:8px 2px 6px}
   .dc-num{font-size:13px}
   .hero-title{font-size:22px}
-  .act-split{grid-template-columns:1fr}
+  .act-split{grid-template-columns:1fr 1.5fr;gap:9px}
+  .act-split .add-wrap{order:2}
+  .act-split>.btn.ghost.act-btn{order:1}
+  .act-split .act-btn{padding:11px 6px;font-size:18px;border-radius:15px}
 }
 @media(max-width:760px){
   .alarm{padding:22px 18px}
