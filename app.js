@@ -2878,20 +2878,6 @@ function qSlide(inp, k) {                                  // перетягув
   const lbl = document.getElementById(k === 'd' ? 'diffLbl' : 'rateLbl');
   if (num) { num.textContent = v; num.style.color = qHsl(v); }
   if (lbl) { lbl.textContent = (k === 'd' ? diffLabel : rateLabel)(v); lbl.style.color = qHsl(v); }
-  if (k === 'd') { inp.dataset.t = '1'; return; }          // важкість обрана вручну — авто не чіпає
-  if (v <= 5) {                                            // оцінка ≤5 → важкість авто: 1→10 … 5→5
-    const dSl = document.getElementById('diffSl');
-    if (dSl && !dSl.dataset.t) {
-      const dv = Math.round(10 - (v - 1) * 1.25);
-      dSl.value = dv;
-      if (pendingRate) pendingRate.d = dv;
-      const dsl = dSl.closest('.qslide');
-      if (dsl) dsl.style.setProperty('--v', dv);
-      const dn = document.getElementById('diffNum'), dl = document.getElementById('diffLbl');
-      if (dn) { dn.textContent = dv; dn.style.color = qHsl(dv); }
-      if (dl) { dl.textContent = diffLabel(dv); dl.style.color = qHsl(dv); }
-    }
-  }
 }
 const mCeil = v => {                                       // «кругла» межа шкали метрики (×1.5 від значення)
   const steps = [5, 10, 20, 25, 50, 75, 100, 150, 200, 300, 500, 1000];
@@ -2923,7 +2909,7 @@ function openRateModal(dateStr, id, mode) {
   const t = S.tasks.find(x => x.id === id);
   if (!t || lockedDay(dateStr)) return;
   const e = entry(dateStr, id) || {};
-  pendingRate = { date: dateStr, id, mode, v: e.rating || (mode === 'fail' ? 1 : null), d: e.diff || (mode === 'fail' ? 10 : null) };
+  pendingRate = { date: dateStr, id, mode, v: e.rating || (mode === 'fail' ? 1 : null), d: e.diff || 7 };
   let prevR = null, prevD = null;
   for (const ds of Object.keys(S.log).sort().reverse()) {
     if (ds >= dateStr) continue;
@@ -2941,8 +2927,8 @@ function openRateModal(dateStr, id, mode) {
     ${slideRow('v', pendingRate.v ?? (prevR ?? t.w), prevR ?? t.w)}
     <div class="muted" style="margin-top:2px"><span id="rateLbl">${pendingRate.v ? rateLabel(pendingRate.v) : '<i style="color:#c05746;font-style:normal">не обрано</i>'}</span></div>
     <div class="rlab" style="margin-top:12px">Складність виконання <span class="muted" style="font-weight:400;font-size:11px">— на бали не впливає, тільки статистика</span></div>
-    ${slideRow('d', pendingRate.d ?? (prevD ?? t.diff0 ?? t.w), prevD ?? t.diff0 ?? t.w)}
-    <div class="muted" style="margin-top:2px"><span id="diffLbl">${pendingRate.d ? diffLabel(pendingRate.d) : '<i style="color:#c05746;font-style:normal">не обрано — горітиме червоним у списку</i>'}</span></div>
+    ${slideRow('d', pendingRate.d, prevD ?? t.diff0)}
+    <div class="muted" style="margin-top:2px"><span id="diffLbl">${diffLabel(pendingRate.d)}</span></div>
     ${t.metric && mode === 'done' ? (() => {
       const mu = t.metric.unit || '';
       const cur = e.value != null ? +e.value : 0;
@@ -2956,7 +2942,7 @@ function openRateModal(dateStr, id, mode) {
       <div class="qs-scale"><span>0</span><span id="mMaxLbl">${mMax} ${esc(mu)}</span></div>
     </div>`;
     })() : ''}
-    <div class="modal-actions">
+    <div class="modal-actions rate-actions">
       <button class="btn ghost" data-action="close-modal">Скасувати</button>
       <button class="btn ghost" data-action="rate-skip" title="оцінка 5 · важкість 5">Без оцінки</button>
       <button class="btn" data-action="rate-ok">${mode === 'done' ? '✓ Виконано' : '✕ Не виконано'}</button>
