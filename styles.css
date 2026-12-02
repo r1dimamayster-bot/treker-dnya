@@ -3067,6 +3067,12 @@ body.sand .check.on{background:var(--dark);border-color:var(--dark);color:var(--
 @media(max-width:760px){
   .alarm{padding:22px 18px}
   .week-nav .date-in{max-width:132px;font-size:12px}
+  .card-head .week-nav{gap:7px}
+  .card-head .week-nav .nav-btn,.card-head .week-nav .btn.sm{
+    min-width:42px;height:42px;font-size:17px;border-radius:13px;padding:0;
+    display:inline-flex;align-items:center;justify-content:center}
+  .card-head .week-nav .dp-wrap{height:42px;display:inline-flex;align-items:center}
+  .card-head .week-nav .dp-label{padding:10px 13px;font-size:13px}
   .wctl{top:6px;right:6px}
   .hero-rgt .wbtn.ico{width:32px;height:32px;font-size:13px}
 }
