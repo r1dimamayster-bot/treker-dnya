@@ -746,8 +746,8 @@ function vToday() {
     <div class="card card-tasks">
       <div class="card-head"><h3>Завдання · ${relDay(sel)}${_paused(ds) ? ' <i class="pz-tag">⏸ пауза</i>' : ''}</h3>
         <div class="week-nav">
-          <button class="btn ghost sm${_paused(ds) ? ' on' : ''}" data-action="pause" title="відпустка / хвороба — день не рахується">⏸</button>
-          <button class="btn ghost sm${hideDone ? ' on' : ''}" data-action="hide-done" title="${hideDone ? 'показати виконані' : 'сховати виконані'}">👁</button>
+          <button class="btn ghost sm${_paused(ds) ? ' on' : ''}" data-action="pause" title="відпустка / хвороба — день не рахується">⏸︎</button>
+          <button class="btn ghost sm${hideDone ? ' on' : ''}" data-action="hide-done" title="${hideDone ? 'показати виконані' : 'сховати виконані'}">👁︎</button>
           <button class="nav-btn" data-action="day-prev" title="${(S.ui.dayOffset || 0) <= -backLimit() ? 'дальше — початок гри' : 'попередній день'}" ${(S.ui.dayOffset || 0) <= -backLimit() ? 'disabled style="opacity:.35;cursor:default"' : ''}>‹</button>
           <span class="dp-wrap"><input type="date" class="date-in" id="dayPicker" value="${ds}" min="${fmtD(addDays(today(), -backLimit()))}"><span class="dp-label">${+ds.slice(8)} ${MONTHS_S[+ds.slice(5, 7) - 1].toLowerCase()}.</span></span>
           <button class="btn ghost sm" data-action="day-now" title="повернутись на сьогодні">◎</button>
