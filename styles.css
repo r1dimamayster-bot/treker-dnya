@@ -3070,6 +3070,16 @@ body.sand .check.on{background:var(--dark);border-color:var(--dark);color:var(--
   .wctl{top:6px;right:6px}
   .hero-rgt .wbtn.ico{width:32px;height:32px;font-size:13px}
 }
+/* мобільна розкладка дня: завдання першими, продуктивність нижче */
+@media(max-width:760px){
+  .grid-today{display:flex;flex-direction:column}
+  .grid-today .today-col{display:contents}      /* колонка розчиняється — діти сортуються разом з картками */
+  .grid-today .act-split{order:1}
+  .grid-today .card-tasks{order:2}
+  .grid-today .card-prod{order:3}
+  .grid-today .card-prod .card-label{text-align:center}
+}
+
 /* мобільна «Продуктивність дня»: кільце по центру, статистика — повноширинні рядки-специфікації.
    Однаково пропорційно на будь-якій ширині телефона — нічого не тиснеться і не переноситься */
 @media(max-width:760px){

@@ -728,7 +728,7 @@ function vToday() {
         </div>
         <button class="btn ghost act-btn" data-action="tmgr-open" title="Мої завдання — керування">📋</button>
       </div>
-      <div class="card">
+      <div class="card card-prod">
         <div class="card-label">Продуктивність дня</div>
       <div class="progress-wrap">
         ${ringSVG(Math.min(100, sc.pct))}
@@ -743,7 +743,7 @@ function vToday() {
       </div>
     </div>
     </div>
-    <div class="card">
+    <div class="card card-tasks">
       <div class="card-head"><h3>Завдання · ${relDay(sel)}${_paused(ds) ? ' <i class="pz-tag">⏸ пауза</i>' : ''}</h3>
         <div class="week-nav">
           <button class="btn ghost sm${_paused(ds) ? ' on' : ''}" data-action="pause" title="відпустка / хвороба — день не рахується">⏸</button>
