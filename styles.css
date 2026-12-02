@@ -3506,18 +3506,15 @@ body.dark .day-chip input:checked + span{background:var(--lime);color:#1b2018;bo
     padding:13px 10px;box-shadow:0 18px 44px rgba(0,0,0,.5);
     max-height:70vh;overflow-y:auto;overflow-x:hidden}
   .hero-rgt.open .pills{flex-direction:column;gap:9px;overflow:visible;margin:0;padding:0}
-  /* продуктивність дня — рівні рядки */
-  .grid-today .progress-wrap{flex-direction:row;gap:14px;align-items:center}
-  .grid-today .ring{width:104px;height:104px}
-  .ring .ring-val b{font-size:23px}
-  .stat-row{gap:9px;flex:1}
-  .stat-row .s-item{display:flex;align-items:baseline;gap:9px}
-  .stat-row .s-item .s-num{font-size:17px;min-width:76px;text-align:right}
-  .stat-row .s-item .s-cap{font-size:11px}
   /* таблиця завдань — вертикальне центрування */
   .task-table td{padding-top:8px;padding-bottom:8px}
   .cell-btns{align-items:center}
   td.task-name{line-height:1.3}
+}
+
+/* мобільна: без анімованого прикладу в порожньому списку — чистий вигляд */
+@media(max-width:760px){
+  .demo-td{display:none}
 }
 
 /* тур на мобільному — компактна шторка знизу, контент видно */
