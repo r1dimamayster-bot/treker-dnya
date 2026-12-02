@@ -1880,8 +1880,8 @@ function vCal() {
   <section class="card" style="margin-bottom:14px">
     <div class="card-head"><h3>Теплова мапа</h3>
       <div class="chip-row cal-seg">${[['year', 'Рік'], ['month', 'Місяць']]
-        .map(([k, l]) => `<button class="chip${(S.ui.hmMode || 'year') === k ? ' sel' : ''}" data-action="hm-mode" data-v="${k}">${l}</button>`).join('')}</div></div>
-    ${(S.ui.hmMode || 'year') === 'month' ? (() => {
+        .map(([k, l]) => `<button class="chip${(S.ui.hmMode || 'month') === k ? ' sel' : ''}" data-action="hm-mode" data-v="${k}">${l}</button>`).join('')}</div></div>
+    ${(S.ui.hmMode || 'month') === 'month' ? (() => {
       const hm = S.ui.hmM != null ? S.ui.hmM : (y === cy ? cm : 0);
       return `<div class="pz-cal-head">
         <button class="nav-btn" data-action="hm-m-prev" title="попередній місяць">‹</button>
