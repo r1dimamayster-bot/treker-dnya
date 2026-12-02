@@ -2992,7 +2992,7 @@ function accBgStyle(p) {
   const a2 = Math.min(0.95, a + 0.33);
   const bx = Math.max(0, Math.min(100, p.bgX == null ? 50 : p.bgX));
   const by = Math.max(0, Math.min(100, p.bgY == null ? 50 : p.bgY));
-  return 'background-image:linear-gradient(rgba(16,22,15,' + a.toFixed(2) + '),rgba(16,22,15,' + a.toFixed(2) + ')),url("' + p.bg + '"),linear-gradient(115deg,#46543f,#1d241c);' +
+  return 'background-image:linear-gradient(rgba(16,22,15,' + a.toFixed(2) + '),rgba(16,22,15,' + a.toFixed(2) + ')),url(' + p.bg + '),linear-gradient(115deg,#46543f,#1d241c);' +
     'background-size:auto,cover,auto;background-position:0 0,' + bx + '% ' + by + '%,0 0;background-repeat:no-repeat;';
 }
 
