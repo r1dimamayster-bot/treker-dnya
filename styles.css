@@ -3672,6 +3672,7 @@ body.web .wctl{display:none}
 @media(max-width:760px){
   .grid-today .task-table td:nth-child(4){display:none}
   .grid-today .task-table td:nth-child(6){display:none}
+  .grid-today .card .task-table{display:table;overflow-x:visible}
   .grid-today .task-table{width:100%}
   .grid-today .task-table td.task-name{width:100%}
   .grid-today .task-table td:nth-child(5){white-space:nowrap;text-align:right;padding-right:4px}
