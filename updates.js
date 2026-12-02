@@ -51,7 +51,7 @@ function bgCompareHTML() {
   width:34px;height:34px;border-radius:50%;font-size:14px;cursor:pointer;transition:background .2s}
 .upd-close:hover{background:rgba(255,255,255,.16)}
 .upd-list{flex:1;overflow-y:auto;padding:8px 24px 26px;scrollbar-width:thin}
-.upd-item{display:flex;gap:15px;padding:18px 0;border-bottom:1px solid rgba(255,255,255,.06);
+.upd-item{display:flex;padding:18px 0;border-bottom:1px solid rgba(255,255,255,.06);
   opacity:0;transform:translateY(12px);transition:opacity .35s,transform .35s}
 .upd-item.vis{opacity:1;transform:none}
 .upd-item:last-child{border-bottom:none}
@@ -92,8 +92,7 @@ function bgCompareHTML() {
     <div class="upd-head"><h2>✨ Що нового в Трекері</h2><button class="upd-close" title="закрити">✕</button></div>
     <div class="upd-list">${UPDATES.map(u => `
       <div class="upd-item">
-        <div class="upd-ico">${u.i}</div>
-        <div style="flex:1;min-width:0"><h4>${u.t}</h4><p>${u.x}</p>
+        <div style="flex:1;min-width:0"><h4>${u.i} ${u.t}</h4><p>${u.x}</p>
           ${u.custom === 'bgCompare' ? bgCompareHTML() : ''}
           ${u.imgs ? `<div class="uc-row" style="margin-top:10px">${u.imgs.map(src => `<div class="uc-photo" style="background-image:url('${src}')"></div>`).join('')}</div>` : ''}
           <span class="upd-date">${u.d}</span></div>
