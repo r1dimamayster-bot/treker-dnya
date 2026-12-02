@@ -697,7 +697,7 @@ function vToday() {
     .map(t => {
       const overdue = !t.done && !t.fail && (t.date || ds) < ds;
       return `<tr class="row-temp${overdue ? ' row-overdue' : ''}${t.done ? ' row-done' : ''}">
-      <td></td>
+      <td class="grip-td"></td>
       <td><div class="cell-btns">
         <span class="check ${t.done ? 'on' : ''}" data-action="temp-done" data-id="${t.id}" title="виконано">✓</span>
         <span class="check x ${t.fail ? 'fail-on' : ''}" data-action="temp-fail" data-id="${t.id}" title="не виконано">✕</span>
