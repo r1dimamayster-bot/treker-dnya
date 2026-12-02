@@ -2264,7 +2264,7 @@ function openAccEdit() {
       <div class="acc-side-note" style="margin-top:10px;opacity:.75">листи читаємо всі — а розказати другу про трекер це найкраща підтримка 🙂</div>
     </div>
     <div class="acc-main-col">
-    <div class="acc-hero">
+    <div class="acc-hero" style="${accBgStyle(p)}">
       <span class="acc-ph">${p.photo ? `<img src="${p.photo}">` : '🧍'}</span>
       <div class="acc-hero-mid">
         <b>${esc(p.name || 'Мій акаунт')} <button class="acc-editname" data-action="acc-rename" title="перейменувати">✎</button></b>
@@ -2333,7 +2333,7 @@ function openAccEdit() {
     </div>
     <div class="acc-side">
       <div class="acc-bh">📸 Поділись</div>
-      <div class="shc">
+      <div class="shc" style="${accBgStyle(p)}">
         <div class="shc-glow"></div>
         <div class="shc-ph">${p.photo ? `<img src="${p.photo}">` : '🧍'}</div>
         <b class="shc-name">${esc(p.name || 'Мій акаунт')}</b>
@@ -2982,6 +2982,18 @@ function taskRowsHTML() {
       <button class="btn ghost sm" data-action="edit" data-id="${t.id}" title="змінити">✎</button>
       <button class="btn danger sm" data-action="del" data-id="${t.id}">✕</button>
     </div>`).join('');
+}
+
+/* фон профілю/шер-картки з фото користувача: cover + фокусна точка + затемнення як у панелі */
+function accBgStyle(p) {
+  if (!p.bg) return '';
+  const vis = Math.max(0, Math.min(100, p.bgOp == null ? 45 : p.bgOp)) / 100;
+  const a = Math.max(0.25, 1 - vis);
+  const a2 = Math.min(0.95, a + 0.33);
+  const bx = Math.max(0, Math.min(100, p.bgX == null ? 50 : p.bgX));
+  const by = Math.max(0, Math.min(100, p.bgY == null ? 50 : p.bgY));
+  return 'background-image:linear-gradient(180deg,rgba(16,22,15,' + a.toFixed(2) + '),rgba(16,22,15,' + a2.toFixed(2) + ')),url("' + p.bg + '"),linear-gradient(115deg,#46543f,#1d241c);' +
+    'background-size:auto,cover,auto;background-position:0 0,' + bx + '% ' + by + '%,0 0;background-repeat:no-repeat;';
 }
 
 function openTasksMgr() {
