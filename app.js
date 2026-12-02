@@ -780,7 +780,7 @@ function vToday() {
         <button class="btn sm" data-action="qt-add" title="⏰ Додати разову справу-нагадування — просто органайзер з будильником, балів не дає">＋</button>
       </div>
     </div>
-    <div class="card">
+    <div class="card card-flow">
       <div class="card-head"><h3>Хід дня</h3><span class="muted">${relDay(sel)}</span></div>
       ${qTask ? `<div class="quest-line">⚔ <b>Квест дня:</b> ${esc(qTask.name)} <span class="muted">— ×2 бали за виконання</span></div>`
         : (S.ui.tab === 'today' && !S.ui.dayOffset ? `<div class="muted" style="font-size:11.5px;margin-bottom:8px">⚔ квести цього тижня: ${questDays(today()).sort().map(d => ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'нд'][d]).join(' · ')}</div>` : '')}

@@ -1655,7 +1655,7 @@ main{padding:16px 4px 6px}
 .ring .ring-val span{font-size:11px;color:var(--muted)}
 .stat-row{display:flex;flex-direction:column;gap:12px}
 .grid-today .stat-row{width:100%;gap:0}
-.grid-today .stat-row .s-item{display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+.grid-today .stat-row .s-item{display:flex;align-items:center;justify-content:space-between;gap:12px;
   padding:7px 2px;border-bottom:1px solid var(--line,rgba(30,40,16,.09))}
 .grid-today .stat-row .s-item:last-child{border-bottom:none}
 .grid-today .stat-row .s-item .s-num{font-weight:800;white-space:nowrap;order:2;text-align:right}
@@ -3077,6 +3077,7 @@ body.sand .check.on{background:var(--dark);border-color:var(--dark);color:var(--
   .grid-today .act-split{order:1}
   .grid-today .card-tasks{order:2}
   .grid-today .card-prod{order:3}
+  .grid-today .card-flow{order:4}
   .grid-today .card-prod .card-label{text-align:center}
 }
 
