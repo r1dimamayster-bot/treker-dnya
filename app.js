@@ -4079,6 +4079,17 @@ document.addEventListener('click', async e => {
   else if (a === 'rank-chart') openRankChart();
   else if (a === 'timeline') openTimeline();
   else if (a === 'acc-switch') openAccEdit();
+  else if (a === 'app-update') {
+    (async () => {
+      try {
+        const keys = await caches.keys();
+        await Promise.all(keys.map(k => caches.delete(k)));
+        const regs = navigator.serviceWorker ? await navigator.serviceWorker.getRegistrations() : [];
+        await Promise.all(regs.map(r => r.unregister()));
+      } catch (e) {}
+      location.reload(true);
+    })();
+  }
   else if (a === 'acc-exit-site') { if (_saveTimer) _saveNow(); location.href = 'index.html'; }
   else if (a === 'acc-share') accSharePng()
   else if (a === 'acc-coll') {
