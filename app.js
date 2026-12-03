@@ -561,8 +561,10 @@ function renderNav() {
       <span class="rank-name" style="color:${col}">${rankOf(rk.idx)}</span>
       <span class="rank-grp">${GROUP_N[RANK_G(rk.idx)]}</span>`;
   }
-  const _tp = ([k, n, ic]) =>
-    `<button class="pill ${S.ui.tab === k ? 'active' : ''}" data-action="tab" data-tab="${k}" title="${n}"><span class="pi">${ic}</span><span class="lbl">${n}</span></button>`;
+  const _tp = ([k, n, ic]) => {
+    const dot = (k === 'hero' && typeof G === 'function' && G().achNew && Object.keys(G().achNew).length) ? '<i class="nav-dot" title="є непереглянуті досягнення"></i>' : '';
+    return `<button class="pill ${S.ui.tab === k ? 'active' : ''}" data-action="tab" data-tab="${k}" title="${n}"><span class="pi">${ic}</span><span class="lbl">${n}</span>${dot}</button>`;
+  };
   const _p = TABS.map(_tp);
   document.getElementById('mainNav').innerHTML =
     _p.slice(0, 4).join('') + '<i class="nav-sep"></i>' +
@@ -4169,8 +4171,21 @@ document.addEventListener('click', async e => {
     if (typeof gToast === 'function') gToast('↻', 'Нова гра', rmTasks ? 'скинуто все — чистий аркуш' : 'прогрес скинуто — списки на місці');
   }
   else if (a === 'ach-all') { S.ui.achAll = !S.ui.achAll; render(); }
-  else if (a === 'ach-cat') { S.ui.achOpen = S.ui.achOpen === el.dataset.k ? null : el.dataset.k; render(); }
-  else if (a === 'ach-info' && typeof openAchChart === 'function') openAchChart(el.dataset.id);
+  else if (a === 'ach-cat') {
+    S.ui.achOpen = S.ui.achOpen === el.dataset.k ? null : el.dataset.k;
+    const g_ = typeof G === 'function' ? G() : null;
+    if (S.ui.achOpen && g_ && g_.achNew && typeof ACHS !== 'undefined') {
+      let seen = false;
+      for (const a2 of ACHS) if ((ACH_GROUP[a2.id] || 'meta') === S.ui.achOpen && g_.achNew[a2.id]) { delete g_.achNew[a2.id]; seen = true; }
+      if (seen) save();
+    }
+    render();
+  }
+  else if (a === 'ach-info' && typeof openAchChart === 'function') {
+    openAchChart(el.dataset.id);
+    const g_ = typeof G === 'function' ? G() : null;
+    if (g_ && g_.achNew && g_.achNew[el.dataset.id]) { delete g_.achNew[el.dataset.id]; save(); }
+  }
   else if (a === 'add') openModal(null);
   else if (a === 'add-menu') { document.getElementById('addMenu')?.classList.toggle('open'); }
   else if (a === 'add-temp') { S.ui.tab = 'misc'; S.ui.miscSec = 'temp'; render(); setTimeout(() => document.getElementById('tText')?.focus(), 30); }

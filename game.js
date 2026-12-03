@@ -777,6 +777,20 @@ function showQuoteDay() {
   bd.hidden = false;
 }
 
+/* приблизна реальна дата досягнення: бінарний пошук першого дня, коли умова вже виконувалась.
+   Потрібно лише при ретроактивному розблокуванні (імпорт/оновлення) — «сьогодні» тоді бреше. */
+function achRealDate(a) {
+  try {
+    const days = Object.keys(S.log).sort();
+    if (days.length < 30) return Date.now();
+    const asMs = ds => new Date(ds + 'T12:00:00').getTime();
+    if (a.c(computeGame(days[0]))) return asMs(days[0]);       // було правдою ще на старті логу
+    let lo = 1, hi = days.length - 1;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (a.c(computeGame(days[mid]))) hi = mid; else lo = mid + 1; }
+    return asMs(days[lo]);
+  } catch (e) { return Date.now(); }
+}
+
 /* ---------------- гук після кожного save() ---------------- */
 function onChange() {
   gameDefaults();
@@ -792,16 +806,20 @@ function onChange() {
   // «могильна плита»: досягнення, яке колись видано, ніколи не сповіщає повторно
   g_.achEver = g_.achEver || {};
   for (const k in g_.ach) g_.achEver[k] = 1;
+  g_.achNew = g_.achNew || {};                    // розблоковані, але ще не переглянуті — бейдж у розділі
+  const newAch = [];
   for (const a of ACHS) {
     if (!g_.ach[a.id] && a.c(g)) {
-      g_.ach[a.id] = Date.now(); changed = true;
-      if (!g_.achEver[a.id]) {
-        g_.achEver[a.id] = 1;
-        gToast('🏅', 'Досягнення: ' + a.n, a.d);
-        fanfare(); confetti(14);
-      }
+      g_.ach[a.id] = achRealDate(a); changed = true;
+      if (!g_.achEver[a.id]) { g_.achEver[a.id] = 1; g_.achNew[a.id] = 1; newAch.push(a); }
     }
   }
+  // ≤3 нових — окремі тости; більше — одне підсумкове (розділ позначить непереглянуті)
+  if (newAch.length > 3) {
+    gToast('🏅', `+${newAch.length} нових досягнень!`, 'відкрий «Героя» — нові позначені міткою');
+    fanfare(); confetti(14);
+  } else for (const a of newAch) { gToast('🏅', 'Досягнення: ' + a.n, a.d); fanfare(); confetti(14); }
+  if (newAch.length && typeof render === 'function') render();   // бейджі/крапка — одразу, не чекаючи наступного рендера
   // мінімальне звання, доведене заробленими званнями-досягненнями
   const RANK_ACH_MIN = { soldier: 1, serg: 4, officer: 11, captain: 14, general: 21, obozny: 27, hetman: 28, king: 29, tsar: 30, emperor: 31, world: 39, eternal: 54 };
   let rankFloor = -1;
@@ -1105,6 +1123,7 @@ function vHero() {
   </section>
   <section class="card g-achsec">
     <div class="card-head"><h3>Досягнення</h3>
+      ${(() => { const nn = Object.keys(g_.achNew || {}).length; return nn ? `<span class="ach-new-badge">+${nn} нових</span>` : ''; })()}
       <span class="muted">${Object.keys(g_.ach).length} / ${ACHS.length} · натисни категорію</span></div>
     ${(() => {
       const groups = ['base', 'spirit', 'body', 'will', 'mind', 'fin', 'prog', 'meta', 'fun', 'neg'];
@@ -1114,7 +1133,9 @@ function vHero() {
         const prog = a.p ? a.p(g) : null;
         const lvl = got && prog ? Math.max(1, Math.floor(prog[0] / prog[1])) : 1;
         const eb = achEff(a, g);
-        return `<div class="g-ach ${got ? 'got t' + Math.min(7, lvl) : ''}" data-action="ach-info" data-id="${a.id}" title="${got ? a.d : 'умови приховані до виконання'}">
+        const isNew = !!(g_.achNew && g_.achNew[a.id]);
+        return `<div class="g-ach ${got ? 'got t' + Math.min(7, lvl) : ''} ${isNew ? 'new' : ''}" data-action="ach-info" data-id="${a.id}" title="${got ? a.d : 'умови приховані до виконання'}">
+          ${isNew ? '<i class="g-ach-new">нове</i>' : ''}
           ${got && lvl >= 2 ? `<i class="g-ach-lv">×${lvl}</i>` : ''}
           <div class="g-ach-i">${a.i}</div>
           <div class="g-ach-t"><b>${a.n} <i class="g-ach-bn" ${lvl >= 10 ? `title="×${lvl} повторів → бонус ×${achMult(lvl)}"` : ''}>${eb > 0 ? '+' : ''}${eb}%</i></b>
@@ -1127,8 +1148,10 @@ function vHero() {
         if (!list.length) return '';
         const got = list.filter(a => g_.ach[a.id]).length;
         const pct = Math.round(got / list.length * 100);
+        const newCnt = list.filter(a => g_.achNew && g_.achNew[a.id]).length;
         return `<div class="ach-cat ${open === k ? 'open' : ''} ${pct === 100 ? 'full' : ''}" data-action="ach-cat" data-k="${k}"
             title="${open === k ? 'згорнути категорію' : 'показати досягнення категорії'}">
+          ${newCnt ? `<i class="ac-new">${newCnt}</i>` : ''}
           <i class="ac-fill" style="height:${pct}%"></i>
           <div class="ac-n">${ACH_GN[k]}</div>
           <div class="ac-c">${got} / ${list.length} · ${pct}%</div>

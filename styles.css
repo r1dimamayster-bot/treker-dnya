@@ -1610,7 +1610,17 @@ tr.row-done td{}
   background:rgba(255,255,255,.13);color:#dde5d6;font:600 15px/1 inherit;
   font-family:inherit;transition:.15s;
 }
+.pill{position:relative}
 .pill .pi{filter:grayscale(1) opacity(.82)}          /* однотипні сірі іконки */
+.nav-dot{position:absolute;top:5px;right:8px;width:8px;height:8px;border-radius:99px;
+  background:#e8452c;box-shadow:0 0 6px rgba(232,69,44,.9);pointer-events:none}
+.ach-new-badge{background:var(--lime);color:#1d2416;font-size:10.5px;font-weight:800;
+  border-radius:99px;padding:2px 8px;white-space:nowrap}
+.ac-new{position:absolute;top:6px;right:6px;background:#e8452c;color:#fff;font:800 9.5px/1 inherit;
+  font-style:normal;border-radius:99px;min-width:16px;text-align:center;padding:2.5px 4px;z-index:2}
+.g-ach.new{outline:2px solid rgba(213,242,78,.75);outline-offset:1px}
+.g-ach-new{position:absolute;bottom:6px;right:8px;font-style:normal;font-size:9px;font-weight:800;
+  color:var(--lime);text-transform:uppercase;letter-spacing:.06em;pointer-events:none}
 .nav-sep{align-self:stretch;width:1px;margin:4px 7px;background:rgba(255,255,255,.25);border-radius:1px}
 .pill:hover{background:rgba(255,255,255,.22)}
 .pill.active{background:var(--lime);color:#171c12}
