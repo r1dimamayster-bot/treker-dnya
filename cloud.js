@@ -104,7 +104,28 @@ async function cloudPull() {
         }
       }
     } else if (lTS > cTS) {
-      // локальні дані новіші — НЕ затираємо, а навпаки заливаємо їх у хмару
+      // локальні дані новіші — заливаємо їх у хмару. АЛЕ спершу забираємо звідти
+      // акаунти, яких локально немає: свіжий локальний стан (новий пристрій,
+      // щойно створений акаунт) інакше знищив би реальний хмарний бекап
+      if (local && local.accounts && cloud.accounts) {
+        let merged = false;
+        for (const id in cloud.accounts) {
+          if (!local.accounts[id]) { local.accounts[id] = cloud.accounts[id]; merged = true; }
+        }
+        if (merged) {
+          const json = JSON.stringify(local);
+          localStorage.setItem(LS_KEY, json);
+          try { lastSaved = json; } catch {}
+          if (typeof ACC !== 'undefined') {
+            ACC = local;
+            if (ACC.current && ACC.accounts[ACC.current]) {
+              applyData(ACC.accounts[ACC.current].data);
+              if (typeof bumpDataRev === 'function') bumpDataRev();
+              if (typeof render === 'function') render();
+            }
+          }
+        }
+      }
       cloudPushNow();
     }
     // cTS === lTS — синхронізовано, нічого не робимо
