@@ -4017,10 +4017,13 @@ document.addEventListener('click', async e => {
   else if (a === 'acc-del-ok') {
     const id = el.dataset.id, p = ACC.accounts[id]?.profile || {};
     const doDel = () => {
+      _saveTimer = null;               // відкладений флаш мав би записати дані видаленого акаунта в інший
       delete ACC.accounts[id];
       if (ACC.current === id) ACC.current = Object.keys(ACC.accounts)[0] || null;
+      ACC.updatedAt = Date.now();      // видалення — теж зміна: без мітки хмара поверне акаунт назад
       if (hasPy()) { try { window.pywebview.api.save(JSON.stringify(ACC)); } catch {} }
       else localStorage.setItem(LS_KEY, JSON.stringify(ACC));
+      if (typeof cloudPushNow === 'function') cloudPushNow();
       if (!Object.keys(ACC.accounts).length) { S = { tasks: seedTasks(), log: {}, temp: [], notes: [], dreams: [], game: {}, ui: S.ui }; showAccPicker(true); }
       else showAccPicker(false, !!ACC.current);
     };

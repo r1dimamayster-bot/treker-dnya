@@ -90,11 +90,13 @@ async function cloudPull() {
         }
         if (merged) cloud.updatedAt = Date.now();
       }
+      const keepCur = !localEmpty && local.current && cloud.accounts && cloud.accounts[local.current] ? local.current : null;
       const json = JSON.stringify(cloud);
       localStorage.setItem(LS_KEY, json);
       try { lastSaved = json; } catch {}
       if (typeof ACC !== 'undefined' && cloud.accounts) {
         ACC = cloud;
+        if (keepCur) ACC.current = keepCur;   // не пересаджуємо людину в чужий акаунт після синку
         if (ACC.current && ACC.accounts[ACC.current]) {
           applyData(ACC.accounts[ACC.current].data);
           if (typeof bumpDataRev === 'function') bumpDataRev();
