@@ -725,9 +725,10 @@ function gToast(icon, title, sub, sticky) {
   }
   const el = document.createElement('div');
   el.className = 'gtoast' + (sticky ? ' sticky' : '');
-  el.innerHTML = `<span class="gtoast-i">${icon}</span><div><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</div>`;
+  el.innerHTML = `<span class="gtoast-i">${icon}</span><div><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</div><button class="gtoast-x" aria-label="закрити">✕</button>`;
   box.appendChild(el);
-  if (!sticky) setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 400); }, 5200);
+  while (box.children.length > 4) box.firstChild.remove();   // стопка не росте безмежно
+  if (!sticky) setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 400); }, 25000);
   el.addEventListener('click', () => el.remove());
   return el;
 }

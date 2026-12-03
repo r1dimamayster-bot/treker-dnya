@@ -2217,6 +2217,8 @@ body.dark .qt-row{background:#232b1e;border-color:#3a4430}
 .gtoast.sticky{border:1px solid rgba(213,242,78,.5)}
 .gtoast.out{opacity:0;transform:translateX(30px);transition:.35s}
 .gtoast-i{font-size:24px}
+.gtoast-x{margin-left:auto;align-self:flex-start;background:none;border:none;color:#8a9478;font-size:13px;cursor:pointer;padding:2px 4px;line-height:1}
+.gtoast-x:hover{color:#eef2e6}
 .gtoast b{display:block;font-size:13.5px}
 .gtoast span{font-size:11.5px;color:#b9c4ac}
 @keyframes gtIn{from{opacity:0;transform:translateY(16px) scale(.95)}to{opacity:1}}
