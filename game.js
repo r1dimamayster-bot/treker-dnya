@@ -96,7 +96,8 @@ function bonusDayPct(ds, mult = 1) {
     max += tm;
     const e = day[t.id];
     // done → реальний рейтинг · fail → 0 (провал лишається провалом) · без відмітки → mult×
-    sum += e?.done ? tm * (e.rating || 10) / 10 : e?.fail ? 0 : tm * mult;
+    const lb = typeof dreamOfTask === 'function' && dreamOfTask(t.id) ? 1.1 : 1;
+    sum += e?.done ? tm * lb * (e.rating || 10) / 10 : e?.fail ? 0 : tm * lb * mult;
   }
   return max ? Math.min(mult * 100, Math.round(sum / max * 1000) / 10) : 0;
 }
@@ -120,8 +121,12 @@ function _monthScoreCalc(y, m) {
     const sc = score(ds);
     if (sc.n) { active++; pts += sc.pct * Math.min(1, sc.n / 5) * sc.n; n += sc.n; }
   }
+  // бонуси досягнень — лише ті, що вже були зароблені на кінець цього місяця:
+  // нове досягнення не підтягує ретроактивно попередні місяці (закрита історія не гуляє)
+  const mEnd = new Date(y, m + 1, 1).getTime() - 1;
+  const mEndCapped = Math.min(mEnd, Date.now());   // для поточного місяця — все зароблене досі
   // дні без завдань знижують результат, але м'яко (√): півмісяця заповненості ≠ -50%
-  return n ? (pts / n + achBonus()) * Math.sqrt(active / elapsed) : 0;
+  return n ? (pts / n + achBonus(null, mEndCapped)) * Math.sqrt(active / elapsed) : 0;
 }
 
 /* середній коеф. дебафу місяця (1 = без дебафу) */
@@ -535,7 +540,7 @@ const ACHS = [
   { id: 'early10',  i: '🌄', n: 'Світанковий',        d: '10 завдань виконано до 8:00',              c: g => (g.earlyDone || 0) >= 10, p: g => [g.earlyDone || 0, 10] },
   { id: 'late10',   i: '🦉', n: 'Нічний вартовий',    d: '10 завдань виконано після 23:00',          c: g => (g.lateDone || 0) >= 10,  p: g => [g.lateDone || 0, 10] },
   { id: 'note50',   i: '✍️', n: 'Літописець',         d: '50 приміток до завдань',                   c: g => (g.noteCount || 0) >= 50, p: g => [g.noteCount || 0, 50] },
-  { id: 'day150',   i: '🚀', n: 'Понад норму',        d: 'день закрито на 150%+ (після 15 виконаних завдань)', c: g => (g.maxDayPct || 0) >= 150 && (g.totalDone || 0) >= 15 },
+  { id: 'day150',   i: '🚀', n: 'Понад норму',        d: 'день 150%+ · щонайменше 15 виконаних і тиждень у грі', c: g => (g.maxDayPct || 0) >= 150 && (g.totalDone || 0) >= 15 && (g.daysDone || 0) >= 5 && achDays().length >= 7 },
   { id: 'tasks1k',  i: '🏵️', n: 'Тисячник',           d: '1000 виконаних завдань',                   c: g => g.totalDone >= 1000, p: g => [g.totalDone, 1000] },
   { id: 'train50',  i: '🤖', n: 'Машина',             d: '50 тренувань',                             c: g => g.byName(/^тренування/i, 'days') >= 50, p: g => [g.byName(/^тренування/i, 'days'), 50] },
   { id: 'bib100',   i: '📜', n: 'Богослов',           d: '100 глав Біблії',                          c: g => (g.units['глав'] || 0) >= 100, p: g => [g.units['глав'] || 0, 100] },
@@ -652,20 +657,22 @@ const achEff = (a, g) => {
   return v > 0 ? Math.max(0.05, v) : v;
 };
 let _abG = null, _abVal = null, _abBusy = false;
-const achBonus = g => {
-  if (_abBusy) return _abVal ?? 0;   // деякі p(g) → rankInfo → monthScore → achBonus: рубаємо цикл
+const achBonus = (g, untilTs) => {
+  if (_abBusy) return untilTs ? 0 : (_abVal ?? 0);   // рекурсія: p(g) → rankInfo → monthScore → achBonus
   g = g || (_abG = _abG || computeGame());
-  if (g === _abG && _abVal != null) return _abVal;
+  if (!untilTs && g === _abG && _abVal != null) return _abVal;
   _abBusy = true;
   try {
     let pos = 0, neg = 0;
-    for (const a of ACHS) if (G().ach[a.id]) {
+    for (const a of ACHS) {
+      const ts = G().ach[a.id];
+      if (!ts || (untilTs && ts > untilTs)) continue;   // досягнення діє лише з місяця заробітку
       let v;
       try { v = achEff(a, g); } catch { v = ACH_BONUS[a.id] ?? 0.1; }
       if (v < 0) neg += v; else pos += v;
     }
     const r = Math.round((pos + Math.max(neg, -0.3)) * 100) / 100;
-    if (g === _abG) _abVal = r;
+    if (!untilTs && g === _abG) _abVal = r;
     return r;
   } finally { _abBusy = false; }
 };
