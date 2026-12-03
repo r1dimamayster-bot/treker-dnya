@@ -796,7 +796,7 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
 <script>
 /* автолікування кешу: версія sw.js не збігається — стираємо все й перезавантажуємо */
 (async () => {
-  const VER = 286;
+  const VER = 287;
   try {
     const txt = await fetch('sw.js?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
     const m = txt.match(/td-web-v(\d+)/);
@@ -1139,9 +1139,9 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
   </div>
 </footer>
 
-<script src="cloud.js?v=286"></script>
-<script src="packs.js?v=286"></script>
-<script src="updates.js?v=286"></script>
+<script src="cloud.js?v=287"></script>
+<script src="packs.js?v=287"></script>
+<script src="updates.js?v=287"></script>
 <script>
 /* ---------- морфинг теми при скролі: біла → салатова → темна ---------- */
 const ZONES = [                            // контрольні точки фону: [позиція f, колір]
@@ -1900,5 +1900,6 @@ renderAccList();
   if(t){ t.textContent='«'+Q[i][0]+'»'; a.textContent='— '+Q[i][1]; }
 })();
 </script>
+<div id="verTag" style="position:fixed;left:0;right:0;bottom:calc(6px + env(safe-area-inset-bottom,0px));text-align:center;font-size:10.5px;color:#93a07e;opacity:.75;z-index:5;pointer-events:none"></div><script>document.getElementById('verTag').textContent = 'v' + VER;</script>
 </body>
 </html>
