@@ -23,39 +23,7 @@ const WEEKDAYS = [0,1,2,3,4];
 const uid = () => Math.random().toString(36).slice(2, 10);
 
 function seedTasks() {
-  const t = (name, cat, w, days, metric) => ({ id: uid(), name, cat, w, days, metric: metric || null });
-  return [
-    t('Підйом 5:30–5:40', 'morning', 6, ALL),
-    t('Ранок без телефону', 'discipline', 5, ALL),
-    t('Ранкове тренування, розминка, прогулянка', 'sport', 7, ALL),
-    t('Читання Біблії, молитва', 'faith', 6, ALL),
-    t('Ранковий душ, чистка зубів', 'morning', 3, ALL),
-    t('Сніданок', 'food', 2, ALL),
-    t('Робота більше 60%', 'work', 8, WEEKDAYS),
-    t('Читання робочих процесів', 'work', 4, WEEKDAYS),
-    t('Обід', 'food', 2, ALL),
-    t('100 робочих підтягувань на день', 'sport', 7, ALL),
-    t('Вечеря', 'food', 2, ALL),
-    t('Читання книги', 'rest', 5, ALL, { unit: 'стор.' }),
-    t('Тренування (Пн, Ср, Пт)', 'sport', 8, [0,2,4]),
-    t('Вечірня розминка 21:00', 'sport', 4, ALL),
-    t('День без куплиної кави', 'discipline', 5, ALL),
-    t('Без імпульсивних покупок', 'discipline', 6, ALL),
-    t('Конспект двох проповідей (Чт, Нд)', 'faith', 6, [3,6]),
-    t('Вільний час — гра в шахмати', 'rest', 2, ALL),
-    t('Не більше 1 години інстаграму', 'discipline', 5, ALL),
-    t('Фільм для перегляду (Сб, Нд)', 'rest', 2, [5,6]),
-    t('Економія палива — день без авто', 'discipline', 4, ALL,
-      { unit: 'км', conv: { type: 'fuel', rate: 8, price: 56 } }),
-    t('Вечірній душ, чистка зубів', 'morning', 3, ALL),
-    t('Прання речей (Сб)', 'other', 4, [5]),
-    t('Прибирання в квартирі (Сб)', 'other', 5, [5]),
-    t('Підбиття фінансів (Нд)', 'summary', 6, [6], { unit: 'грн' }),
-    t('Підбиття спорту (Нд)', 'summary', 4, [6]),
-    t('Підбиття робочих процесів (Нд)', 'summary', 4, [6]),
-    t('Підбиття інтелектуальності (Нд)', 'summary', 4, [6]),
-    t('Підбиття християнства (Нд)', 'summary', 4, [6]),
-  ];
+  return [];   // без стартових завдань — чужий список не має з'являтись у нових користувачів
 }
 
 let pendingPhotoId = null;
@@ -4789,6 +4757,7 @@ async function boot() {
 }
 
 function enterAccount(id) {
+  if (!ACC.accounts[id]) { ACC.current = null; showAccPicker(true); return; }
   if (_saveTimer) _saveNow();          // дозаписати незбережені зміни попереднього акаунта
   ACC.current = id;
   applyData(ACC.accounts[id].data);

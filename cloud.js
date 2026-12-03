@@ -81,7 +81,15 @@ async function cloudPull() {
     const cTS = cloud.updatedAt || 0;
     const lTS = (local && local.updatedAt) || 0;
     if (localEmpty || cTS > lTS) {
-      // хмара новіша (або локально пусто — новий пристрій) — приймаємо хмарні дані
+      // хмара новіша (або локально пусто — новий пристрій) — приймаємо хмарні дані,
+      // але не втрачаємо локальні акаунти, яких у хмарному знімку немає
+      if (!localEmpty && local.accounts && cloud.accounts) {
+        let merged = false;
+        for (const id in local.accounts) {
+          if (!cloud.accounts[id]) { cloud.accounts[id] = local.accounts[id]; merged = true; }
+        }
+        if (merged) cloud.updatedAt = Date.now();
+      }
       const json = JSON.stringify(cloud);
       localStorage.setItem(LS_KEY, json);
       try { lastSaved = json; } catch {}
