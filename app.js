@@ -1319,7 +1319,7 @@ function vStats() {
   ${catRows ? `<section class="card"><div class="card-head"><h3>Ефективність категорій</h3>
     <span class="muted">середнє по днях · клацни рядок — розбивка по днях</span></div>
     <div class="cat-rows">${catRows}</div></section>` : ''}
-  <section class="card">
+  <section class="card" style="margin-top:14px">
     <div class="card-head" data-action="eff-toggle" style="cursor:pointer"><h3>Ефективність по завданнях ${effTableOpen ? '▾' : '▸'}</h3><span class="muted">${{ week: 'цей тиждень', month: 'останні 30 днів', all: 'весь час' }[S.ui.range]} · день ${score(ds0).pct}%${typeof monthScore === 'function' ? ` · місяць ${Math.round(monthScore(new Date().getFullYear(), new Date().getMonth()))}%` : ''} · досягнень ${typeof G === 'function' ? Object.keys(G().ach).length : '—'}/${typeof ACHS !== 'undefined' ? ACHS.length : '—'}</span></div>
     ${effTableOpen ? `<table class="task-table">
       <thead><tr><th>Завдання</th><th>Категорія</th><th>Виконано</th><th>Провали</th><th></th><th></th></tr></thead>

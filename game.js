@@ -1157,8 +1157,9 @@ function vAwards() {
   return `<section class="card">
     <div class="card-head"><h3>Нагороди</h3><span class="muted">${cards.length} карток · ${fused.length} злиттів</span>
       <button class="btn ghost sm" data-action="timeline" title="стрічка подій: старт, звання, рідкісні досягнення">🧭 Хронологія</button></div>
-    <div class="muted" style="font-size:10.5px;margin:4px 0 12px">⚗ з'єднуй дві картки: <b>різні склади → сума</b> · <b>однакові → сума/1.5</b> · ↩ — розділити зібране</div>
+    <div class="muted" style="font-size:10.5px;margin:4px 0 12px">⚗ з'єднуй картки: різні склади → сума · однакові → сума/1.5</div>
     <div class="aw-grid">
+      ${card('🌱 Старт', 'почав шлях у трекері', '', 'g-fused')}
       ${fused.map((f, i) => card(`🧬 ${rankOf(f.res)}`,
         `${f.a.rank} + ${f.b.rank}`,
         `<button class="g-fuse-btn" data-action="fuse-split" data-i="${i}" title="розділити">↩ розділити</button>`, 'g-fused')).join('')}
