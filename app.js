@@ -1535,12 +1535,18 @@ function openAchBonus() {
       <span class="w-badge" style="color:${b < 0 ? '#c0392b' : '#5d8a1e'}">${b > 0 ? '+' : ''}${b}%</span>
     </div>`;
   }).join('');
+  const prows = (g_.pbonus || []).map(b => `<div class="manage-row">
+      <span style="font-size:20px">${b.i}</span>
+      <div class="grow"><div class="task-name">${esc(b.n)} <i class="g-ach-bn">№${b.num}</i></div>
+        <div class="t-sub">персональна відзнака · ${new Date(b.ts).toLocaleDateString('uk-UA')}</div></div>
+      <span class="w-badge" style="color:#5d8a1e">+${b.p}%</span>
+    </div>`).join('');
   const m = document.getElementById('modal');
   m.classList.remove('accwide');
   m.classList.add('wide');
   m.innerHTML = `<h3>Бонусні відсотки · ${achBonus() >= 0 ? '+' : ''}${achBonus()}%</h3>
     <div class="muted" style="margin:-8px 0 12px">Кожне зароблене досягнення назавжди додає свій відсоток до % поточного місяця (для звання). Кожні ×10 повторів одного досягнення — +1 його базовий бонус (×10 → ×2, ×20 → ×3 …). Штрафи від антидосягнень сумарно не більші за −0.3%.</div>
-    <div style="max-height:56vh;overflow:auto">${rows || '<div class="muted">Досягнень поки немає — виконуй завдання, вони відкриються самі</div>'}</div>
+    <div style="max-height:56vh;overflow:auto">${prows + rows || '<div class="muted">Досягнень поки немає — виконуй завдання, вони відкриються самі</div>'}</div>
     <div class="modal-actions"><button class="btn" data-action="close-modal">Закрити</button></div>`;
   document.getElementById('modalBackdrop').hidden = false;
 }
@@ -2293,6 +2299,7 @@ function openAccEdit() {
       <div id="accMngBody" hidden>
       <div class="acc-mng">
         <button class="btn ghost sm" data-action="acc-rename" title="змінити ім'я цього акаунта">✎ Перейменувати</button>
+        <button class="btn ghost sm" data-action="bonus-code" title="Активувати персональний бонус за кодом">🎁 Бонус-код</button>
         <button class="btn ghost sm" data-action="tour-again" title="Пройти ознайомчий тур ще раз — з усіма новинками">🎓 Навчання ще раз</button>
         <button class="btn ghost sm" data-action="acc-exit-site">🚪 Вийти на сайт</button>
         <button class="btn ghost danger-t sm" data-action="new-game" title="скинути весь прогрес — про завдання спитає окремо">↻ Нова гра</button>
@@ -4051,6 +4058,17 @@ document.addEventListener('click', async e => {
   }
   else if (a === 'acc-exit-site') { if (_saveTimer) _saveNow(); location.href = 'index.html'; }
   else if (a === 'acc-share') accSharePng()
+  else if (a === 'bonus-code') {
+    const code = (await uiPrompt('Бонус-код:', '', '🎁 Активація бонуса')) || '';
+    if (!code.trim()) return;
+    const r = typeof redeemBonusCode === 'function' ? redeemBonusCode(code) : null;
+    if (!r) return;
+    if (!r.ok) { uiAlert(r.err); return; }
+    save();
+    if (typeof gToast === 'function') gToast(r.b.i, `Відзнака №${r.b.num}: ${r.b.n}`, `+${r.b.p}% до % місяця — назавжди`);
+    if (typeof fanfare === 'function') fanfare();
+    if (typeof confetti === 'function') confetti(18);
+  }
   else if (a === 'acc-coll') {
     const body = document.getElementById(el.dataset.t);
     if (!body) return;

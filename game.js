@@ -660,7 +660,7 @@ let _abG = null, _abVal = null, _abBusy = false;
 const achBonus = (g, untilTs) => {
   if (_abBusy) return untilTs ? 0 : (_abVal ?? 0);   // рекурсія: p(g) → rankInfo → monthScore → achBonus
   g = g || (_abG = _abG || computeGame());
-  if (!untilTs && g === _abG && _abVal != null) return _abVal;
+  if (!untilTs && g === _abG && _abVal != null) return _abVal + pbonusSum();
   _abBusy = true;
   try {
     let pos = 0, neg = 0;
@@ -673,9 +673,31 @@ const achBonus = (g, untilTs) => {
     }
     const r = Math.round((pos + Math.max(neg, -0.3)) * 100) / 100;
     if (!untilTs && g === _abG) _abVal = r;
-    return r;
+    return Math.round((r + pbonusSum(untilTs)) * 100) / 100;   // персональні бонуси — поза кешем досягнень
   } finally { _abBusy = false; }
 };
+
+/* ---------------- персональні бонуси: погашення одноразових кодів ----------------
+   Кожен активований бонус отримує порядковий номер №0001, №0002… — іменна відзнака.
+   Зберігаються у g.pbonus; додаються до achBonus з дати активації (не заднім числом). */
+const BONUS_CODES = {
+  'TD-TESTER-0001': { i: '🧪', n: 'Перший хто тестує', p: 3 },
+  'TD-LOYAL-0001':  { i: '💚', n: 'Відданий користувач навіть після помилок програми', p: 1.5 },
+};
+function redeemBonusCode(raw) {
+  const code = (raw || '').trim().toUpperCase();
+  const def = BONUS_CODES[code];
+  const g_ = G();
+  g_.pbonus = g_.pbonus || [];
+  if (!def) return { ok: false, err: 'Такого коду немає — перевір написання' };
+  if (g_.pbonus.some(b => b.code === code)) return { ok: false, err: 'Цей код уже активовано — бонус працює' };
+  g_.pbonus.push({ code, i: def.i, n: def.n, p: def.p, ts: Date.now(),
+                   num: String(g_.pbonus.length + 1).padStart(4, '0') });
+  return { ok: true, b: g_.pbonus[g_.pbonus.length - 1] };
+}
+const pbonusSum = untilTs => (G().pbonus || [])
+  .filter(b => !untilTs || b.ts <= untilTs)
+  .reduce((a, b) => a + b.p, 0);
 
 /* ---------------- звуки ---------------- */
 let gActx = null;
