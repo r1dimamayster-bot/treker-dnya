@@ -2059,6 +2059,8 @@ function openTimeline() {
       .forEach(a => ev.push({ t: fmtD(new Date(g_.ach[a.id])), icon: a.i, title: a.n,
         sub: 'рідкісне досягнення', kind: 'ach' }));
   }
+  (g_.pbonus || []).forEach(b => ev.push({ t: fmtD(new Date(b.ts)), icon: b.i,
+    title: `${b.n} №${b.num}`, sub: `персональна відзнака · +${b.p}%`, kind: 'pbonus' }));
   ev.sort((a, b) => a.t < b.t ? -1 : a.t > b.t ? 1 : 0);
   const m = document.getElementById('modal');
   m.classList.remove('accwide');
@@ -4065,9 +4067,10 @@ document.addEventListener('click', async e => {
     if (!r) return;
     if (!r.ok) { uiAlert(r.err); return; }
     save();
-    if (typeof gToast === 'function') gToast(r.b.i, `Відзнака №${r.b.num}: ${r.b.n}`, `+${r.b.p}% до % місяця — назавжди`);
     if (typeof fanfare === 'function') fanfare();
-    if (typeof confetti === 'function') confetti(18);
+    if (typeof confetti === 'function') confetti(30);
+    if (typeof showPbonusAward === 'function') showPbonusAward(r.b);
+    else if (typeof gToast === 'function') gToast(r.b.i, `Відзнака №${r.b.num}: ${r.b.n}`, `+${r.b.p}% до % місяця — назавжди`);
   }
   else if (a === 'acc-coll') {
     const body = document.getElementById(el.dataset.t);

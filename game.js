@@ -773,6 +773,23 @@ function showLevelUp(lvl) {
 }
 const hideLevelUp = () => { const b = document.getElementById('gLvlBackdrop'); if (b) b.hidden = true; };
 
+function showPbonusAward(b) {
+  let bd = document.getElementById('gLvlBackdrop');
+  if (!bd) {
+    bd = document.createElement('div'); bd.id = 'gLvlBackdrop'; bd.className = 'g-lvl-bd';
+    document.body.appendChild(bd);
+  }
+  bd.innerHTML = `<div class="g-lvl"><div class="g-lvl-rays"></div>
+    <div class="g-lvl-in">
+      <div class="g-lvl-up">Персональна відзнака</div>
+      <div class="g-lvl-ico">${b.i}</div>
+      <div class="g-lvl-award">${b.n}</div>
+      <div class="g-lvl-r">№${b.num} · +${b.p}% до % місяця — назавжди</div>
+      <button class="btn lime" data-action="g-level-close">Прийняти відзнаку</button>
+    </div></div>`;
+  bd.hidden = false;
+}
+
 /* ---------------- ранкова цитата дня — золотий екран поверх вікна тижня ---------------- */
 function showQuoteDay() {
   const raw = quoteOfDay();
@@ -1148,7 +1165,7 @@ function vHero() {
       ${(() => { const nn = Object.keys(g_.achNew || {}).length; return nn ? `<span class="ach-new-badge">+${nn} нових</span>` : ''; })()}
       <span class="muted">${Object.keys(g_.ach).length} / ${ACHS.length} · натисни категорію</span></div>
     ${(() => {
-      const groups = ['base', 'spirit', 'body', 'will', 'mind', 'fin', 'prog', 'meta', 'fun', 'neg'];
+      const groups = ['personal', 'base', 'spirit', 'body', 'will', 'mind', 'fin', 'prog', 'meta', 'fun', 'neg'];
       const open = S.ui.achOpen;
       const achCard = a => {
         const got = !!g_.ach[a.id];
@@ -1166,21 +1183,32 @@ function vHero() {
         </div>`;
       };
       const cats = groups.map(k => {
-        const list = ACHS.filter(a => (ACH_GROUP[a.id] || 'meta') === k);
+        const isP = k === 'personal';
+        const list = isP ? (g_.pbonus || []) : ACHS.filter(a => (ACH_GROUP[a.id] || 'meta') === k);
         if (!list.length) return '';
-        const got = list.filter(a => g_.ach[a.id]).length;
-        const pct = Math.round(got / list.length * 100);
-        const newCnt = list.filter(a => g_.achNew && g_.achNew[a.id]).length;
+        const got = isP ? list.length : list.filter(a => g_.ach[a.id]).length;
+        const pct = isP ? 100 : Math.round(got / list.length * 100);
+        const newCnt = isP ? 0 : list.filter(a => g_.achNew && g_.achNew[a.id]).length;
         return `<div class="ach-cat ${open === k ? 'open' : ''} ${pct === 100 ? 'full' : ''}" data-action="ach-cat" data-k="${k}"
             title="${open === k ? 'згорнути категорію' : 'показати досягнення категорії'}">
           ${newCnt ? `<i class="ac-new">${newCnt}</i>` : ''}
           <i class="ac-fill" style="height:${pct}%"></i>
-          <div class="ac-n">${ACH_GN[k]}</div>
-          <div class="ac-c">${got} / ${list.length} · ${pct}%</div>
+          <div class="ac-n">${isP ? '🎖 Персональні' : ACH_GN[k]}</div>
+          <div class="ac-c">${isP ? list.length + ' відзнак' : got + ' / ' + list.length + ' · ' + pct + '%'}</div>
         </div>`;
       }).join('');
       let panel = '';
-      if (open) {
+      if (open === 'personal') {
+        const pcard = b => `<div class="g-ach got t4"><i class="g-ach-pnum">№${b.num}</i>
+          <div class="g-ach-i">${b.i}</div>
+          <div class="g-ach-t"><b>${esc(b.n)} <i class="g-ach-bn">+${b.p}%</i></b>
+            <span>персональна відзнака — вручена за кодом</span><i class="g-ach-date">${new Date(b.ts).toLocaleDateString('uk-UA')}</i></div>
+        </div>`;
+        panel = `<div class="ach-panel">
+          <div class="ach-panel-h"><b>🎖 Персональні відзнаки</b><span class="muted">${(g_.pbonus || []).length} · рідкісні нагороди, вручаються власником</span></div>
+          <div class="g-achgrid">${(g_.pbonus || []).map(pcard).join('')}</div>
+        </div>`;
+      } else if (open) {
         const list = ACHS.filter(a => (ACH_GROUP[a.id] || 'meta') === open);
         panel = `<div class="ach-panel">
           <div class="ach-panel-h"><b>${ACH_GN[open]}</b><span class="muted">${list.filter(a => g_.ach[a.id]).length} / ${list.length} · 🔒 — умови приховані до виконання</span></div>
