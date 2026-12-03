@@ -796,7 +796,7 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
 <script>
 /* автолікування кешу: версія sw.js не збігається — стираємо все й перезавантажуємо */
 (async () => {
-  const VER = 296;
+  const VER = 297;
   window.VER = VER;   // verTag внизу сторінки читає глобальну змінну
   try {
     const txt = await fetch('sw.js?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
@@ -1140,9 +1140,9 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
   </div>
 </footer>
 
-<script src="cloud.js?v=296"></script>
-<script src="packs.js?v=296"></script>
-<script src="updates.js?v=296"></script>
+<script src="cloud.js?v=297"></script>
+<script src="packs.js?v=297"></script>
+<script src="updates.js?v=297"></script>
 <script>
 /* ---------- морфинг теми при скролі: біла → салатова → темна ---------- */
 const ZONES = [                            // контрольні точки фону: [позиція f, колір]
