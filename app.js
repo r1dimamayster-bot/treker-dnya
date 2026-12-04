@@ -3631,30 +3631,39 @@ function applyHeroBg() {
     'repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 9px)';
   const base = 'linear-gradient(115deg,#46543f 0%,#2c352a 45%,#1d241c 100%)';
 
-  hero.style.backgroundImage = overlay + ',' + tex + ',url("' + p.bg + '"),' + base;
-  hero.style.backgroundSize = 'auto,auto,auto,' + pw + 'px ' + ph + 'px,auto';
-  hero.style.backgroundPosition = '0 0,0 0,0 0,' + offX + 'px ' + offY + 'px,0 0';
-  hero.style.backgroundRepeat = 'no-repeat,no-repeat,no-repeat,no-repeat,no-repeat';
+  const _setBg = (el, img, size, pos, rep) => {            // кеш: однаковий фон не перевиставляємо — інакше блимає
+    const k = img + '|' + size + '|' + pos;
+    if (el._bgk === k) return;
+    el._bgk = k;
+    el.style.backgroundImage = img;
+    el.style.backgroundSize = size;
+    el.style.backgroundPosition = pos;
+    el.style.backgroundRepeat = rep;
+  };
+  _setBg(hero, overlay + ',' + tex + ',url("' + p.bg + '"),' + base,
+    'auto,auto,auto,' + pw + 'px ' + ph + 'px,auto',
+    '0 0,0 0,0 0,' + offX + 'px ' + offY + 'px,0 0',
+    'no-repeat,no-repeat,no-repeat,no-repeat,no-repeat');
 
   if (rank) {
     /* ТОЙ САМИЙ масштаб полотна що й hero — інакше шов буде видно.
        зсув правої панелі відносно лівої — фото продовжується безшовно */
     const shift = rank.offsetLeft - hero.offsetLeft;
     const offXR = offX - shift;
-    rank.style.backgroundImage = overlay + ',url("' + p.bg + '"),' + base;
-    rank.style.backgroundSize = 'auto,' + pw + 'px ' + ph + 'px,auto';
-    rank.style.backgroundPosition = '0 0,' + offXR + 'px ' + offY + 'px,0 0';
-    rank.style.backgroundRepeat = 'no-repeat,no-repeat,no-repeat';
+    _setBg(rank, overlay + ',url("' + p.bg + '"),' + base,
+      'auto,' + pw + 'px ' + ph + 'px,auto',
+      '0 0,' + offXR + 'px ' + offY + 'px,0 0',
+      'no-repeat,no-repeat,no-repeat');
   }
 
-  if (strip) {
+  if (strip && strip.getBoundingClientRect().height > 0) {
     /* смуга героя — вертикальне продовження того самого полотна */
     const sr = strip.getBoundingClientRect(), hr = hero.getBoundingClientRect();
     const dxS = sr.left - hr.left, dyS = sr.top - hr.top;
-    strip.style.backgroundImage = overlay + ',url("' + p.bg + '"),' + base;
-    strip.style.backgroundSize = 'auto,' + pw + 'px ' + ph + 'px,auto';
-    strip.style.backgroundPosition = '0 0,' + (offX - dxS) + 'px ' + (offY - dyS) + 'px,0 0';
-    strip.style.backgroundRepeat = 'no-repeat,no-repeat,no-repeat';
+    _setBg(strip, overlay + ',url("' + p.bg + '"),' + base,
+      'auto,' + pw + 'px ' + ph + 'px,auto',
+      '0 0,' + (offX - dxS) + 'px ' + (offY - dyS) + 'px,0 0',
+      'no-repeat,no-repeat,no-repeat');
   }
 }
 if (!window._heroBgRs) {
