@@ -2917,9 +2917,9 @@ const qHue = v => Math.round((v - 1) / 9 * 120);          // 1 → червон�
 const qHsl = v => `hsl(${qHue(v)},72%,46%)`;
 function qSlide(inp, k) {                                  // перетягування повзунка оцінки/важкості
   const v = +inp.value;
-  if (pendingRate) pendingRate[k] = v;
+  if (pendingRate) { pendingRate[k] = v; pendingRate[k === 'd' ? 'tD' : 'tV'] = true; }
   const sl = inp.closest('.qslide');
-  if (sl) sl.style.setProperty('--v', v);
+  if (sl) { sl.style.setProperty('--v', v); sl.classList.add('set'); }
   const num = document.getElementById(k === 'd' ? 'diffNum' : 'rateNum');
   const lbl = document.getElementById(k === 'd' ? 'diffLbl' : 'rateLbl');
   if (num) { num.textContent = v; num.style.color = qHsl(v); }
@@ -2945,9 +2945,9 @@ function qMetricSync(inp) {                                // поле числ�
   }
   sl.value = v;
 }
-const slideRow = (k, cur, mark) => `
-    <div class="qslide" style="--v:${cur}">
-      <div class="qs-num" id="${k === 'd' ? 'diffNum' : 'rateNum'}" style="color:${qHsl(cur)}">${cur}</div>
+const slideRow = (k, cur, mark, set) => `
+    <div class="qslide${set ? ' set' : ''}" style="--v:${cur}">
+      <div class="qs-num" id="${k === 'd' ? 'diffNum' : 'rateNum'}" style="color:${set ? qHsl(cur) : 'var(--muted)'}">${cur}</div>
       <input type="range" class="qslider" id="${k === 'd' ? 'diffSl' : 'rateSl'}" min="1" max="10" step="1" value="${cur}" oninput="qSlide(this,'${k}')">
       <div class="qs-scale">${[1,2,3,4,5,6,7,8,9,10].map(i => `<span${i === mark ? ' class="mk"' : ''}>${i}</span>`).join('')}</div>
     </div>`;
@@ -2955,7 +2955,6 @@ function openRateModal(dateStr, id, mode) {
   const t = S.tasks.find(x => x.id === id);
   if (!t || lockedDay(dateStr)) return;
   const e = entry(dateStr, id) || {};
-  pendingRate = { date: dateStr, id, mode, v: e.rating || (mode === 'fail' ? 1 : null), d: e.diff || 7 };
   let prevR = null, prevD = null;
   for (const ds of Object.keys(S.log).sort().reverse()) {
     if (ds >= dateStr) continue;
@@ -2964,17 +2963,22 @@ function openRateModal(dateStr, id, mode) {
     if (pe?.diff && prevD === null) prevD = pe.diff;
     if (prevR !== null && prevD !== null) break;
   }
+  pendingRate = { date: dateStr, id, mode,
+    v: e.rating || (mode === 'fail' ? 1 : (prevR ?? t.w)),   // запропоноване = справжнє значення за замовчуванням
+    d: e.diff || 7,
+    tV: !!e.rating || mode === 'fail',                        // чи підтверджено дотиком — сіра шкала, доки ні
+    tD: !!e.diff };
   const m = document.getElementById('modal');
   m.classList.remove('wide', 'accwide');
   m.innerHTML = `
     <h3 style="font-size:15px;line-height:1.35">${esc(t.name)}</h3>
     <div class="muted" style="margin:-8px 0 8px">${mode === 'done' ? '✓ відмічаємо як виконано' : '✕ відмічаємо як не виконано'}</div>
     <div class="rlab">Оцінка виконання</div>
-    ${slideRow('v', pendingRate.v ?? (prevR ?? t.w), prevR ?? t.w)}
-    <div class="muted" style="margin-top:2px"><span id="rateLbl">${pendingRate.v ? rateLabel(pendingRate.v) : '<i style="color:#c05746;font-style:normal">не обрано</i>'}</span></div>
+    ${slideRow('v', pendingRate.v, prevR ?? t.w, pendingRate.tV)}
+    <div class="muted" style="margin-top:2px"><span id="rateLbl" style="color:${pendingRate.tV ? '' : 'var(--muted)'}">${rateLabel(pendingRate.v)}${pendingRate.tV ? '' : ' <i style="font-style:normal;opacity:.7">· за замовчуванням</i>'}</span></div>
     <div class="rlab" style="margin-top:12px">Складність виконання <span class="muted" style="font-weight:400;font-size:11px">— на бали не впливає, тільки статистика</span></div>
-    ${slideRow('d', pendingRate.d, prevD ?? t.diff0)}
-    <div class="muted" style="margin-top:2px"><span id="diffLbl">${diffLabel(pendingRate.d)}</span></div>
+    ${slideRow('d', pendingRate.d, prevD ?? t.diff0, pendingRate.tD)}
+    <div class="muted" style="margin-top:2px"><span id="diffLbl" style="color:${pendingRate.tD ? '' : 'var(--muted)'}">${diffLabel(pendingRate.d)}${pendingRate.tD ? '' : ' <i style="font-style:normal;opacity:.7">· за замовчуванням</i>'}</span></div>
     ${t.metric && mode === 'done' ? (() => {
       const mu = t.metric.unit || '';
       const cur = e.value != null ? +e.value : 0;
@@ -3872,6 +3876,7 @@ document.addEventListener('click', async e => {
     if (pendingRate) {
       const k = el.dataset.k || 'v';
       pendingRate[k] = +el.dataset.v;
+      pendingRate[k === 'd' ? 'tD' : 'tV'] = true;
       document.querySelectorAll(`.rate-chip[data-k="${k}"]`).forEach(c => c.classList.toggle('sel', +c.dataset.v === pendingRate[k]));
       document.getElementById(k === 'd' ? 'diffLbl' : 'rateLbl').textContent = (k === 'd' ? diffLabel : rateLabel)(pendingRate[k]);
     }

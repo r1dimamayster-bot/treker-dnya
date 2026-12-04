@@ -3788,3 +3788,8 @@ body{overflow-x:hidden}
 .yr-stats b{display:block;font-size:17px}
 .yr-stats span{font-size:9.5px;color:var(--muted);display:block;line-height:1.2}
 @media(max-width:480px){.yr-stats{grid-template-columns:repeat(2,1fr)}}
+
+/* ---------- шкала оцінки: сіра поки не торкнулись ---------- */
+.qslide:not(.set) .qslider{filter:grayscale(1);opacity:.45}
+.qslide:not(.set) .qs-num{color:var(--muted)!important}
+.qslide.set .qslider{transition:filter .2s}
