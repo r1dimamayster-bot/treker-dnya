@@ -67,7 +67,7 @@ async function cloudPull() {
   if (!supaUser) return;
   try {
     const { data, error } = await supa
-      .from('user_data').select('data').eq('user_id', supaUser.id).maybeSingle();
+      .from('user_data').select('data,updated_at').eq('user_id', supaUser.id).maybeSingle();
     if (error) { console.warn('[cloud] помилка читання:', error.message || error); return; }
     const localRaw = localStorage.getItem(LS_KEY);
     let local = null; try { local = localRaw && JSON.parse(localRaw); } catch {}
@@ -79,6 +79,7 @@ async function cloudPull() {
       return;
     }
     const cTS = cloud.updatedAt || 0;
+    if (data) try { cloudTick._ua = data.updated_at; } catch {}   // baseline для тіку — інакше перший опит з'їдав би реальну зміну
     const lTS = (local && local.updatedAt) || 0;
     if (localEmpty || cTS > lTS) {
       // хмара новіша (або локально пусто — новий пристрій) — приймаємо хмарні дані,
@@ -152,7 +153,10 @@ async function cloudTick() {
     if (cloudTick._ua == null) { cloudTick._ua = ua; return; }      // перший опит — запам'ятати стан
     if (ua === cloudTick._ua) return;                               // нічого не змінилось
     cloudTick._ua = ua;
-    if (ua !== cloudPushNow._ua) await cloudPull();                 // зміна з іншого пристрою — підтягуємо
+    if (ua !== cloudPushNow._ua) {                                  // зміна з іншого пристрою — підтягуємо
+      await cloudPull();
+      if (typeof render === 'function') render();                   // без цього екран лишався старим
+    }
   } catch {}
 }
 function cloudWatchStart() {
