@@ -2918,6 +2918,8 @@ const qHsl = v => `hsl(${qHue(v)},72%,46%)`;
 function qSlide(inp, k) {                                  // перетягування повзунка оцінки/важкості
   const v = +inp.value;
   if (pendingRate) { pendingRate[k] = v; pendingRate[k === 'd' ? 'tD' : 'tV'] = true; }
+  const okB = document.getElementById('rateOkBtn');
+  if (okB && pendingRate && pendingRate.tV) okB.disabled = false;   // оцінку обрано — кнопку відімкнено
   const sl = inp.closest('.qslide');
   if (sl) { sl.style.setProperty('--v', v); sl.classList.add('set'); }
   const num = document.getElementById(k === 'd' ? 'diffNum' : 'rateNum');
@@ -2994,8 +2996,7 @@ function openRateModal(dateStr, id, mode) {
     })() : ''}
     <div class="modal-actions rate-actions">
       <button class="btn ghost" data-action="close-modal">Скасувати</button>
-      <button class="btn ghost" data-action="rate-skip" title="оцінка 5 · важкість 5">Без оцінки</button>
-      <button class="btn" data-action="rate-ok">${mode === 'done' ? '✓ Виконано' : '✕ Не виконано'}</button>
+      <button class="btn" id="rateOkBtn" data-action="rate-ok" ${mode === 'done' && !pendingRate.tV ? 'disabled' : ''}>${mode === 'done' ? '✓ Виконано' : '✕ Не виконано'}</button>
     </div>`;
   document.getElementById('modalBackdrop').hidden = false;
 }
@@ -3878,6 +3879,8 @@ document.addEventListener('click', async e => {
       const k = el.dataset.k || 'v';
       pendingRate[k] = +el.dataset.v;
       pendingRate[k === 'd' ? 'tD' : 'tV'] = true;
+      const okB = document.getElementById('rateOkBtn');
+      if (okB) okB.disabled = false;
       document.querySelectorAll(`.rate-chip[data-k="${k}"]`).forEach(c => c.classList.toggle('sel', +c.dataset.v === pendingRate[k]));
       document.getElementById(k === 'd' ? 'diffLbl' : 'rateLbl').textContent = (k === 'd' ? diffLabel : rateLabel)(pendingRate[k]);
     }

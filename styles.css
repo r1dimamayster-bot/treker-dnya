@@ -3793,3 +3793,6 @@ body{overflow-x:hidden}
 .qslide:not(.set) .qslider{filter:grayscale(1);opacity:.45}
 .qslide:not(.set) .qs-num{color:var(--muted)!important}
 .qslide.set .qslider{transition:filter .2s}
+
+/* ---------- кнопка оцінки неактивна, доки шкала сіра ---------- */
+.btn:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.6)}
