@@ -4285,6 +4285,7 @@ document.addEventListener('click', async e => {
     const g_ = typeof G === 'function' ? G() : null;
     if (g_ && g_.achNew && g_.achNew[el.dataset.id]) { delete g_.achNew[el.dataset.id]; save(); }
   }
+  else if (a === 'ach-flip') el.closest('.g-achp')?.classList.toggle('flip');
   else if (a === 'add') openModal(null);
   else if (a === 'add-menu') { document.getElementById('addMenu')?.classList.toggle('open'); }
   else if (a === 'add-temp') { S.ui.tab = 'misc'; S.ui.miscSec = 'temp'; render(); setTimeout(() => document.getElementById('tText')?.focus(), 30); }

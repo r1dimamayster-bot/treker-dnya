@@ -1230,10 +1230,18 @@ function vHero() {
       }).join('');
       let panel = '';
       if (open === 'personal') {
-        const pcard = b => `<div class="g-ach got t4"><i class="g-ach-pnum">№${b.num}</i>
-          <div class="g-ach-i">${b.i}</div>
-          <div class="g-ach-t"><b>${esc(b.n)} <i class="g-ach-bn">+${b.p}%</i></b>
-            <span>персональна відзнака — вручена за кодом</span><i class="g-ach-date">${new Date(b.ts).toLocaleDateString('uk-UA')}</i></div>
+        const pcard = b => `<div class="g-achp" data-action="ach-flip" title="натисни — перевернути картку">
+          <div class="g-achp-in">
+            <div class="g-achp-f g-ach got t4">
+              <div class="g-ach-i">${b.i}</div>
+              <div class="g-ach-t"><b>${esc(b.n)} <i class="g-ach-bn">+${b.p}%</i></b>
+                <span>персональна відзнака</span><i class="g-ach-date">вручена за кодом · ${new Date(b.ts).toLocaleDateString('uk-UA')}</i></div>
+            </div>
+            <div class="g-achp-b g-ach got t4">
+              <div class="g-achp-num">№${b.num}</div>
+              <div class="g-achp-sub">персональна відзнака · ${new Date(b.ts).toLocaleDateString('uk-UA')}</div>
+            </div>
+          </div>
         </div>`;
         panel = `<div class="ach-panel">
           <div class="ach-panel-h"><b>🎖 Персональні відзнаки</b><span class="muted">${(g_.pbonus || []).length} · рідкісні нагороди, вручаються власником</span></div>
