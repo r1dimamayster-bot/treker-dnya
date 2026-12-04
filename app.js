@@ -685,8 +685,7 @@ function vToday() {
     </tr>`;
     }).join('');
 
-  return `<div id="gsHost"></div>
-  <section class="grid-today">
+  return `<section class="grid-today">
     <div class="today-col">
       ${dayBrief(sel)}
       <div class="act-split">

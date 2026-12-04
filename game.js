@@ -911,9 +911,27 @@ let _gsCache = '';
 function refreshGStrip() {
   const host = document.getElementById('gsHost');
   if (!host) { _gsCache = ''; return; }
+  host.hidden = S.ui.tab !== 'today';
+  if (host.hidden) return;
   const html = gameStrip();
-  const key = html.replace(/(<span class="gs-timer"[^>]*>)[\s\S]*?(<\/span>)/, '$1$2');
-  if (key === _gsCache) return;
+  const key = html
+    .replace(/(<span class="gs-timer"[^>]*>)[\s\S]*?(<\/span>)/, '$1$2')
+    .replace(/<div class="gs-xp"[^>]*><i style="width:[^"]*"><\/i>/, '<div class="gs-xp"><i></i>')
+    .replace(/Форма \d+/g, 'Форма #');
+  if (key === _gsCache) {                                   // змінились лише «живі» числа — латим точково, <img> не чіпаємо
+    const g = computeGame(), _rk = rankInfo();
+    const hp = host.querySelector('.gs-hp');
+    if (hp) hp.textContent = `Форма ${g.hp}`;
+    const xp = host.querySelector('.gs-xp');
+    if (xp) {
+      xp.title = `${_rk.cur}% місяця${_rk.ladderNeed ? ` · до «${rankOf(_rk.ladderNext)}» ${_rk.ladderNeed}%` : ''}`;
+      const i = xp.querySelector('i');
+      if (i) i.style.width = `${_rk.ladderNeed ? Math.min(100, _rk.cur / _rk.ladderNeed * 100) : 100}%`;
+    }
+    const lv = host.querySelector('.gs-lvl');
+    if (lv) lv.textContent = rankOf(_rk.idx);
+    return;
+  }
   _gsCache = key;
   host.innerHTML = html;
 }
