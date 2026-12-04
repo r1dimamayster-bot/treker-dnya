@@ -1975,6 +1975,7 @@ function openPause() {
     </div>
     <div class="muted" style="margin-top:10px;font-size:12px">🟨 — дні на паузі${paused ? ` · усього: <b>${paused}</b>` : ''} · рамка — сьогодні</div>
     <div class="modal-actions">
+      <button class="btn ghost" data-action="close-modal">Скасувати</button>
       <button class="btn ghost sm" data-action="pause-week" title="тиждень паузи від обраного дня">🏖 +7 днів від ${selDs.split('-').reverse().join('.')}</button>
       <button class="btn" data-action="close-modal">Готово</button></div>`;
   document.getElementById('modalBackdrop').hidden = false;
