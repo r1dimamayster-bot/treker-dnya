@@ -108,7 +108,14 @@ function _monthScoreCalc(y, m) {
   for (let d = new Date(y, m, 1); d < d1; d = addDays(d, 1)) {
     const ds = fmtD(d);
     if (ds > ds0) break;
-    if (pausedDay(ds)) continue;
+    if (pausedDay(ds)) {
+      /* пауза не «нуль» і не пропуск: день зараховується мінімум на 50%,
+         виконані завдання — за фактом (вище 50% — рахується реальний результат) */
+      elapsed++; active++;
+      const sc = score(ds);
+      if (sc.n) { pts += Math.max(50, sc.pct) * Math.min(1, sc.n / 5) * sc.n; n += sc.n; }
+      continue;
+    }
     elapsed++;
     const bmul = Math.max(bonusUsed(ds) ? 1 : 0, isBday(ds) ? 1.5 : 0);   // Бонус 100% / день народження (150%)
     if (bmul) {

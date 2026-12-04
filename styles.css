@@ -3814,3 +3814,9 @@ body{overflow-x:hidden}
 .g-achp-num{font-size:30px;font-weight:800;letter-spacing:.12em;line-height:1;
   color:rgba(190,200,190,.4);font-family:Georgia,'Times New Roman',serif}
 .g-achp-sub{font-size:10.5px;color:var(--muted);letter-spacing:.04em;text-align:center}
+
+/* ---------- пауза: ніжний рожевий чип замість «пропущено» ---------- */
+.pz-chip{font-style:normal;font-size:10px;font-weight:700;color:#a03460;
+  background:#f8d7e6;padding:1px 7px;border-radius:99px}
+body.dark .pz-chip{background:#5c2a3d;color:#f0aac6}
+body.sand .pz-chip{background:#efd0dc;color:#8e3a5e}
