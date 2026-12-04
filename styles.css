@@ -3820,3 +3820,7 @@ body{overflow-x:hidden}
   background:#f8d7e6;padding:1px 7px;border-radius:99px}
 body.dark .pz-chip{background:#5c2a3d;color:#f0aac6}
 body.sand .pz-chip{background:#efd0dc;color:#8e3a5e}
+
+/* ---------- стрічка героя: плавна поява замість різкого спалаху фото ---------- */
+#gsHost:not(.off) .gstrip{animation:gsFade .4s ease}
+@keyframes gsFade{from{opacity:0}to{opacity:1}}
