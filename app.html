@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="styles.css?v=297">
+<link rel="stylesheet" href="styles.css?v=298">
 </head>
 <body>
 <script>
@@ -36,7 +36,7 @@ try {
 /* автолікування кешу: якщо сторінку віддано зі старого кешу SW — стираємо все й перезавантажуємо.
    VER тримаємо синхронним із ?v= та td-web-v */
 (async () => {
-  const VER = 297;
+  const VER = 298;
   window.VER = VER;   // verTag внизу сторінки читає глобальну змінну
   try {
     const t = await fetch('sw.js?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
@@ -91,6 +91,14 @@ try {
     </div>
   </div>
 </div>
+<div id="boot"><style>
+  #boot{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#161b12}
+  #boot .bs{position:relative;font-size:96px;line-height:1;color:#39422f}
+  #boot .bs b{position:absolute;inset:0;color:#d5f24e;clip-path:inset(100% 0 0 0);animation:bsFill 1.5s ease-in-out infinite}
+  #boot .bt{position:absolute;margin-top:120px;color:#8a9478;font:600 14px system-ui;letter-spacing:.12em}
+  @keyframes bsFill{0%{clip-path:inset(100% 0 0 0)}60%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 0)}}
+  #boot.off{opacity:0;transition:.35s;pointer-events:none}
+</style><div class="bs">★<b>★</b></div><div class="bt">ТРЕКЕР ДНЯ</div></div>
 <div class="modal-backdrop" id="modalBackdrop" hidden>
   <div class="modal" id="modal"></div>
 </div>
@@ -108,11 +116,11 @@ try {
 </div>
 <input type="file" id="accImportFile" accept=".json,application/json" hidden>
 <div id="verTag" style="position:fixed;left:0;right:0;bottom:calc(6px + env(safe-area-inset-bottom,0px));text-align:center;font-size:10.5px;color:#7a8272;opacity:.75;z-index:5;pointer-events:none"></div><script>document.getElementById('verTag').textContent = 'v' + VER;</script>
-<script src="cloud.js?v=297"></script>
-<script src="quotes.js?v=297"></script>
-<script src="packs.js?v=297"></script>
-<script src="app.js?v=297"></script>
-<script src="game.js?v=297"></script>
+<script src="cloud.js?v=298"></script>
+<script src="quotes.js?v=298"></script>
+<script src="packs.js?v=298"></script>
+<script src="app.js?v=298"></script>
+<script src="game.js?v=298"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
 </body>
 </html>

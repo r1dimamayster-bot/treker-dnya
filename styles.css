@@ -3776,3 +3776,15 @@ body{overflow-x:hidden}
 
 /* v245: порожній таймер у стрічці героя не малює сірий прямокутник */
 .gs-timer:empty{display:none}
+
+/* ---------- річний звіт ---------- */
+.yr{text-align:center;padding:6px 4px}
+.yr-ico{font-size:54px;animation:gPop .5s cubic-bezier(.2,1.6,.4,1)}
+.yr-cap{font-size:11px;font-weight:800;letter-spacing:.22em;color:var(--muted);margin-top:4px}
+.yr-avg{font-size:64px;font-weight:800;color:var(--lime);line-height:1.1;text-shadow:0 0 30px rgba(213,242,78,.35)}
+.yr-tier{font-size:20px;font-weight:800;margin-top:2px}
+.yr-msg{font-size:13.5px;line-height:1.55;color:var(--muted);max-width:340px;margin:10px auto 16px}
+.yr-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.yr-stats b{display:block;font-size:17px}
+.yr-stats span{font-size:9.5px;color:var(--muted);display:block;line-height:1.2}
+@media(max-width:480px){.yr-stats{grid-template-columns:repeat(2,1fr)}}

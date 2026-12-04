@@ -340,6 +340,9 @@ const CHEER_FULL = [
 let _cheeredFull = {};
 function cheerOnDone(ds) {
   if (typeof gToast !== 'function') return;
+  const g_ = typeof G === 'function' ? G() : null;              // втіха — не частіше разу на тиждень
+  if (g_ && g_.cheerTs && Date.now() - g_.cheerTs < 7 * 864e5) return;
+  if (g_) { g_.cheerTs = Date.now(); save(); }
   const todays = S.tasks.filter(t => taskOn(t, ds) && !t.until);
   const left = todays.filter(t => !(entry(ds, t.id) || {}).done).length;
   if (!left && todays.length) {
@@ -1549,6 +1552,70 @@ function openAchBonus() {
     <div style="max-height:56vh;overflow:auto">${prows + rows || '<div class="muted">Досягнень поки немає — виконуй завдання, вони відкриються самі</div>'}</div>
     <div class="modal-actions"><button class="btn" data-action="close-modal">Закрити</button></div>`;
   document.getElementById('modalBackdrop').hidden = false;
+}
+
+/* ================= річний звіт: повідомлення за рівнем року ================= */
+function yearReportData(y) {
+  const start = gameStart(), sY = +start.slice(0, 4), sM = +start.slice(5, 7) - 1;
+  const now = today(), m0 = Math.max(0, sY === y ? sM : 0), m1 = Math.min(11, y === now.getFullYear() ? now.getMonth() : 11);
+  let sum = 0, n = 0, best = { pct: 0, m: 0 }, days = 0, done = 0;
+  for (let m = m0; m <= m1; m++) {
+    const p = typeof _monthScoreCalc === 'function' ? _monthScoreCalc(y, m) : 0;
+    if (p > 0) { sum += p; n++; if (p > best.pct) best = { pct: Math.round(p), m }; }
+  }
+  for (const ds in S.log) {
+    if (+ds.slice(0, 4) !== y) continue;
+    days++;
+    for (const e of Object.values(S.log[ds])) if (e.done) done++;
+  }
+  return { avg: n ? Math.round(sum / n) : 0, months: n, days, done, best, from: m0 };
+}
+const YEAR_TIERS = [
+  [90, '👑', 'Рік-еталон', 'Майже без прогалин — ти серед тих небагатьох, хто реально тримає слово, дане собі. Такий рік не випадковість, це характер.'],
+  [70, '🔥', 'Сильний рік', 'Більшість днів закриті — це вже не настрій, а система. Дисципліна тримається саме на таких, як ти.'],
+  [50, '💪', 'Солідний рік', 'Понад половину шляху — впевнено і стабільно. З такого рівня росте справжня майстерність.'],
+  [30, '🌿', 'Живий рік', 'Ти жив із трекером — не ідеально, але по-справжньому. Половина шляху — це вже дисципліна, на якій можна будувати.'],
+  [0,  '🌱', 'Рік спроб', 'Цей рік був більше про спроби, ніж про результат — і це чесно. Ти не кинув: стежка протоптана, наступний рік піде легше.'],
+];
+function openYearReport(y) {
+  const d = yearReportData(y);
+  let tier = YEAR_TIERS[YEAR_TIERS.length - 1];
+  for (const t of YEAR_TIERS) { if (d.avg >= t[0]) { tier = t; break; } }
+  const m = document.getElementById('modal');
+  m.classList.remove('accwide'); m.classList.add('wide');
+  const MN = ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'];
+  m.innerHTML = `<div class="yr">
+      <div class="yr-ico">${tier[1]}</div>
+      <div class="yr-cap">Річний звіт · ${y}</div>
+      <div class="yr-avg">${d.avg}%</div>
+      <div class="yr-tier">${tier[2]}</div>
+      <div class="yr-msg">${tier[3]}</div>
+      <div class="yr-stats">
+        <div><b>${d.months}</b><span>місяців у грі</span></div>
+        <div><b>${d.days}</b><span>днів записів</span></div>
+        <div><b>${d.done}</b><span>виконань</span></div>
+        <div><b>${d.best.pct}%</b><span>найкращий: ${MN[d.best.m]}</span></div>
+      </div>
+    </div>
+    <div class="modal-actions"><button class="btn lime" data-action="close-modal">У новий рік!</button></div>`;
+  document.getElementById('modalBackdrop').hidden = false;
+  if (typeof confetti === 'function') confetti(24);
+}
+function yearReportAuto() {
+  try {
+    if (!ACC.current) return;
+    const now = new Date(), y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
+    let repY = null;
+    if (m === 11 && d >= 20) repY = y;          // кінець грудня — звіт за цей рік
+    else if (m === 0 && d <= 7) repY = y - 1;   // перші дні січня — за минулий
+    if (!repY) return;
+    const g_ = G();
+    if (g_.yearReported === repY) return;
+    if (!document.getElementById('modalBackdrop').hidden) return;
+    if (!Object.keys(S.log).length) return;
+    g_.yearReported = repY; save();
+    openYearReport(repY);
+  } catch (e) {}
 }
 
 /* ================= щотижневий підсумок ================= */
@@ -3692,6 +3759,7 @@ function render() {
       <div style="font:12px/1.5 monospace;white-space:pre-wrap;color:#7a3428">${esc(err.message)}\n${esc((err.stack || '').split('\n').slice(0, 5).join('\n'))}</div></section>`;
   }
   maybeTour();
+  yearReportAuto();
   weekReviewAuto();
   maybeDayCal();
   demoAnim();
@@ -4793,6 +4861,8 @@ async function boot() {
   } else {
     showAccPicker();
   }
+  const boot = document.getElementById('boot');            // сплеш гасне лише коли апка реально зібралась
+  if (boot) { boot.classList.add('off'); setTimeout(() => boot.remove(), 400); }
 }
 
 function enterAccount(id) {

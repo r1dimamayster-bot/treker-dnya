@@ -34,7 +34,7 @@ function cloudInit() {
     });
     supa.auth.onAuthStateChange(async (ev, session) => {
       const u = session && session.user;
-      if (u && !supaUser) { supaUser = u; await cloudPull(); if (typeof render === 'function') render(); }
+      if (u && !supaUser) { supaUser = u; await cloudPull(); cloudWatchStart(); if (typeof render === 'function') render(); }
       if (!u && supaUser) { supaUser = null; if (typeof render === 'function') render(); }
     });
     return true;
@@ -139,6 +139,29 @@ function cloudPush() {
   _cloudPushTimer = setTimeout(cloudPushNow, 2000);   // батчимо серії змін
 }
 
+/* періодичне опитування хмари: другий пристрій бачить зміни без перезавантаження.
+   Дешевий запит лише updated_at; повний pull — тільки коли зміна справді чужа. */
+let _cloudTickIv = null;
+async function cloudTick() {
+  if (!supaUser || !supa) return;
+  if (document.hidden || _saveTimer) return;   // незаписані локальні зміни виграють — pull перечекає
+  try {
+    const { data } = await supa.from('user_data').select('updated_at').eq('user_id', supaUser.id).maybeSingle();
+    const ua = data && data.updated_at;
+    if (!ua) return;
+    if (cloudTick._ua == null) { cloudTick._ua = ua; return; }      // перший опит — запам'ятати стан
+    if (ua === cloudTick._ua) return;                               // нічого не змінилось
+    cloudTick._ua = ua;
+    if (ua !== cloudPushNow._ua) await cloudPull();                 // зміна з іншого пристрою — підтягуємо
+  } catch {}
+}
+function cloudWatchStart() {
+  if (_cloudTickIv) return;
+  cloudTick._ua = null;
+  _cloudTickIv = setInterval(cloudTick, 45000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) cloudTick(); });
+}
+
 /* негайний пуш найсвіжішого локального стану — викликається таймером і при закритті вкладки */
 async function cloudPushNow() {
   clearTimeout(_cloudPushTimer); _cloudPushTimer = null;
@@ -146,9 +169,11 @@ async function cloudPushNow() {
   const json = localStorage.getItem(LS_KEY);
   if (!json) return;
   try {
+    const ua = new Date().toISOString();
     const { error } = await supa.from('user_data').upsert(
-      { user_id: supaUser.id, data: JSON.parse(json), updated_at: new Date().toISOString() },
+      { user_id: supaUser.id, data: JSON.parse(json), updated_at: ua },
       { onConflict: 'user_id' });
+    if (!error) cloudPushNow._ua = ua;   // свій пуш — tick його не вважатиме чужою зміною
     if (error) {
       console.warn('[cloud] помилка запису:', error.message || error);
       if (typeof syncBadge === 'function') syncBadge('error');
