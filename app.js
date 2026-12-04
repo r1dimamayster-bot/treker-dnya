@@ -3665,6 +3665,12 @@ function applyHeroBg() {
       'auto,' + pw + 'px ' + ph + 'px,auto',
       '0 0,' + (offX - dxS) + 'px ' + (offY - dyS) + 'px,0 0',
       'no-repeat,no-repeat,no-repeat');
+    /* запам'ятовуємо фон: коли refreshGStrip перепише стрічку, новий елемент
+       одразу буде з фото — без кадру без фону */
+    window._gsBgCss = 'background-image:' + strip.style.backgroundImage +
+      ';background-size:' + strip.style.backgroundSize +
+      ';background-position:' + strip.style.backgroundPosition +
+      ';background-repeat:' + strip.style.backgroundRepeat;
   }
 }
 if (!window._heroBgRs) {

@@ -897,7 +897,7 @@ function gameStrip() {
   const _rk = rankInfo();
   const okPhoto = g_.photo && (/^(data:image|https?:)/.test(g_.photo) || (g_.photo.startsWith('attachments/') && hasPy()));
   const ava = okPhoto ? `<img class="gs-photo" src="${g_.photo}" onerror="this.onerror=null;this.outerHTML='<span class=&quot;gs-ava&quot;>${g_.avatar}</span>'">` : `<span class="gs-ava">${g_.avatar}</span>`;
-  return `<div class="gstrip" data-action="tab" data-tab="hero" title="Профіль героя">
+  return `<div class="gstrip" data-action="tab" data-tab="hero" title="Профіль героя" style="${window._gsBgCss || ''}">
     ${ava}
     <span class="gs-lvl" title="Звання року">${rankOf(_rk.idx)}</span>
     <div class="gs-xp" title="${_rk.cur}% місяця${_rk.ladderNeed ? ` · до «${rankOf(_rk.ladderNext)}» ${_rk.ladderNeed}%` : ''}"><i style="width:${_rk.ladderNeed ? Math.min(100, _rk.cur / _rk.ladderNeed * 100) : 100}%"></i></div>
@@ -918,8 +918,8 @@ let _gsCache = '';
 function refreshGStrip() {
   const host = document.getElementById('gsHost');
   if (!host) { _gsCache = ''; return; }
-  host.hidden = S.ui.tab !== 'today';
-  if (host.hidden) return;
+  host.classList.toggle('off', S.ui.tab !== 'today');   // collapse, не display:none — шар і фон лишаються в пам'яті
+  if (S.ui.tab !== 'today') return;
   const html = gameStrip();
   const key = html
     .replace(/(<span class="gs-timer"[^>]*>)[\s\S]*?(<\/span>)/, '$1$2')

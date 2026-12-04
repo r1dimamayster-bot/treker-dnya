@@ -3799,7 +3799,7 @@ body{overflow-x:hidden}
 
 /* ---------- стрічка героя поза #view: повертаємо візуальний розрив ---------- */
 #gsHost{margin-top:14px}
-#gsHost[hidden]{display:none}
+#gsHost.off{height:0;overflow:hidden;visibility:hidden;margin-top:0}
 
 /* ---------- дата досягнення не липне до опису ---------- */
 .g-ach-t .g-ach-date{display:block;margin-top:1px}
