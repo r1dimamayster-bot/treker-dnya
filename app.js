@@ -685,7 +685,7 @@ function vToday() {
     </tr>`;
     }).join('');
 
-  return `${typeof gameStrip === 'function' ? gameStrip() : ''}
+  return `<div id="gsHost"></div>
   <section class="grid-today">
     <div class="today-col">
       ${dayBrief(sel)}
@@ -3756,6 +3756,7 @@ function render() {
                 : S.ui.tab === 'quotes' ? (typeof vQuotes === 'function' ? vQuotes() : '')
                 : S.ui.tab === 'guide' ? (typeof vGuide === 'function' ? vGuide() : '')
                 : vToday();
+    if (typeof refreshGStrip === 'function') refreshGStrip();   // стрічка героя — не переписувати DOM без змін
   } catch (err) {
     console.error('render:', err);
     v.innerHTML = `<section class="card" style="border-color:#d08a7d">

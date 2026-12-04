@@ -904,6 +904,19 @@ function gameStrip() {
     })()}</span>
   </div>`;
 }
+/* стрічка живе в стабільній ноді #gsHost: переписуємо DOM тільки коли HTML реально змінився —
+   інакше кожен render() перезавантажував <img> і стрічка «дьоргалась».
+   Текст таймера в ключ не беремо: його й так оновлює інтервал. */
+let _gsCache = '';
+function refreshGStrip() {
+  const host = document.getElementById('gsHost');
+  if (!host) { _gsCache = ''; return; }
+  const html = gameStrip();
+  const key = html.replace(/(<span class="gs-timer"[^>]*>)[\s\S]*?(<\/span>)/, '$1$2');
+  if (key === _gsCache) return;
+  _gsCache = key;
+  host.innerHTML = html;
+}
 
 /* ---------------- вигляд: вкладка «Герой» ---------------- */
 /* спільне для спарклайнів: колір/назва рівня форми, підпис дня, рядок чисел під графіком */
