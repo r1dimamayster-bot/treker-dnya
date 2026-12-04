@@ -3796,3 +3796,7 @@ body{overflow-x:hidden}
 
 /* ---------- кнопка оцінки неактивна, доки шкала сіра ---------- */
 .btn:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.6)}
+
+/* ---------- стрічка героя поза #view: повертаємо візуальний розрив ---------- */
+#gsHost{margin-top:14px}
+#gsHost[hidden]{display:none}

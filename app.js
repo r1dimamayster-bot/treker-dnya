@@ -569,10 +569,11 @@ function renderNav() {
     return `<button class="pill ${S.ui.tab === k ? 'active' : ''}" data-action="tab" data-tab="${k}" title="${n}"><span class="pi">${ic}</span><span class="lbl">${n}</span>${dot}</button>`;
   };
   const _p = TABS.map(_tp);
-  document.getElementById('mainNav').innerHTML =
-    _p.slice(0, 4).join('') + '<i class="nav-sep"></i>' +
+  const navEl = document.getElementById('mainNav');
+  const navHtml = _p.slice(0, 4).join('') + '<i class="nav-sep"></i>' +
     _p.slice(4, 8).join('') + '<i class="nav-sep"></i>' +
     _p.slice(8).join('');
+  if (navEl._h !== navHtml) { navEl.innerHTML = navHtml; navEl._h = navHtml; }   // без змін — не перебудовувати (блимання)
   const d = today();
   document.getElementById('heroDate').textContent = fmtDateLong(d);
   const ds = fmtD(d);
