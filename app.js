@@ -853,7 +853,10 @@ function maybeDayCal() {
     if (!ACC.current || dayCalShown) return;
     if (window.innerWidth <= 760) return;                          // на мобільному — лише через вкладку «Календар»
     if (!document.getElementById('modalBackdrop').hidden) return;   // перечекає закриття іншої модалки
+    const g_ = typeof G === 'function' ? G() : null;
+    if (g_ && g_.qdayDay === fmtD(today())) { dayCalShown = true; return; }   // сьогодні вже бачили — не блимати при кожному перезавантаженні
     dayCalShown = true;
+    if (g_) { g_.qdayDay = fmtD(today()); save(); }
     setTimeout(() => { if (typeof showQuoteDay === 'function') showQuoteDay(); else openWeekCal(); }, 700);   // золотий екран: цитата + тиждень разом
   } catch (e) {}
 }
