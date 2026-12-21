@@ -217,3 +217,39 @@ async function cloudPushNow() {
     cloudReportError(e, 'push не вдався');
   }
 }
+
+/* відстеження помилок: window.onerror / unhandledrejection → таблиця app_errors.
+   INSERT-only через RLS — прочитати може лише власник у Dashboard.
+   Дедуплікація: той самий збій не частіше разу на 10 хв, загалом — раз на хвилину. */
+(function () {
+  if (SUPA_URL.includes('YOUR-')) return;
+  const seen = {};
+  let last = 0;
+  function reportErr(msg, src, line, col, err) {
+    try {
+      if (src && /^chrome-extension:|^moz-extension:|^safari-web-extension:/.test(src)) return;
+      const now = Date.now();
+      if (now - last < 60000) return;
+      const key = String(msg) + '|' + String(src);
+      if (seen[key] && now - seen[key] < 10 * 60 * 1000) return;
+      last = now; seen[key] = now;
+      if (Object.keys(seen).length > 50) for (const k in seen) if (now - seen[k] > 3600000) delete seen[k];
+      fetch(SUPA_URL + '/rest/v1/app_errors', {
+        method: 'POST',
+        headers: { apikey: SUPA_KEY, Authorization: 'Bearer ' + SUPA_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({
+          ver: (typeof VER !== 'undefined' ? VER : null),
+          message: String(msg || '').slice(0, 1000),
+          source: String(src || location.href).slice(0, 300),
+          lineno: line || null, colno: col || null,
+          stack: err && err.stack ? String(err.stack).slice(0, 4000) : null,
+          url: location.href.slice(0, 500),
+          user_agent: navigator.userAgent.slice(0, 300),
+          user_id: supaUser ? supaUser.id : null
+        })
+      }).catch(() => {});
+    } catch (_) {}
+  }
+  window.addEventListener('error', e => reportErr(e.message, e.filename, e.lineno, e.colno, e.error));
+  window.addEventListener('unhandledrejection', e => reportErr('unhandledrejection: ' + ((e.reason && (e.reason.message || e.reason)) || e.reason)));
+})();

@@ -4906,6 +4906,11 @@ function enterAccount(id) {
     document.body.classList.add('panel-mode');
     if (!enterAccount._tabSet) { S.ui.tab = PANEL_TAB; enterAccount._tabSet = true; }
   }
+  // глибокі посилання з PWA-ярликів маніфесту: app.html#stats → відкрити «Статистику»
+  if (!PANEL) {
+    const h = (location.hash || '').replace(/^#/, '');
+    if (TABS.some(([k]) => k === h)) { S.ui.tab = h; S.ui.dayOffset = 0; }
+  }
   // міграція: паливна метрика для завдання про авто
   const ft = S.tasks.find(t => /без авто/i.test(t.name) && !t.metric);
   if (ft) ft.metric = { unit: 'км', conv: { type: 'fuel', rate: 8, price: 56 } };

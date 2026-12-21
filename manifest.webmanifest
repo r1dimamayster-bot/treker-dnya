@@ -11,5 +11,28 @@
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Сьогодні",
+      "short_name": "Сьогодні",
+      "description": "Завдання та квести поточного дня",
+      "url": "app.html#today",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Статистика",
+      "short_name": "Статистика",
+      "description": "Прогрес, серії та звання",
+      "url": "app.html#stats",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Календар",
+      "short_name": "Календар",
+      "description": "Місячний огляд активності",
+      "url": "app.html#cal",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
   ]
 }
