@@ -1275,11 +1275,11 @@ function vAwards() {
   const card = (name, sub, btn, cls) =>
     `<div class="g-award ${cls}"><div class="aw-rank">${name}</div><div class="aw-sub">${sub}</div>${btn}</div>`;
   return `<section class="card">
-    <div class="card-head"><h3>Нагороди</h3><span class="muted">${cards.length} карток · ${fused.length} злиттів</span>
+    <div class="card-head"><h3>Нагороди</h3><span class="muted">${cards.length + fused.length + 1} карток</span>
       <button class="btn ghost sm" data-action="timeline" title="стрічка подій: старт, звання, рідкісні досягнення">🧭 Хронологія</button></div>
-    <div class="muted" style="font-size:10.5px;margin:4px 0 12px">⚗ з'єднуй картки: різні склади → сума · однакові → сума/1.5</div>
+    <div class="muted" style="font-size:10.5px;margin:4px 0 12px" title="різні склади → сума · однакові → сума/1.5">⚗ з'єднання карток</div>
     <div class="aw-grid">
-      ${card('🌱 Старт', 'почав шлях у трекері', '', 'g-fused')}
+      ${card('🌱 Старт', 'старт', '', 'g-fused')}
       ${fused.map((f, i) => card(`🧬 ${rankOf(f.res)}`,
         `${f.a.rank} + ${f.b.rank}`,
         `<button class="g-fuse-btn" data-action="fuse-split" data-i="${i}" title="розділити">↩ розділити</button>`, 'g-fused')).join('')}
@@ -1290,9 +1290,8 @@ function vAwards() {
           `<button class="g-fuse-btn" data-action="fuse-pick" data-y="${a.year}">${S.ui.fuseSel === a.year ? '✓ вибрано' : '⚗ з\'єднати'}</button>`,
           S.ui.fuseSel === a.year ? 'sel' : '');
       }).join('')}
-      ${!cards.length && !fused.length ? '<div class="muted">нагород поки немає — завершуй роки з високими званнями</div>' : ''}
     </div>
-    ${S.ui.fuseSel != null ? `<div class="muted" style="margin-top:8px">→ тепер натисни ⚗ на другій картці — вона повинна бути з іншого року</div>` : ''}
+    ${S.ui.fuseSel != null ? `<div class="muted" style="margin-top:8px">→ обери другу картку</div>` : ''}
   </section>`;
 }
 

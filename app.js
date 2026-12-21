@@ -1328,7 +1328,7 @@ function vStats() {
   ${catRows ? `<section class="card"><div class="card-head"><h3>Ефективність категорій</h3>
     <span class="muted">середнє по днях · клацни рядок — розбивка по днях</span></div>
     <div class="cat-rows">${catRows}</div></section>` : ''}
-  <section class="card" style="margin-top:14px">
+  <section class="card" style="margin-top:18px">
     <div class="card-head" data-action="eff-toggle" style="cursor:pointer"><h3>Ефективність по завданнях ${effTableOpen ? '▾' : '▸'}</h3><span class="muted">${{ week: 'цей тиждень', month: 'останні 30 днів', all: 'весь час' }[S.ui.range]} · день ${score(ds0).pct}%${typeof monthScore === 'function' ? ` · місяць ${Math.round(monthScore(new Date().getFullYear(), new Date().getMonth()))}%` : ''} · досягнень ${typeof G === 'function' ? Object.keys(G().ach).length : '—'}/${typeof ACHS !== 'undefined' ? ACHS.length : '—'}</span></div>
     ${effTableOpen ? `<table class="task-table">
       <thead><tr><th>Завдання</th><th>Категорія</th><th>Виконано</th><th>Провали</th><th></th><th></th></tr></thead>
@@ -3017,10 +3017,8 @@ function taskRowsHTML() {
       <span class="mv"><button class="mv-btn" data-action="task-up" data-id="${t.id}" title="вище">▲</button><button class="mv-btn" data-action="task-down" data-id="${t.id}" title="нижче">▼</button></span>
       <span class="cat-chip" style="${catStyle(t.cat)}">${CATS[t.cat]?.n || 'Інше'}</span>
       <div class="grow">
-        <div class="task-name">${esc(t.name)}${dreamOfTask(t.id) ? ' <i class="dl-chip" title="пов\'язано з мрією">🔗 мрія</i>' : ''}${t.until ? ' <i class="miss-chip">архів</i>' : ''}</div>
-        <div class="t-sub">${daysLabel(t)} · ${t.w}/10${t.date && t.date < ds0 ? ` · завершилось ${t.date.slice(8, 10)}.${t.date.slice(5, 7)}` : ''}${t.from ? ` · з ${t.from.split('-').reverse().join('.')}` : ''}${t.until ? ` · архів з ${t.until.split('-').reverse().join('.')}` : ''}${t.metric
-          ? ` · ${esc(t.metric.unit)}${t.metric.conv?.type === 'fuel' ? ' → грн' : t.metric.conv?.type === 'coef' ? ' ×коеф' : ''}`
-          : ''}</div>
+        <div class="task-name" title="${esc(t.name)}">${esc(t.name)}${dreamOfTask(t.id) ? ' <i class="dl-chip" title="пов\'язано з мрією">🔗 мрія</i>' : ''}${t.until ? ' <i class="miss-chip">архів</i>' : ''}</div>
+        <div class="t-sub">${daysLabel(t)} · ${t.w}/10${t.metric ? ` · ${esc(t.metric.unit)}` : ''}</div>
       </div>
       ${t.until ? `<button class="btn ghost sm" data-action="task-restore" data-id="${t.id}" title="повернути в план">♻</button>` : ''}
       <button class="btn ghost sm" data-action="edit" data-id="${t.id}" title="змінити">✎</button>

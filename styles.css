@@ -2844,6 +2844,7 @@ body.dark .pz-d.on{background:#4a3f1e;border-color:#a08434;color:#f0d98a}
 .tm-cats .manage-row .btn.sm{padding:6px 9px}
 .tm-cats .cat-chip{padding:4px 8px;font-size:11px}
 .tm-cats .manage-row .grow{white-space:nowrap}
+.tm-tasks .manage-row .task-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
 @media(max-width:760px){
   .tm-wrap{flex-direction:column;overflow:auto;min-height:0}
   .tm-cats{flex:none;width:auto;border-left:none;border-top:1px solid var(--line);padding:12px 0 0}
