@@ -3821,4 +3821,9 @@ body{overflow-x:hidden}
 body.dark .pz-chip{background:#5c2a3d;color:#f0aac6}
 body.sand .pz-chip{background:#efd0dc;color:#8e3a5e}
 
+/* ---------- хмара недоступна: спокійне, але помітне попередження ---------- */
+.cloud-warn{color:#9a6418;background:#fdf1d7;border:1px solid #ecd39d;border-radius:9px;padding:3px 8px;font-size:11.5px;font-weight:700}
+body.dark .cloud-warn{color:#e8c86a;background:#3d341c;border-color:#6d5720}
+body.sand .cloud-warn{color:#80531c;background:#f5dfb7;border-color:#d7b982}
+
 

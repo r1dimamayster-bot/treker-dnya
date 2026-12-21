@@ -2348,7 +2348,9 @@ function openAccEdit() {
       <div id="accCloudBody" hidden>
       ${cloudOn()
         ? `<div class="acc-cloud"><span class="acc-cloud-em">☁ ${esc(supaUser.email || 'Google-акаунт')}</span>
-            <span class="muted">синхронізується між пристроями</span>
+            ${typeof cloudIsDown === 'function' && cloudIsDown()
+              ? '<span class="cloud-warn">⚠ хмара тимчасово недоступна — дані безпечно лишаються на цьому пристрої</span>'
+              : '<span class="muted">синхронізується між пристроями</span>'}
             <button class="btn ghost sm" data-action="cloud-out">вийти з Google</button></div>`
         : `<div class="acc-cloud"><span class="muted">Дані лише на цьому пристрої. Увійди — і прогрес синхронізується між телефоном і комп'ютером.</span>
             <button class="btn ghost sm" data-action="cloud-in">🔵 Увійти через Google</button></div>`}
@@ -5039,7 +5041,10 @@ function showAccPicker(first = false, back = false) {
 /* статус хмари в екрані вибору акаунта */
 function cloudStatus() {
   if (typeof supa === 'undefined' || !supa) return '';
-  if (supaUser) return `<div class="muted" style="margin-bottom:14px">☁ ${esc(supaUser.email || 'акаунт Google')} — синхронізовано · <a href="#" data-action="cloud-out">вийти</a></div>`;
+  if (supaUser) {
+    const down = typeof cloudIsDown === 'function' && cloudIsDown();
+    return `<div class="muted" style="margin-bottom:14px">☁ ${esc(supaUser.email || 'акаунт Google')} — ${down ? '<span class="cloud-warn">хмара недоступна, дані локально</span>' : 'синхронізовано'} · <a href="#" data-action="cloud-out">вийти</a></div>`;
+  }
   return `<button class="btn ghost" data-action="cloud-in" style="width:100%;justify-content:center;margin-bottom:14px">🔵 Увійти через Google — синхронізація між пристроями</button>`;
 }
 

@@ -5,9 +5,28 @@
 const SUPA_URL = 'https://fppjzvlisozfooglzigb.supabase.co';
 const SUPA_KEY = 'sb_publishable_AaY60KROUrWzpcq6ucSnCw_FcxHKOpN';
 
-let supa = null, supaUser = null, _cloudPushTimer = null, _supaLoading = null;
+let supa = null, supaUser = null, _cloudPushTimer = null, _supaLoading = null, _cloudDown = false, _cloudDirty = false;
 
 const cloudOn = () => !!supaUser;
+const cloudIsDown = () => _cloudDown;
+
+/* єдина точка стану хмари: технічні деталі — в консоль,
+   користувачу — зрозуміло і без паніки (дані лишаються локально) */
+function cloudReportError(err, op) {
+  _cloudDown = true;
+  console.warn('[cloud] ' + op + ':', err && (err.message || err.error_description || err.error) || err);
+  if (typeof syncBadge === 'function') syncBadge('error');
+  const now = Date.now();
+  if (now - (cloudReportError._toastAt || 0) < 10 * 60 * 1000) return;
+  cloudReportError._toastAt = now;
+  const show = n => {
+    if (typeof gToast === 'function')
+      gToast('☁️', 'Хмара недоступна', 'Прогрес безпечно лишається на цьому пристрої. Синхронізація продовжиться автоматично.');
+    else if (n < 20) setTimeout(() => show(n + 1), 500);   // cloud.js вантажиться раніше за game.js
+  };
+  setTimeout(() => show(0), 300);
+}
+function cloudReportOk() { _cloudDown = false; }
 
 /* бібліотека тягнеться лише коли ключі реально налаштовані —
    інакше CDN-скрипт блокував би парсинг сторінки на кожному завантаженні */
@@ -44,10 +63,13 @@ function cloudInit() {
 /* ---------------- вхід / вихід ---------------- */
 async function cloudSignIn() {
   if (!supa) return;
-  await supa.auth.signInWithOAuth({
-    provider: 'google',
-    options: { redirectTo: location.origin + location.pathname }
-  });
+  try {
+    const { error } = await supa.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: location.origin + location.pathname }
+    });
+    if (error) cloudReportError(error, 'не вдалось розпочати вхід');
+  } catch (e) { cloudReportError(e, 'не вдалось розпочати вхід'); }
 }
 async function cloudSignOut() {
   if (!supa) return;
@@ -68,7 +90,8 @@ async function cloudPull() {
   try {
     const { data, error } = await supa
       .from('user_data').select('data,updated_at').eq('user_id', supaUser.id).maybeSingle();
-    if (error) { console.warn('[cloud] помилка читання:', error.message || error); return; }
+    if (error) { cloudReportError(error, 'помилка читання'); return; }
+    cloudReportOk();
     const localRaw = localStorage.getItem(LS_KEY);
     let local = null; try { local = localRaw && JSON.parse(localRaw); } catch {}
     const localEmpty = !local || !local.accounts || !Object.keys(local.accounts).length;
@@ -130,7 +153,7 @@ async function cloudPull() {
       cloudPushNow();
     }
     // cTS === lTS — синхронізовано, нічого не робимо
-  } catch (e) { console.warn('[cloud] pull не вдався:', e); }
+  } catch (e) { cloudReportError(e, 'pull не вдався'); }
 }
 
 function cloudPush() {
@@ -147,7 +170,10 @@ async function cloudTick() {
   if (!supaUser || !supa) return;
   if (document.hidden || _saveTimer) return;   // незаписані локальні зміни виграють — pull перечекає
   try {
-    const { data } = await supa.from('user_data').select('updated_at').eq('user_id', supaUser.id).maybeSingle();
+    const { data, error } = await supa.from('user_data').select('updated_at').eq('user_id', supaUser.id).maybeSingle();
+    if (error) { cloudReportError(error, 'опитування хмари'); return; }
+    cloudReportOk();
+    if (_cloudDirty) { await cloudPushNow(); return; }   // хмара ожила — доставляємо зміни, записані під час збою
     const ua = data && data.updated_at;
     if (!ua) return;
     if (cloudTick._ua == null) { cloudTick._ua = ua; return; }      // перший опит — запам'ятати стан
@@ -157,7 +183,7 @@ async function cloudTick() {
       await cloudPull();
       if (typeof render === 'function') render();                   // без цього екран лишався старим
     }
-  } catch {}
+  } catch (e) { cloudReportError(e, 'опитування хмари'); }
 }
 function cloudWatchStart() {
   if (_cloudTickIv) return;
@@ -179,11 +205,15 @@ async function cloudPushNow() {
       { onConflict: 'user_id' });
     if (!error) cloudPushNow._ua = ua;   // свій пуш — tick його не вважатиме чужою зміною
     if (error) {
-      console.warn('[cloud] помилка запису:', error.message || error);
-      if (typeof syncBadge === 'function') syncBadge('error');
-    } else if (typeof syncBadge === 'function') syncBadge('synced');
+      _cloudDirty = true;
+      cloudReportError(error, 'помилка запису');
+    } else {
+      _cloudDirty = false;
+      cloudReportOk();
+      if (typeof syncBadge === 'function') syncBadge('synced');
+    }
   } catch (e) {
-    console.warn('[cloud] push не вдався:', e);
-    if (typeof syncBadge === 'function') syncBadge('error');
+    _cloudDirty = true;
+    cloudReportError(e, 'push не вдався');
   }
 }
