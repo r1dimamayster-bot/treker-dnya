@@ -71,7 +71,11 @@ function bonusInit() {
   g_.bonus.monthsUsed = g_.bonus.monthsUsed || {};
   const d = new Date(), ym = d.getFullYear() * 12 + d.getMonth();
   if (g_.bonus.lastYm == null) g_.bonus.lastYm = ym;                    // перший запуск — 7 уже нараховано
-  else if (g_.bonus.lastYm !== ym) { g_.bonus.lastYm = ym; g_.bonus.pool += 7; }
+  else if (g_.bonus.lastYm < ym) {
+    g_.bonus.pool += 7 * (ym - g_.bonus.lastYm);
+    g_.bonus.lastYm = ym;
+    save();
+  }
 
   return g_.bonus;
 }
@@ -754,10 +758,10 @@ function gToast(icon, title, sub, sticky) {
   }
   const el = document.createElement('div');
   el.className = 'gtoast' + (sticky ? ' sticky' : '');
-  el.innerHTML = `<span class="gtoast-i">${icon}</span><div><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</div><button class="gtoast-x" aria-label="закрити">✕</button>`;
+  el.innerHTML = `<span class="gtoast-i">${esc(icon)}</span><div><b>${esc(title)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</div><button class="gtoast-x" aria-label="закрити">✕</button>`;
   box.appendChild(el);
   while (box.children.length > 4) box.firstChild.remove();   // стопка не росте безмежно
-  if (!sticky) setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 400); }, 25000);
+  if (!sticky) setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 400); }, 3800);
   el.addEventListener('click', () => el.remove());
   return el;
 }
@@ -925,7 +929,7 @@ function refreshGStrip() {
     .replace(/(<span class="gs-timer"[^>]*>)[\s\S]*?(<\/span>)/, '$1$2')
     .replace(/<div class="gs-xp"[^>]*><i style="width:[^"]*"><\/i>/, '<div class="gs-xp"><i></i>')
     .replace(/Форма \d+/g, 'Форма #');
-  if (key === _gsCache) {                                   // змінились лише «живі» числа — латим точково, <img> не чіпаємо
+  if (key === _gsCache && host.firstElementChild) {
     const g = computeGame(), _rk = rankInfo();
     const hp = host.querySelector('.gs-hp');
     if (hp) hp.textContent = `Форма ${g.hp}`;
@@ -1504,14 +1508,6 @@ streakDays = () => streakInfo().n;
 /* ---------------- запуск ---------------- */
 window.Game = { onChange, compute: computeGame, strip: gameStrip };
 
-/* app.js вантажиться РАНІШЕ game.js — перший рендер іде без смуги героя.
-   Викликати render() тут синхронно НЕМОЖЛИВО: gameStrip використовує const-кеші,
-   оголошені нижче у файлі (TDZ) — тому відкладаємо до завершення виконання скрипта.
-   Плюс самозцілення: якщо через 800мс смуги досі нема — рендеримо ще раз. */
-if (typeof render === 'function') {
-  setTimeout(() => { try { render(); } catch (e) {} }, 0);
-  setTimeout(() => { try { if (!document.querySelector('.gstrip')) render(); } catch (e) {} }, 800);
-}
 
 
 /* ---------- кеш продуктивності: перерахунок лише після зміни даних (_dRev з app.js) ---------- */

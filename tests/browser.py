@@ -1,0 +1,221 @@
+"""Run with Python, Playwright and installed Chrome. Uses only localhost."""
+import os
+import json
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+
+from playwright.sync_api import sync_playwright
+
+
+class Handler(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+def check(browser, base, width):
+    context = browser.new_context(viewport={"width": width, "height": 844},
+                                  reduced_motion="reduce", has_touch=width < 761)
+    context.route("https://**/*", lambda route: route.abort())
+    page = context.new_page()
+    errors = []
+    page.on("pageerror", lambda exc: (print(exc), errors.append(str(exc))))
+    page.on("console", lambda m: print(m.text) if m.text.startswith("render:") else None)
+    page.set_default_timeout(5500)
+    loc = page.locator
+
+    def snap(name):
+        if os.getenv("TD_SHOTS"):
+            page.screenshot(path=f"{os.environ['TD_SHOTS']}/{name}-{width}.png")
+
+    def dismiss():
+        loc(".gtoast-x:visible").evaluate_all("buttons => buttons.forEach(b=>b.click())")
+        if loc('[data-action=tour-skip]:visible').count():
+            page.click("[data-action=tour-skip]")
+
+    page.goto(base)
+    snap("landing")
+    page.click("#startGame")
+    page.fill("#rgName", "Tester")
+    page.click("#rgPwTgl")
+    for value in ["short", "sample phrase 123"]:
+        page.fill("#rgP1", value)
+        page.fill("#rgP2", value)
+        page.click("#rgGo")
+        if value == "short":
+            assert loc("#rgErr").is_visible()
+    page.wait_for_url("**/app.html")
+    page.fill("#accPw", "wrong")
+    page.click("[data-action=acc-login]")
+    loc("#accBox .acc-err").wait_for()
+    page.fill("#accPw", "sample phrase 123")
+    page.click("[data-action=acc-login]")
+    loc("[data-action=tour-skip]").wait_for()
+    dismiss()
+    page.evaluate("G().qdayDay=fmtD(today());save()")
+    page.wait_for_timeout(1500)
+    dismiss()
+    snap("app")
+    for kind in ["task", "note", "dream", "temp"]:
+        page.click("[data-action=add-menu]")
+        page.click(f'[data-action=qa-open][data-k={kind}]')
+        if kind == "task":
+            page.fill("#fName", "Test task")
+            page.click("[data-action=save-task]")
+            dismiss()
+            continue
+        page.fill("#qaText" if kind == "temp" else "#qaTitle", "Test " + kind)
+        if kind == "temp":
+            page.fill("#qaTime", "")
+        page.click("[data-action=qa-save]")
+        dismiss()
+    page.click("[data-action=toggle]")
+    loc("#rateSl").press("End")
+    loc("#diffSl").press("Home")
+    page.click("#rateOkBtn")
+    page.wait_for_timeout(1600)
+    dismiss()
+    snap("tasks")
+    assert page.evaluate("""() => {
+      const db=JSON.parse(localStorage.getItem(LS_KEY)), d=db.accounts[db.current].data;
+      const r=d.log[fmtD(today())][d.tasks[0].id];
+      return r.done && r.rating===10 && r.diff===1 && d.notes.length && d.temp.length && d.dreams.length;
+    }""")
+    page.click("[data-action=tmgr-open]")
+    snap("manager")
+    page.keyboard.press("Escape")
+    page.click("[data-action=temp-fail]")
+    assert page.evaluate("S.temp[0].fail && !S.temp[0].done")
+    page.click("[data-action=temp-done]")
+    assert page.evaluate("S.temp[0].done && !S.temp[0].fail && !S.temp[0].failDate")
+    tomorrow = page.evaluate("fmtD(addDays(today(), 1))")
+    page.fill("#dayPicker", tomorrow)
+    assert page.evaluate("S.ui.dayOffset") == 1
+    page.click("[data-action=day-now]")
+    assert page.evaluate("S.ui.dayOffset") == 0
+    page.click("[data-action=task-menu]")
+    page.click(".tsheet [data-action=timer-start]")
+    page.click("[data-dlg=ok]")
+    assert page.evaluate("S.timer.mode==='focus' && S.timer.running")
+    for action in ("timer-pause", "timer-pause", "timer-stop"):
+        page.click("#gsTimer")
+        page.click(f"#modal [data-action={action}]")
+    assert page.evaluate("S.timer===null")
+    page.click(".hero-rgt [data-action=acc-switch]")
+    page.click('[data-t=accMngBody]')
+    with page.expect_download() as backup:
+        page.click('#accMngBody [data-action=acc-export]')
+    assert 'Test task' in backup.value.path().read_text(encoding="utf-8")
+    if width == 320:
+        restore = browser.new_page(viewport={"width": 320, "height": 844})
+        restore.set_default_timeout(5500)
+        restore.route("https://**/*", lambda route: route.abort())
+        restore.goto(base + "app.html")
+        restore.locator("#accBackdrop:not([hidden])").wait_for()
+        data = json.loads(backup.value.path().read_text(encoding="utf-8"))
+        account = next(iter(data["accounts"].values()))
+        account["data"]["notes"][0]["text"] = "x" * 1000000
+
+        def upload():
+            restore.set_input_files("#accImportFile", {"name": "backup.json",
+                "mimeType": "application/json", "buffer": json.dumps(data).encode()})
+            restore.click("#dlgBox [data-dlg=ok]")
+
+        upload()
+        restore.locator("[data-action=acc-pick]").wait_for()
+        original = restore.evaluate("localStorage.getItem(LS_KEY)")
+        assert json.loads(original)["accounts"] == data["accounts"]
+        account["data"]["notes"][0]["text"] = "x" * 6000000
+        upload()
+        restore.get_by_text("Імпорт не виконано", exact=False).wait_for()
+        assert restore.evaluate("localStorage.getItem(LS_KEY)") == original
+        assert restore.evaluate("JSON.stringify(ACC)") == original
+        restore.keyboard.press("Escape")
+        restore.click("[data-action=acc-pick]")
+        restore.fill("#accPw", "sample phrase 123")
+        restore.click("[data-action=acc-login]")
+        restore.locator("[data-action=toggle].on").wait_for(state="attached")
+        restore.close()
+        print("Backup restore and storage limit passed")
+    page.keyboard.press("Escape")
+    for tab in ["cal", "stats", "misc", "hero", "awards", "quotes", "guide", "today"]:
+        button = loc(f"#mainNav [data-tab={tab}]")
+        if not button.is_visible():
+            page.click("#mainNav .more")
+            button = loc(f"#moreTabs [data-tab={tab}]")
+        button.click()
+        assert page.evaluate("S.ui.tab") == tab
+        assert loc("#view").inner_text().strip() and "Помилка рендера" not in loc("#view").inner_text()
+        print(width, tab, page.evaluate("""() => [document.body.scrollWidth, view.scrollWidth,view.clientWidth]"""))
+        assert page.evaluate("document.body.scrollWidth <= innerWidth && view.scrollWidth <= view.clientWidth + 1")
+        snap(tab)
+    page.click("#themeBtn")
+    assert page.evaluate("document.body.classList.contains('dark')")
+    page.click("#themeBtn")
+    assert page.evaluate("document.body.classList.contains('sand')")
+    if width < 761:
+        page.evaluate("window.scrollTo(0,document.body.scrollHeight)")
+        assert abs(loc("#mainNav").bounding_box()["y"] + loc("#mainNav").bounding_box()["height"] - 844) < 2
+    page.click("#themeBtn")
+    assert page.evaluate("!document.body.matches('.dark,.sand')")
+    page.evaluate("navigator.serviceWorker.ready.then(()=>true)")
+    page.reload()
+    loc("#accBackdrop:not([hidden])").wait_for()
+    assert not loc("#view").inner_text()
+    assert page.evaluate("!!navigator.serviceWorker.controller")
+    assert page.evaluate("caches.match('app.html').then(Boolean)")
+    context.set_offline(True)
+    page.goto(base + 'app.html?offline=1#today')
+    page.click("[data-action=acc-pick]")
+    page.fill("#accPw", "sample phrase 123")
+    page.click("[data-action=acc-login]")
+    loc("[data-action=toggle].on").wait_for(state="attached")
+    if width == 390:
+        for action, current in [("save", "sample phrase 123"), ("del", "new sample phrase")]:
+            dismiss()
+            page.click(".hero-rgt [data-action=acc-switch]")
+            page.click('[data-t=accPwBody]')
+            if action == "save":
+                page.fill("#accNewPw", "new sample phrase")
+                page.fill("#accRepeatPw", "new sample phrase")
+            page.fill("#accCurPw", current)
+            page.click(f"[data-action=acc-pw-{action}]")
+            loc("#modalBackdrop").wait_for(state="hidden")
+        assert page.evaluate("!JSON.parse(localStorage.getItem(LS_KEY)).accounts[ACC.current].profile.pw")
+    assert page.evaluate("""() => {
+      const ds = fmtD(today()), t = S.tasks[0];
+      S.game.quests = {};
+      S.game.quest = null;
+      const pending = Array.from({length:4}, (_,i)=>({...t,id:'pending'+i,prio:5}));
+      S.tasks = [...pending, t];
+      if (_scoreCalc(ds).bmap[t.id] !== 1) return false;
+      S.tasks = [t];
+      const before = _scoreCalc(ds).got;
+      S.game.quests[ds] = t.id;
+      return _scoreCalc(ds).got===before*2 && before>0;
+    }""")
+    assert not errors, errors
+    context.close()
+
+
+if __name__ == "__main__":
+    root = Path(__file__).resolve().parents[1]
+    with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(root))) as server:
+        Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            with sync_playwright() as playwright:
+                browser = playwright.chromium.launch(channel="chrome")
+                base = f"http://127.0.0.1:{server.server_port}/"
+                probe = browser.new_page()
+                probe.route("https://**/*", lambda route: route.abort())
+                probe.goto(base + "app.html")
+                probe.locator("#accBackdrop:not([hidden])").wait_for()
+                assert probe.evaluate((root / "tests/sync.js").read_text(encoding="utf-8"))
+                print("Sync simulations passed")
+                probe.close()
+                for w in (320, 390, 1440, 768):
+                    check(browser, base, w)
+                browser.close()
+        finally:
+            server.shutdown()

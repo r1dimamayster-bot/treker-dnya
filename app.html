@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co; worker-src 'self'; object-src 'none'; base-uri 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#9aa79c">
@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="description" content="Трекер дня — трекер звичок з гейміфікацією: військові звання, серії, досягнення. Працює в браузері та офлайн.">
 <meta property="og:title" content="Трекер дня">
-<meta property="og:description" content="Трекер звичок і продуктивності: звання, серії, досягнення. Спробуй демо — реєстрація не потрібна.">
+<meta property="og:description" content="Трекер звичок і продуктивності: звання, серії, досягнення. Почни локально без Google.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="icon-512.png">
 <title>Трекер дня</title>
@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="styles.css?v=320">
+<link rel="stylesheet" href="styles.css?v=321">
 </head>
 <body>
 <script>
@@ -36,14 +36,15 @@ try {
 /* автолікування кешу: якщо сторінку віддано зі старого кешу SW — стираємо все й перезавантажуємо.
    VER тримаємо синхронним із ?v= та td-web-v */
 (async () => {
-  const VER = 320;
+  const VER = 321;
   window.VER = VER;   // verTag внизу сторінки читає глобальну змінну
   try {
     const t = await fetch('sw.js?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
     const m = t.match(/td-web-v(\d+)/);
-    if (m && +m[1] !== VER) {
+    if (m && +m[1] > VER && sessionStorage.getItem('td.reload') !== m[1]) {
+      sessionStorage.setItem('td.reload', m[1]);
       const keys = await caches.keys();
-      await Promise.all(keys.map(k => caches.delete(k)));
+      await Promise.all(keys.filter(k => k.startsWith('td-web-v')).map(k => caches.delete(k)));
       const regs = navigator.serviceWorker ? await navigator.serviceWorker.getRegistrations() : [];
       await Promise.all(regs.map(r => r.unregister()));
       location.reload();
@@ -67,13 +68,14 @@ try {
             <div class="hero-date" id="heroDate"></div>
           </div>
           <div class="hero-rgt">
-            <nav class="pills" id="mainNav"></nav>
+            <button id="syncBadge" class="sync-dot" data-action="sync-status" hidden><i class="sdot"></i><span></span></button>
+            <button class="wbtn ico" id="themeBtn" data-action="theme" aria-label="Змінити тему"></button>
+            <button class="wbtn ico" id="installBtn" data-action="install-app" title="Встановити застосунок">↓</button>
             <button class="wbtn ico" id="widgetBtn" hidden data-action="widget" title="Віджет">◧</button>
             <button class="wbtn ico" id="notesBtn" hidden data-action="notesw" title="Блокнот">🗒</button>
             <button class="wbtn ico" id="timerBtn" hidden data-action="timer-open" title="Таймер">⏱</button>
             <button class="wbtn ico" id="panelBtn" hidden data-action="panel-open" title="Винести цю вкладку на другий екран">🖥</button>
-            <button class="wbtn ico" data-action="acc-switch" title="Акаунт — пароль і вибір">👤</button>
-            <button class="wbtn ico" data-action="app-update" title="Оновити програму" aria-label="Оновити програму">↻</button>
+            <button class="wbtn ico" data-action="acc-switch" title="Профіль і налаштування" aria-label="Профіль і налаштування"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
           </div>
         </div>
         <div class="hero-main">
@@ -83,15 +85,30 @@ try {
           </div>
         </div>
       </header>
-      <aside class="rank-panel" data-action="rank-chart" title="Військове звання — графік шляху за всі роки">
+      <button class="rank-panel" data-action="rank-chart" title="Військове звання — графік шляху за всі роки">
         <div class="rank-badge" id="rankBadge"></div>
-      </aside>
+      </button>
     </div>
+    <nav class="pills" id="mainNav" aria-label="Розділи"></nav>
     <div id="gsHost"></div>
     <main id="view"></main>
     </div>
   </div>
 </div>
+<dialog id="moreDialog" class="sheet" aria-labelledby="moreTitle">
+  <form method="dialog"><h2 id="moreTitle">Ще</h2><button aria-label="Закрити">×</button></form>
+  <div id="moreTabs"></div>
+  <button data-action="acc-switch">Профіль і налаштування</button>
+  <button data-action="install-app">Встановити застосунок</button>
+  <button data-action="app-update">Перевірити оновлення</button>
+</dialog>
+<dialog id="conflictDialog" class="sheet" aria-labelledby="conflictTitle">
+  <form method="dialog"><h2 id="conflictTitle">Дві версії прогресу</h2><button aria-label="Закрити">×</button></form>
+  <p>Обидві копії мають зміни. Автоматичну синхронізацію призупинено. Вибір стосується всіх профілів.</p>
+  <p id="conflictDates"></p>
+  <button data-action="sync-choice" data-source="local">Залишити дані з цього пристрою</button>
+  <button data-action="sync-choice" data-source="remote">Завантажити дані з хмари</button>
+</dialog>
 <div id="boot"><style>
   #boot{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#161b12}
   #boot .bs{position:relative;font-size:96px;line-height:1;color:#39422f}
@@ -117,11 +134,12 @@ try {
 </div>
 <input type="file" id="accImportFile" accept=".json,application/json" hidden>
 <div id="verTag" style="position:fixed;left:0;right:0;bottom:calc(6px + env(safe-area-inset-bottom,0px));text-align:center;font-size:10.5px;color:#7a8272;opacity:.75;z-index:5;pointer-events:none"></div><script>document.getElementById('verTag').textContent = 'v' + VER;</script>
-<script src="cloud.js?v=320"></script>
-<script src="quotes.js?v=320"></script>
-<script src="packs.js?v=320"></script>
-<script src="app.js?v=320"></script>
-<script src="game.js?v=320"></script>
+<script src="profile.js?v=321"></script>
+<script src="cloud.js?v=321"></script>
+<script src="quotes.js?v=321"></script>
+<script src="packs.js?v=321"></script>
+<script src="app.js?v=321"></script>
+<script src="game.js?v=321"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
 </body>
 </html>

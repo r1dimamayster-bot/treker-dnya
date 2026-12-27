@@ -38,6 +38,7 @@ let ACC = { current: null, accounts: {} };
 const BASE_CATS = { ...CATS };
 const CAT_PALETTE = ['#ffd6e0', '#d0f0e0', '#e2d8f8', '#ffe8c2', '#c9e8f7', '#f4f0b8', '#d9dfd0'];
 function syncCats() {
+  Object.assign(CATS, BASE_CATS);
   const g = S.game || {};
   const del = g.delCats || {};
   for (const k of Object.keys(CATS)) if (!BASE_CATS[k] || del[k]) delete CATS[k];
@@ -56,6 +57,8 @@ function applyData(d) {
   S.temp = d.temp || []; S.notes = d.notes || [];
   S.dreams = d.dreams || []; S.game = d.game || {}; S.appTime = d.appTime || 0;
   S.timer = d.timer || null;
+  lastTimerSnap = null;
+  _scoreCache.clear();
   syncCats();
   bumpDataRev();
 }
@@ -84,15 +87,38 @@ async function readRaw() {
   if (hasPy()) { try { return await window.pywebview.api.read(); } catch { return null; } }
   return localStorage.getItem(LS_KEY);
 }
-let _saveTimer = null;
+let _saveTimer = null, localSaveFailed = false, appReady = false;
+function storeSnapshot(json, importing = false) {
+  try {
+    const disk = localStorage.getItem(LS_KEY);
+    if (disk && disk !== lastSaved && JSON.parse(disk).updatedAt !== (lastSaved && JSON.parse(lastSaved).updatedAt)) {
+      if (importing) return false;
+      localSaveFailed = true;
+      syncBadge('storage');
+      alert('Інша вкладка зберегла зміни. Щоб не перезаписати їх, запис зупинено. Експортуй свою версію через кнопку «Не збережено», потім онови сторінку.');
+      return false;
+    }
+    localStorage.setItem(LS_KEY, json);
+    lastSaved = json;
+    localSaveFailed = false;
+    return true;
+  } catch {
+    if (importing) return false;
+    localSaveFailed = true;
+    syncBadge('storage');
+    alert('Не вдалося зберегти зміни. Не закривай вкладку. Експортуй резервну копію та звільни місце у браузері.');
+    return false;
+  }
+}
 function _saveNow() {
+  clearTimeout(_saveTimer);
   if (!ACC.current || !ACC.accounts[ACC.current]) { _saveTimer = null; return; }
   _saveTimer = null;
   ACC.accounts[ACC.current].data = packData();
-  ACC.updatedAt = Date.now();   // мітка для хмарної синхронізації: новіше завжди виграє
+  ACC.updatedAt = Math.max(Date.now(), (ACC.updatedAt || 0) + 1);
   const json = JSON.stringify(ACC);
-  lastSaved = json;
   if (hasPy()) {
+    lastSaved = json;
     try {
       window.pywebview.api.save(json)
         .then(() => window.pywebview.api.stat && window.pywebview.api.stat())
@@ -100,7 +126,7 @@ function _saveNow() {
         .catch(() => {});
     } catch {}
   }
-  else localStorage.setItem(LS_KEY, json);
+  else if (!storeSnapshot(json)) return;
   syncBadge('saved');
   if (typeof cloudPush === 'function') cloudPush();   // хмарна синхронізація (якщо увійшли)
   if (window.Game && Game.onChange) { try { Game.onChange(); } catch (e) {} }
@@ -112,10 +138,12 @@ function save() {
   if (_saveTimer) return;          // зміни коалесуються — запис раз на ~1.2 с
   _saveTimer = setTimeout(_saveNow, 1200);
 }
-window.addEventListener('pagehide', () => { if (_saveTimer) _saveNow(); if (typeof cloudPushNow === 'function') cloudPushNow(); });
+window.addEventListener('pagehide', () => { if (_saveTimer) _saveNow(); if (_cloudDirty) cloudPushNow(); });
 
 /* індикатор стану збереження у хедері: зелена крапка — все збережено, оранжева — процес/помилка */
 function syncBadge(state) {
+  if (localSaveFailed) state = 'storage';
+  else if (syncConflict) state = 'conflict';
   const el = document.getElementById('syncBadge');
   if (!el) return;
   const cloud = typeof cloudOn === 'function' && cloudOn();
@@ -129,8 +157,13 @@ function syncBadge(state) {
     saved:   'Збережено на цьому пристрої',
     syncing: 'Синхронізую з хмарою…',
     synced:  'Синхронізовано з хмарою — прогрес доступний з будь-якого пристрою',
-    error:   'Хмара недоступна — дані в безпеці локально, синхронізується пізніше',
+    error: 'Синхронізація призупинена. Натисни для повтору',
+    storage: 'Не збережено! Експортуй дані',
+    conflict: 'Дві версії даних. Натисни, щоб вибрати',
   }[state] || '';
+  el.dataset.state = state;
+  el.setAttribute('aria-label', el.title);
+  el.querySelector('span').textContent = ({saved:'Локально',synced:'У хмарі',syncing:'Синхронізація',saving:'Зберігаю',error:'Немає зв’язку',storage:'Не збережено',conflict:'Конфлікт'})[state];
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden && _saveTimer) _saveNow(); });
 
@@ -141,6 +174,7 @@ const today = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
 const dayIdx = d => (d.getDay() + 6) % 7;            // 0 = Пн
 const mondayOf = d => { const x = new Date(d); x.setDate(x.getDate() - dayIdx(x)); return x; };
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const calendarOffset = ds => (Date.parse(ds) - Date.parse(fmtD(today()))) / 86400000;
 const esc = s => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const fmtDateLong = d => `${DAYS_FULL[dayIdx(d)]}, ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
 
@@ -177,14 +211,14 @@ function _scoreCalc(dateStr) {
   // виконано з оцінкою r → max × r/10; оцінка ≥7 → +0.7 бонус; провал → −1
   const ts = tasksFor(dateStr);
   const n = ts.length;
-  // квест дня: квестове завдання рахується ×2 (лише сьогодні; у лог нічого не пишеться)
-  const qid = (dateStr === fmtD(today()) && S.game?.quest?.date === dateStr) ? S.game.quest.taskId : null;
+  const qid = recordedQuest(dateStr);
   // база = середнє % завдань; бонуси/штрафи — плоскі % дня поверх
   let sum = 0, bonus = 0, maxSum = 0, potSum = 0, potBonus = 0, done = 0, failN = 0, r10n = 0;
   const blist = [], plist = [];
   const failPen = () => Math.min(3, 0.5 + ++failN * 0.5);   // 1й −1 · 2й −1.5 · 3й −2 · 5й+ −3
   // комбо десяток: 1-3 → +1 · 4 → +1.5 · 5 → +2 · далі +0.2
-  const tenBonus = () => { ++r10n; return r10n === 4 ? 1.5 : r10n >= 5 ? 2 + (r10n - 5) * 0.2 : 1; };
+  let potentialTens = 0;
+  const tenBonus = n => n === 4 ? 1.5 : n >= 5 ? 2 + (n - 5) * 0.2 : 1;
   for (const t of ts) {
     const tm = t.w * 10 + (t.prio || 3) * 10;
     const lb = dreamOfTask(t.id) ? 1.1 : 1;          // завдання прив'язане до мрії → +10% ваги
@@ -195,10 +229,13 @@ function _scoreCalc(dateStr) {
       const r = e.rating || 10;
       const c = tm * r / 10 * lb * (t.id === qid ? 2 : 1);
       sum += c; potSum += c;
-      if (r >= 7) { const b = r === 10 ? tenBonus() : r / 10; blist.push({ id: t.id, std: b }); plist.push(b); }
+      if (r >= 7) {
+        blist.push({ id: t.id, std: r === 10 ? tenBonus(++r10n) : r / 10 });
+        plist.push(r === 10 ? tenBonus(++potentialTens) : r / 10);
+      }
     }
     else if (e?.fail) { const p = failPen(); bonus -= p; potBonus -= p; }
-    else { potSum += tm * lb * (t.id === qid ? 2 : 1); plist.push(tenBonus()); }  // ще можна: рейтинг 10 → комбо
+    else { potSum += tm * lb * (t.id === qid ? 2 : 1); plist.push(tenBonus(++potentialTens)); }
   }
   // >20 завдань: 5 найменших бонусів (21–25) → ×3…×3.4; поза 25 — без бонусу
   const bmap = {};
@@ -239,10 +276,13 @@ function questDays(d) {                                    // 3 випадков
   while (out.length < 3) out.push(pool.splice(Math.floor(r() * pool.length), 1)[0]);
   return out;
 }
-function questTaskOf(ds) {                              // квестове завдання будь-якої дати (детерміновано)
+function recordedQuest(ds) {
+  return S.game.quests?.[ds] || (S.game.quest?.date === ds ? S.game.quest.taskId : null);
+}
+function questTaskOf(ds) {
+  if (recordedQuest(ds)) return recordedQuest(ds);
   const d = new Date(ds + 'T12:00:00');
   if (!questDays(d).includes((d.getDay() + 6) % 7)) return null;
-  if (ds === fmtD(today()) && S.game?.quest?.taskId) return S.game.quest.taskId;
   const ts = tasksFor(ds);
   const h = [...ds].reduce((a, c) => ((a * 31 + c.charCodeAt(0)) | 0), 7);
   return ts.length ? ts[Math.abs(h) % ts.length].id : null;
@@ -251,7 +291,7 @@ function questTaskId(pick) {
   const ds = fmtD(today());
   const g = S.game || {};
   if (!questDays(today()).includes((today().getDay() + 6) % 7)) return null;   // сьогодні не квестовий день
-  const valid = id => id && S.tasks.some(t => t.id === id);
+  const valid = id => id && S.tasks.some(t => t.id === id && taskOn(t, ds));
   if (g.quest && g.quest.date === ds) {
     if (valid(g.quest.taskId)) return g.quest.taskId;
     if (!pick) return null;
@@ -261,7 +301,10 @@ function questTaskId(pick) {
   const h = [...ds].reduce((a, c) => ((a * 31 + c.charCodeAt(0)) | 0), 7);   // seed = дата
   const nid = ts.length ? ts[Math.abs(h) % ts.length].id : null;
   if (g.quest && g.quest.date === ds && g.quest.taskId === nid) return nid;  // без змін — без save
+  g.quests ||= {};
+  if (g.quest?.taskId) g.quests[g.quest.date] = g.quest.taskId;
   g.quest = { date: ds, taskId: nid };
+  g.quests[ds] = nid;
   save();
   return nid;
 }
@@ -301,7 +344,7 @@ function catLevel(cat) {
    але не раніше дати початку гри (Нова гра / новий акаунт = відлік із сьогодні) */
 const EDIT_BACK = 10, VIEW_BACK = 30;
 const gameStart = () => (S.game && S.game.started) || Object.keys(S.log).sort()[0] || fmtD(today());
-const backLimit = () => Math.min(VIEW_BACK, Math.max(0, Math.round((today() - new Date(gameStart() + 'T12:00:00')) / 86400000)));
+const backLimit = () => Math.min(VIEW_BACK, Math.max(0, -calendarOffset(gameStart())));
 const canEditDay = ds => ds >= gameStart() && ds >= fmtD(addDays(today(), -EDIT_BACK));
 const futureDay = ds => ds > fmtD(today());
 function lockedDay(ds) {
@@ -352,19 +395,20 @@ function cheerOnDone(ds) {
     return;
   }
   // перші 7 днів користування — випадкові підбадьорення (не на кожне, щоб не набридало)
-  const dayN = Math.round((today() - new Date(gameStart() + 'T12:00:00')) / 86400000);
+  const dayN = -calendarOffset(gameStart());
   if (dayN <= 6 && Math.random() < 0.4) {
     const m = CHEER_EARLY[(Math.random() * CHEER_EARLY.length) | 0];
     gToast(m[0], m[1], m[2]);
   }
 }
 
-function toggleTask(dateStr, id) {
+function toggleTask(dateStr, id, result) {
   if (lockedDay(dateStr)) return;
   const day = S.log[dateStr] || (S.log[dateStr] = {});
   const e = day[id] || (day[id] = {});
   e.done = !e.done;
-  if (e.done) e.fail = false;
+  if (e.done) Object.assign(e, result, {fail:false});
+  else { delete e.rating; delete e.diff; delete e.value; }
   e.ts = e.done ? Date.now() : null;
   save(); render();
   if (e.done && dateStr === fmtD(today())) cheerOnDone(dateStr);
@@ -373,7 +417,7 @@ function toggleTask(dateStr, id) {
 function failRun(t, ds) {
   let n = 0;
   for (let i = 0; i < 15; i++) {
-    const d2 = fmtD(addDays(new Date(ds), -i));
+    const d2 = fmtD(addDays(new Date(ds + 'T12:00:00'), -i));
     if (!taskOn(t, d2)) continue;
     const e = entry(d2, t.id);
     if (e && e.fail) n++;
@@ -385,7 +429,7 @@ function failRun(t, ds) {
 function taskStreak(t, ds) {
   let n = 0;
   for (let i = 0; i < 366; i++) {
-    const d2 = fmtD(addDays(new Date(ds), -i));
+    const d2 = fmtD(addDays(new Date(ds + 'T12:00:00'), -i));
     if (!taskOn(t, d2)) continue;
     if (typeof pausedDay === 'function' && _paused(d2)) continue;
     const e = entry(d2, t.id);
@@ -399,7 +443,10 @@ function toggleFail(dateStr, id) {
   const day = S.log[dateStr] || (S.log[dateStr] = {});
   const e = day[id] || (day[id] = {});
   e.fail = !e.fail;
-  if (e.fail) { e.done = false; e.ts = Date.now(); } else { e.ts = null; }
+  if (e.fail) {
+    Object.assign(e, {done:false, ts:Date.now(), rating:1, diff:10});
+    delete e.value;
+  } else { e.ts = null; delete e.rating; delete e.diff; }
   save(); render();
 }
 function setMetric(dateStr, id, val) {
@@ -431,8 +478,34 @@ function metricCalc(t, total) {
 }
 
 /* ================= навігація ================= */
-const TABS = [['today','Сьогодні','🏠'],['hero','Герой','🎖'],['stats','Статистика','📊'],['cal','Календар','📅'],
-              ['misc','Органайзер','🗂'],['awards','Нагороди','🏆'],['quotes','Цитати','💬'],['guide','Довідник','❓']];
+const TABS = [
+  ['today','Сьогодні','M4 5h16v15H4z M8 3v4m8-4v4M8 13l3 3 5-5'],
+  ['cal','Календар','M3 5h18v16H3zM7 3v4m10-4v4M3 10h18M8 14h1m5 0h1m-7 3h1'],
+  ['stats','Статистика','M4 4v16h16M9 16v-5m5 5V5m5 11V9'],
+  ['misc','Органайзер','M3 6h7l2 2h9v12H3zM3 11h18'],
+  ['hero','Герой','M12 3l8 3v6q0 5-8 9-8-4-8-9V6zM8 13l4-4 4 4'],
+  ['awards','Нагороди','M7 4h10v6a5 5 0 0 1-10 0zM7 6H3q0 6 5 6m9-6h4q0 6-5 6m-4 3v5m-4 0h8'],
+  ['quotes','Цитати','M3 5h18v12H10l-5 4v-4H3zM8 10h8m-8 3h5'],
+  ['guide','Довідник','M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1zM12 6v14']
+];
+function renderSections() {
+  const nav = document.getElementById('mainNav');
+  const secondary = TABS.slice(4).some(([id]) => id === S.ui.tab);
+  const buttons = TABS.map(([id, label, path], i) => {
+    const active = S.ui.tab === id;
+    const news = id === 'hero' && Object.keys(S.game.achNew || {}).length;
+    if (active) document.querySelector('.hero-title').textContent = id === 'today' ? 'Огляд дня' : label;
+    return `<button class="pill${active ? ' active' : ''}${i > 3 ? ' secondary' : ''}" data-action="tab" data-tab="${id}" ${active ? 'aria-current="page"' : ''}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>${label}${news ? '<i class="nav-dot"></i>' : ''}</button>`;
+  });
+  const html = buttons.join('') + `<button class="pill more${secondary ? ' active' : ''}" data-action="more" aria-haspopup="dialog" aria-controls="moreDialog">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.1m6.9 0h.1m6.9 0h.1" stroke-width="4"/></svg>Ще</button>`;
+  if (nav._h === html) return;
+  const focused = nav.contains(document.activeElement);
+  nav.innerHTML = nav._h = html;
+  document.getElementById('moreTabs').innerHTML = buttons.slice(4).join('');
+  if (focused) nav.querySelector('.active:not(.secondary), .active.secondary')?.focus({preventScroll:true});
+}
 
 /* звання не знижується: найвище досягнуте у кожному році зберігається у S.game.rankBest
    у форматі мапи { рік: idx } — тоді новий рік чесно починає з нуля, а не наслідує
@@ -502,17 +575,17 @@ const uiPrompt = (msg, def = '', title = 'Введення') =>
     <div class="modal-actions"><button class="btn ghost" data-dlg="no">Скасувати</button>
       <button class="btn" data-dlg="ok">OK</button></div>`, 'dlgIn').then(v => v);
 
-const persistAcc = () => {
+const persistAcc = (candidate = ACC) => {
   if (_saveTimer) _saveNow();
-  ACC.updatedAt = Date.now();   // зміни профілю (фото, фон, пароль) — такі ж дані: мітка + пуш у хмару
-  const json = JSON.stringify(ACC);
-  lastSaved = json;
-  if (hasPy()) { try { window.pywebview.api.save(json); } catch {} }
-  else {
-    try { localStorage.setItem(LS_KEY, json); }
-    catch (e) { console.warn('[persistAcc] localStorage переповнений:', e); }
-  }
+  const importing = candidate !== ACC;
+  if (importing && localSaveFailed) return false;
+  candidate.updatedAt = Math.max(Date.now(), (ACC.updatedAt || 0) + 1);
+  const json = JSON.stringify(candidate);
+  if (hasPy()) { lastSaved = json; try { window.pywebview.api.save(json); } catch {} }
+  else if (!storeSnapshot(json, importing)) return false;
+  ACC = candidate;
   if (typeof cloudPush === 'function') cloudPush();
+  return true;
 };
 
 function renderNav() {
@@ -520,35 +593,6 @@ function renderNav() {
   applyTheme();
   if (typeof bonusInit === 'function') bonusInit();   // нараховує 7 бонусів на місяць
   questTaskId(true);                                // квест дня — до score() нижче
-  // кнопка теми у хедері (додається динамічно, index.html не чіпаємо)
-  const hr = document.querySelector('.hero-rgt');
-  if (hr && !document.getElementById('themeBtn'))
-    hr.insertAdjacentHTML('afterbegin', '<button class="wbtn ico" id="themeBtn" data-action="theme">🎨</button>');
-  if (hr && !document.getElementById('syncBadge'))
-    hr.insertAdjacentHTML('afterbegin', '<span class="sync-dot pend" id="syncBadge" hidden><i class="sdot"></i></span>');
-  /* мобільна кнопка-меню: згортає всі іконки в один кружечок */
-  if (!window.navTglMenu) window.navTglMenu = () => {
-    const r = document.querySelector('.hero-rgt');
-    if (!r) return;
-    r.classList.toggle('open');
-    clearTimeout(window._navTglT);
-    if (r.classList.contains('open')) window._navTglT = setTimeout(() => r.classList.remove('open'), 5000);
-  };
-  const ht = document.querySelector('.hero-top');
-  if (ht && !document.getElementById('navTgl')) {
-    ht.insertAdjacentHTML('beforeend', '<button id="navTgl" title="меню" onclick="navTglMenu()">☰</button>');
-  }
-  if (hr && !document.getElementById('installBtn'))
-    hr.insertAdjacentHTML('beforeend', '<button class="wbtn ico" id="installBtn" data-action="install-app" title="Ярлик на робочий стіл — швидкий доступ">🖥</button>');
-  // логічний порядок кружечків: статус • розділи ‖ системні ‖ акаунт
-  if (hr && !hr.dataset.ordered) {
-    hr.dataset.ordered = 1;
-    const nav = document.getElementById('mainNav'), tb = document.getElementById('themeBtn'),
-      ib = document.getElementById('installBtn'), sb = document.getElementById('syncBadge'),
-      acc = hr.querySelector('[data-action="acc-switch"]');
-    const sep = () => { const i = document.createElement('i'); i.className = 'hdr-sep'; return i; };
-    [sb, nav, sep(), tb, ib, sep(), acc].forEach(x => x && hr.appendChild(x));
-  }
   const tb = document.getElementById('themeBtn');
   if (tb) {
     const tm = THEME_META[S.game.theme] || THEME_META.light;
@@ -564,16 +608,7 @@ function renderNav() {
       <span class="rank-name" style="color:${col}">${rankOf(rk.idx)}</span>
       <span class="rank-grp">${GROUP_N[RANK_G(rk.idx)]}</span>`;
   }
-  const _tp = ([k, n, ic]) => {
-    const dot = (k === 'hero' && typeof G === 'function' && G().achNew && Object.keys(G().achNew).length) ? '<i class="nav-dot" title="є непереглянуті досягнення"></i>' : '';
-    return `<button class="pill ${S.ui.tab === k ? 'active' : ''}" data-action="tab" data-tab="${k}" title="${n}"><span class="pi">${ic}</span><span class="lbl">${n}</span>${dot}</button>`;
-  };
-  const _p = TABS.map(_tp);
-  const navEl = document.getElementById('mainNav');
-  const navHtml = _p.slice(0, 4).join('') + '<i class="nav-sep"></i>' +
-    _p.slice(4, 8).join('') + '<i class="nav-sep"></i>' +
-    _p.slice(8).join('');
-  if (navEl._h !== navHtml) { navEl.innerHTML = navHtml; navEl._h = navHtml; }   // без змін — не перебудовувати (блимання)
+  renderSections();
   const d = today();
   document.getElementById('heroDate').textContent = fmtDateLong(d);
   const ds = fmtD(d);
@@ -587,7 +622,7 @@ function renderNav() {
 /* ================= вигляд: СЬОГОДНІ ================= */
 function ringSVG(pct) {
   const r = 64, C = 2 * Math.PI * r;
-  const off = C * (1 - Math.min(pct, 100) / 100);
+  const off = C * (1 - Math.max(0, Math.min(pct, 100)) / 100);
   return `<div class="ring">
     <svg width="150" height="150" viewBox="0 0 150 150">
       <circle cx="75" cy="75" r="${r}" fill="none" style="stroke:var(--ring-trk,#e8ebe2)" stroke-width="13"/>
@@ -599,7 +634,7 @@ function ringSVG(pct) {
 }
 
 function relDay(d) {
-  const off = Math.round((d - today()) / 86400000);
+  const off = calendarOffset(fmtD(d));
   if (off === 0) return 'сьогодні';
   if (off === -1) return 'вчора';
   if (off === 1) return 'завтра';
@@ -611,7 +646,7 @@ function vToday() {
   const ds = fmtD(sel);
   const ts = tasksFor(ds);
   const sc = score(ds);
-  const qid = ds === fmtD(today()) ? questTaskId(true) : null;
+  const qid = recordedQuest(ds);
   const qTask = qid ? S.tasks.find(t => t.id === qid) : null;
 
   const timeline = ts
@@ -648,9 +683,9 @@ function vToday() {
     return `<tr class="${done ? 'row-done' : ''} ${fail ? 'row-fail' : ''} ${missed ? 'row-missed' : ''}${e?.done && (!e.rating || !e.diff) ? ' row-nr' : ''}${dl ? ' row-dream' : ''}${isQ ? ' row-quest' : ''}${t.until ? ' row-arch' : ''}" data-drag="${t.id}">
       <td class="grip-td"><span class="grip" draggable="true" data-drag="${t.id}" title="тягни, щоб змінити порядок">⋮⋮</span></td>
       <td><div class="cell-btns">
-        <span class="check ${done ? 'on' : ''}${futDay ? ' fut' : ''}" data-action="toggle" data-date="${ds}" data-id="${t.id}" title="${futDay ? 'день ще не настав' : 'виконано'}">✓</span>
-        <span class="check x ${fail ? 'fail-on' : ''}${futDay ? ' fut' : ''}" data-action="fail" data-date="${ds}" data-id="${t.id}" title="${futDay ? 'день ще не настав' : 'не виконано'}">✕</span>
-        <span class="check tmr" data-action="timer-start" data-id="${t.id}" title="таймер / помодоро під задачу">⏱</span>
+        <button class="check ${done ? 'on' : ''}${futDay ? ' fut' : ''}" data-action="toggle" data-date="${ds}" data-id="${t.id}" title="${futDay ? 'день ще не настав' : 'виконано'}">✓</button>
+        <button class="check x ${fail ? 'fail-on' : ''}${futDay ? ' fut' : ''}" data-action="fail" data-date="${ds}" data-id="${t.id}" title="${futDay ? 'день ще не настав' : 'не виконано'}">✕</button>
+        <button class="check tmr" data-action="timer-start" data-id="${t.id}" title="таймер / помодоро під задачу">⏱</button>
       </div></td>
       <td class="task-name"><span class="nm-click" data-action="task-menu" data-date="${ds}" data-id="${t.id}">${(t.prio || 3) !== 3 ? `<i class="p-chip p${t.prio || 3}" title="${PRION[t.prio || 3]} пріоритет">${t.prio || 3}</i>` : ''}<span class="nm-text">${esc(t.name)}</span>${dl ? `<i class="dl-chip" title="пов'язано з мрією «${esc(dl.title)}» — виконання дає +10% ваги">🔗 мрія</i>` : ''}${isQ ? '<i class="q-chip" title="квест дня — виконання дає ×2 бали">⚔ квест ×2</i>' : ''}${e?.note ? '<i class="note-ind">🗒</i>' : ''}${t.time ? ` <i class="tm-chip">${t.time}</i>` : ''}${t.est ? ` <i class="est-chip">~${fmtDur(t.est)}</i>` : ''}${missed ? ' <i class="miss-chip">пропущено</i>' : ''}${pzMiss ? ' <i class="pz-chip" title="день на паузі — не страшно, такі завдання дають день мінімум на 50%">⏸ пауза</i>' : ''}${t.until ? ' <i class="miss-chip" title="архівне — більше не планується">архів</i>' : ''}${e?.done && (!e.rating || !e.diff) ? ` <i class="warn-chip" title="немає ${!e.rating ? 'оцінки' : ''}${!e.rating && !e.diff ? ' і ' : ''}${!e.diff ? 'складності' : ''} — натисни ✓ і дозаповни">!</i>` : ''}${fr >= 3 ? ` <i class="warn-chip" title="✕ провалено ${fr} разів поспіль — зверни увагу">⚠</i>` : ''}${tsk >= 2 ? ` <i class="st-chip" title="серія: ${tsk} запланованих днів поспіль виконано">🔥${tsk}</i>` : ''}</span></td>
       <td><span class="cat-chip" style="${catStyle(t.cat)}">${CATS[t.cat]?.n || 'Інше'}</span><i class="clvl" title="рівень категорії · ${fmtNum(cl.xp)} XP">р${cl.lvl}</i></td>
@@ -674,8 +709,8 @@ function vToday() {
       return `<tr class="row-temp${overdue ? ' row-overdue' : ''}${t.done ? ' row-done' : ''}">
       <td class="grip-td"></td>
       <td><div class="cell-btns">
-        <span class="check ${t.done ? 'on' : ''}" data-action="temp-done" data-id="${t.id}" title="виконано">✓</span>
-        <span class="check x ${t.fail ? 'fail-on' : ''}" data-action="temp-fail" data-id="${t.id}" title="не виконано">✕</span>
+        <button class="check ${t.done ? 'on' : ''}" data-action="temp-done" data-id="${t.id}" title="виконано">✓</button>
+        <button class="check x ${t.fail ? 'fail-on' : ''}" data-action="temp-fail" data-id="${t.id}" title="не виконано">✕</button>
       </div></td>
       <td class="task-name">${t.time ? `<i class="tm-chip">${t.time}</i>` : ''}${esc(t.text)} <i class="tmp-chip" title="тимчасова справа — не впливає на статистику продуктивності">⏰ справа</i></td>
       <td><span class="cat-chip" style="${overdue ? 'background:#e2d8f8' : 'background:#c9e8f7'}">${overdue ? 'Прострочено' : 'Справа'}</span></td>
@@ -692,7 +727,7 @@ function vToday() {
       ${dayBrief(sel)}
       <div class="act-split">
         <div class="add-wrap">
-          <button class="btn lime act-btn" data-action="add-menu" title="Додати…">＋</button>
+          <button class="btn lime act-btn" data-action="add-menu" aria-controls="addMenu" aria-expanded="false">＋ Додати</button>
           <div class="add-menu" id="addMenu">
             <button data-action="qa-open" data-k="task">✅ Завдання</button>
             <button data-action="qa-open" data-k="temp">⏰ Справа</button>
@@ -700,13 +735,13 @@ function vToday() {
             <button data-action="qa-open" data-k="dream">🌟 Мрія</button>
           </div>
         </div>
-        <button class="btn ghost act-btn" data-action="tmgr-open" title="Мої завдання — керування">📋</button>
+        <button class="btn ghost act-btn" data-action="tmgr-open">Мої завдання</button>
       </div>
       <div class="card card-prod">
         <div class="card-label">Продуктивність дня</div>
       <div class="progress-wrap">
-        ${ringSVG(Math.min(100, sc.pct))}
-        <div class="muted" style="text-align:center;font-size:11px;margin-top:-6px">макс дня ${sc.maxPct}% · ще досяжно ${sc.potPct}%</div>
+        ${ringSVG(sc.pct)}
+        <div class="muted" style="text-align:center;font-size:11px;margin-top:-6px">база ${sc.maxPct}% · з бонусами до ${sc.potPct}%</div>
         <div class="stat-row">
           <div class="s-item"><div class="s-num">${sc.done} / ${sc.n}</div><div class="s-cap">завдань виконано</div></div>
           <div class="s-item"><div class="s-num">${sc.got} / ${sc.tot}</div><div class="s-cap">балів зібрано</div></div>
@@ -729,11 +764,11 @@ function vToday() {
         </div></div>
       <table class="task-table">
         <thead><tr><th></th><th></th><th>Завдання</th><th>Категорія</th><th>Вага</th><th></th></tr></thead>
-        <tbody>${(rows + tempRows) || ((S.tasks.length || (typeof G === 'function' && G().onboard))
+        <tbody>${(rows + tempRows) || ((S.tasks.length || matchMedia('(max-width:760px)').matches || (typeof G === 'function' && G().onboard))
           ? `<tr><td colspan="6" class="empty-td"><div class="empty-tasks">
-            <div class="et-t">Тут будуть твої завдання на день</div>
+            <div class="et-t">${hideDone && ts.length ? 'Виконані завдання приховано' : 'На цей день завдань немає'}</div>
             <button class="btn lime" data-action="add">✅ Додати завдання</button>
-            <div class="et-hint">завдання дають бали, звання й серії — наведи на кнопки ＋ нижче, щоб побачити різницю</div>
+            <div class="et-hint">Завдання дають бали, а разові справи працюють як нагадування.</div>
           </div></td></tr>`
           : `<tr><td colspan="6" class="demo-td"><div class="demo-box" id="demoBox">
               <div class="demo-tag">приклад — так виглядатиме твій день</div>
@@ -750,8 +785,7 @@ function vToday() {
       <div class="quick-temp">
         <input type="text" id="qtText" maxlength="140" placeholder="разова справа на ${relDay(sel).toLowerCase()}…">
         <input type="time" id="qtTime" title="час (необов'язково — з часом справа спрацює будильником)">
-        <button class="btn lime sm" data-action="add" title="✅ Додати ЗАВДАННЯ — головне в трекері: дає бали, звання й серії">＋</button>
-        <button class="btn sm" data-action="qt-add" title="⏰ Додати разову справу-нагадування — просто органайзер з будильником, балів не дає">＋</button>
+        <button class="btn sm" data-action="qt-add">Додати справу</button>
       </div>
     </div>
     <div class="card card-flow">
@@ -795,7 +829,7 @@ function dayBrief(sel) {
 /* ---------------- сповіщення браузера для справ з часом ---------------- */
 function maybeAskNotif(time) {
   try {
-    if (!time || time === '00:00') return;
+    if (!time) return;
     if (typeof Notification !== 'undefined' && Notification.permission === 'default')
       Notification.requestPermission();
   } catch (e) {}
@@ -857,21 +891,24 @@ function maybeDayCal() {
     if (g_ && g_.qdayDay === fmtD(today())) { dayCalShown = true; return; }   // сьогодні вже бачили — не блимати при кожному перезавантаженні
     dayCalShown = true;
     if (g_) { g_.qdayDay = fmtD(today()); save(); }
-    setTimeout(() => { if (typeof showQuoteDay === 'function') showQuoteDay(); else openWeekCal(); }, 700);   // золотий екран: цитата + тиждень разом
+    setTimeout(() => {
+      if (S.game !== g_ || S.ui.tab !== 'today' || document.querySelector('.modal-backdrop:not([hidden]),dialog[open],.acc-backdrop:not([hidden])')) return;
+      if (typeof showQuoteDay === 'function') showQuoteDay(); else openWeekCal();
+    }, 700);
   } catch (e) {}
 }
 
 /* ---------------- ознайомчий тур: авто на першому запуску, повтор — чип «▶ Тур» у Довіднику ---------------- */
 const TOUR = [
   ['🎯', 'Твій день — це гра', 'Кожен день — раунд: виконані завдання приносять <b>% продуктивності</b>, провали забирають. Мета — закрити день на <b>80%+</b>. Ця смуга — твоє імʼя, звання, серія й запас щитів.', '.gstrip'],
-  ['🔲', 'Розділи у верхній панелі', 'Усі розділи — <b>квадратні кнопки у верхній панелі</b> праворуч від заголовка. Клік — і ти в розділі, активна кнопка завжди лаймова. Наведи на кнопку — побачиш назву розділу.', '#mainNav'],
+  ['🔲', 'Розділи', 'Під шапкою на ПК або внизу на телефоні — <b>Сьогодні, Календар, Статистика й Органайзер</b>. На телефоні інші розділи відкриваються кнопкою «Ще».', '#mainNav'],
   ['✅', 'Завдання — серце гри', 'Це твій список на день. У рядку: <b>✓</b> виконано · <b>✕</b> провалено · <b>⏱</b> таймер під задачу · оцінка виконання 1–10 вирішує, скільки % реально принесе справа. Важкість і пріоритет збільшують внесок.', '.grid-today > .card'],
-  ['＋', 'Перший крок — додай справи', 'Натисни <b>＋</b> → «Завдання» і додай 3–5 простих щоденних дій: вода, спорт, читання, прибирання… Кнопка <b>📋</b> поруч — керування списком (паузи, дні тижня, ваги). Це найважливіше, з чого почати.', '.act-split'],
-  ['⏰', 'Швидкі справи з будильником', 'Поле під таблицею — разова справа на цей день: «зателефонувати», «купити хліб». Задай час — спрацює <b>будильник</b> (дозволь сповіщення браузера). Балів не дає — це просто органайзер.', '.quick-temp'],
+  ['＋', 'Перше завдання', 'Натисни <b>Додати → Завдання</b>. У розділі «Мої завдання» можна змінити розклад, вагу й категорію.', '.act-split'],
+  ['⏰', 'Разові справи', 'Натисни <b>Додати → Справа</b>. Задай час для нагадування у відкритому трекері. Разові справи не дають балів.', '.act-split'],
   ['📊', 'Кільце дня і серія', 'Показує % сьогодні в реальному часі — і скільки ще реально взяти. Серія днів ≥80% росте тут; за кожні 7 днів серії накопичується <b>щит 🛡</b>, який автоматично прощає один провалений день.', '.today-col .card'],
   ['⏸', 'Пауза без штрафу', 'Відпустка чи хвороба — кнопка <b>⏸</b>: день просто не рахується, серія й форма не падають. Поруч <b>👁</b> — сховати виконані, <b>◎</b> — повернутись на сьогодні, а стрілки днів дають змогу дозаповнити вчорашнє.', '.week-nav'],
   ['🎖', 'Ранг росте з місяців', 'Місяць ≥50% → +1 бал стажу · ≥90% → +1.5 · ≥150% → +3. Шлях: Рекрут → Солдат → … → Генерал → аж до Нескореного Світла. Натисни панель справа — повний графік звань.', '.rank-panel'],
-  ['🗂', 'Все решта — у вкладках', '<b>Герой</b> — статистика, рекорди, досягнення · <b>Статистика</b> — графіки · <b>Календар</b> · <b>Органайзер</b> — справи, блокнот, мрії · <b>Нагороди</b> · <b>Цитати</b>. Усе це — на квадратних кнопках у верхній панелі.<br><br>🖥 <b>І наостанок:</b> кнопка <b>🖥</b> у верхній панелі встановлює трекер як програму — ярлик на робочому столі, швидкий доступ без браузера. Почни з кнопки <b>＋</b> — і вперед!', '.pills'],
+  ['🗂', 'Все решта — у вкладках', '<b>Герой</b> — статистика, рекорди, досягнення · <b>Статистика</b> — графіки · <b>Календар</b> · <b>Органайзер</b> — справи, блокнот, мрії · <b>Нагороди</b> · <b>Цитати</b>. На телефоні додаткові розділи є в меню «Ще».<br><br>🖥 <b>І наостанок:</b> кнопка «Встановити застосунок» встановлює трекер як програму — ярлик на робочому столі, швидкий доступ без браузера. Почни з кнопки <b>＋</b> — і вперед!', '.pills'],
 ];
 let _tourStep = 0;
 /* модалка туру не повинна закривати підсвічений елемент — ставимо поруч: під ним, над ним чи збоку */
@@ -1616,7 +1653,7 @@ function yearReportAuto() {
     const g_ = G();
     if (g_.yearReported === repY) return;
     if (!document.getElementById('modalBackdrop').hidden) return;
-    if (!Object.keys(S.log).length) return;
+    if (Object.keys(S.log).filter(ds => ds.startsWith(repY + '-')).length < 7) return;
     g_.yearReported = repY; save();
     openYearReport(repY);
   } catch (e) {}
@@ -1645,7 +1682,7 @@ function weekReviewData(monday) {
     if (e.value > 0) { const t = S.tasks.find(x => x.id === id); if (t?.metric) units[t.metric.unit] = (units[t.metric.unit] || 0) + e.value; }
   const pSc = prev.filter(r => r.sc.n > 0);
   const pAvg = pSc.length ? Math.round(pSc.reduce((a, r) => a + r.sc.pct, 0) / pSc.length) : null;
-  const t0 = +monday, t1 = t0 + 7 * 86400000;            // досягнення, отримані цього тижня
+  const t0 = +monday, t1 = +addDays(monday, 7);
   const wkAch = (typeof ACHS !== 'undefined' ? ACHS : [])
     .filter(a => { const ts = G().ach?.[a.id]; return ts && ts >= t0 && ts < t1; }).slice(0, 3);
   return { rows, avg, best, worst, doneN, failN, stB, units, pAvg, wkAch };
@@ -1696,10 +1733,10 @@ function weekReviewAuto() {
     if (!document.getElementById('modalBackdrop').hidden) return;   // не перебивати відкриту модалку
     if (!document.getElementById('accBackdrop').hidden) return;
     const monday = mondayOf(today());
-    g.weekReviewed = weekKey(now); save();
-    if (!Object.keys(S.log).length) return;                          // новий акаунт — нема що підсумовувати
+    if (!Object.keys(S.log).some(ds => ds >= fmtD(monday) && ds < fmtD(today()))) return;
     const w = weekReviewData(monday);
     if (!w.rows.some(r => r.sc.n > 0 || r.dn || r.fl)) return;       // тиждень порожній
+    g.weekReviewed = weekKey(now); save();
     openWeekReview(monday);
   } catch (e) {}
 }
@@ -2335,7 +2372,10 @@ function openAccEdit() {
             <input type="password" id="accCurPw" class="acc-in" placeholder="поточний пароль" autocomplete="current-password"></div>`
         : `<div class="muted" style="margin:2px 0 10px">Акаунт відкривається без запиту — можеш встановити пароль нижче.</div>`}
       <div class="f-row"><label>Новий пароль</label>
-        <input type="password" id="accNewPw" class="acc-in" placeholder="залиш порожнім, щоб не змінювати" autocomplete="new-password"></div>
+        <input type="password" id="accNewPw" class="acc-in" placeholder="Щонайменше 12 символів" autocomplete="new-password"></div>
+      <div class="f-row"><label for="accRepeatPw">Повтори пароль</label>
+        <input type="password" id="accRepeatPw" class="acc-in" autocomplete="new-password"></div>
+      <p class="muted">Пароль блокує відкриття профілю, але не шифрує дані чи резервні копії. Не використовуй пароль Google.</p>
       <div class="acc-err" id="accEditErr" hidden></div>
       <div class="acc-pw-row">
         ${p.pw ? '<button class="btn ghost danger-t" data-action="acc-pw-del">Видалити пароль</button>' : ''}
@@ -2375,6 +2415,8 @@ function openAccEdit() {
       <div id="accMngBody" hidden>
       <div class="acc-mng">
         <button class="btn ghost sm" data-action="acc-rename" title="змінити ім'я цього акаунта">✎ Перейменувати</button>
+        <button class="btn ghost sm" data-action="acc-list">Перемкнути профіль</button>
+        <button class="btn ghost sm" data-action="acc-export">Резервна копія всіх профілів</button>
         <button class="btn ghost sm" data-action="bonus-code" title="Активувати персональний бонус за кодом">🎁 Бонус-код</button>
         <button class="btn ghost sm" data-action="tour-again" title="Пройти ознайомчий тур ще раз — з усіма новинками">🎓 Навчання ще раз</button>
         <button class="btn ghost sm" data-action="acc-exit-site">🚪 Вийти на сайт</button>
@@ -2513,7 +2555,7 @@ function vTemp() {
     else if (mins <= nowMin) status = '<span class="status-pill" style="background:#f6ddbe;color:#7a4a12">Зараз!</span>';
     else status = `<span class="status-pill">через ${fmtDur(mins - nowMin)}</span>`;
     return `<tr class="${t.done ? 'row-done' : ''}">
-      <td><span class="check ${t.done ? 'on' : ''}" data-action="temp-done" data-id="${t.id}">✓</span></td>
+      <td><button class="check ${t.done ? 'on' : ''}" data-action="temp-done" data-id="${t.id}">✓</button></td>
       <td><span class="time-badge">⏰ ${esc(t.time || '--:--')}</span></td>
       <td class="task-name">${esc(t.text)}</td>
       <td>${status}</td>
@@ -2669,10 +2711,6 @@ document.getElementById('accImportFile').addEventListener('change', e => {
   if (e.target.files && e.target.files[0]) importAcc(e.target.files[0]);
   e.target.value = '';
 });
-// повернувся у вкладку → підтягнути зміни, зроблені на іншому пристрої
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && typeof supaUser !== 'undefined' && supaUser && typeof cloudPull === 'function') cloudPull();
-});
 document.addEventListener('pointerdown', () => {
   try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch {}
 }, { once: true });
@@ -2720,16 +2758,14 @@ function eveningReminder() {
 }
 
 function checkAlarms() {
-  if (!S.temp) return;
+  if (!ACC.current || !S.temp || !document.getElementById('alarmBackdrop').hidden) return;
   const now = new Date();
   const hm = pad(now.getHours()) + ':' + pad(now.getMinutes());
   const ds = fmtD(now);
-  let changed = false;
-  for (const t of S.temp) {
-    if (t.done || t.fired || !t.time || t.time === '00:00' || t.date !== ds) continue;
-    if (t.time <= hm) { t.fired = true; changed = true; showAlarm(t); fireNotif(t); }
-  }
-  if (changed) save();
+  const due = S.temp.filter(t => !t.done && !t.fail && !t.fired && t.time &&
+    (t.time !== '00:00' || t.midnight) && t.date === ds && t.time <= hm);
+  const t = due.sort((a,b) => a.time.localeCompare(b.time))[0];
+  if (t) { t.fired = true; save(); showAlarm(t); fireNotif(t); }
 }
 
 /* повноекранне сповіщення про завершення таймера */
@@ -3282,23 +3318,24 @@ function saveTask(id) {
   let days, mdays = null, date = null;
   if (rep === 'once') {
     days = ALL.slice();
-    date = m.querySelector('#fDate')?.value || fmtD(today());
+    date = m.querySelector('#fDate').value;
+    if (!date) return uiAlert('Вибери дату виконання.');
   }
   else if (rep === 'day') days = ALL.slice();
   else if (rep === 'month') {
     mdays = [...m.querySelectorAll('.fMDay:checked')].map(x => +x.value).sort((a, b) => a - b);
     days = ALL.slice();
-    if (!mdays.length) mdays = null;
+    if (!mdays.length) return uiAlert('Вибери хоча б одне число місяця.');
   }
   else {
     days = [...m.querySelectorAll('.fDay:checked')].map(x => +x.value).sort();
-    if (!days.length) days.push(...ALL);
+    if (!days.length) return uiAlert('Вибери хоча б один день тижня.');
   }
   const hasM = m.querySelector('#fHasM').checked;
   const unit = m.querySelector('#fUnit').value.trim() || 'од.';
   let metric = null;
-  if (hasM) metric = { unit };
   const oldT = id ? S.tasks.find(t2 => t2.id === id) : null;
+  if (hasM) metric = oldT?.metric?.unit === unit ? {...oldT.metric} : {unit};
   const data = { name, cat: m.querySelector('#fCat').value, w: +m.querySelector('#fW').value,
                  days, mdays, date, metric,
                  from: rep === 'once' ? null : (m.querySelector('#fFrom').value || fmtD(today())),
@@ -3331,8 +3368,9 @@ function exportData() {
 }
 
 /* повна резервна копія: усі акаунти — файл сумісний із data.json десктопної версії */
-function exportAcc() {
-  const json = JSON.stringify(ACC);
+function exportAcc(snapshot) {
+  if (!snapshot && _saveTimer) _saveNow();
+  const json = JSON.stringify(snapshot || ACC);
   const blob = new Blob([json], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -3343,15 +3381,23 @@ function exportAcc() {
 
 function importAcc(file) {
   const r = new FileReader();
+  r.onerror = () => uiAlert('Не вдалося прочитати файл. Вибери його ще раз.');
   r.onload = async () => {
     try {
       const d = JSON.parse(r.result);
-      if (!d || !d.accounts || typeof d.accounts !== 'object') throw 0;
+      if (!checkStore(d)) throw 0;
       const ids = Object.keys(d.accounts);
       if (!ids.length) throw 0;
-      if (!(await uiConfirm(`Імпортувати ${ids.length} акаунт(ів)?\nЗбіги за внутрішнім ідентифікатором буде перезаписано.`, { ok: 'Імпортувати', title: '📥 Імпорт акаунтів' }))) return;
-      Object.assign(ACC.accounts, d.accounts);
-      persistAcc();
+      const existing = ACC;
+      const matches = ids.filter(id => Object.hasOwn(ACC.accounts, id)).length;
+      if (!(await uiConfirm(`Профілів у файлі: ${ids.length}. Буде додано: ${ids.length - matches}. Буде замінено: ${matches}.\nІнші профілі залишаться без змін.`, { ok: 'Імпортувати', title: '📥 Імпорт акаунтів' }))) return;
+      if (existing !== ACC) return uiAlert('Профілі змінилися. Вибери файл повторно.');
+      if (_saveTimer) _saveNow();
+      const replaceActive = ACC.current && Object.hasOwn(d.accounts, ACC.current);
+      const candidate = {...ACC, current: replaceActive ? null : ACC.current,
+        accounts: {...ACC.accounts, ...d.accounts}};
+      if (!persistAcc(candidate)) return uiAlert('Імпорт не виконано. Перевір вільне місце й оновлення в інших вкладках. Поточні профілі не замінено.');
+      if (replaceActive) clearActiveProfile();
       document.getElementById('modalBackdrop').hidden = true;
       showAccPicker(false, !!ACC.current);
       if (typeof gToast === 'function') gToast('📥', 'Імпортовано', `акаунтів: ${ids.length}`);
@@ -3378,26 +3424,6 @@ function openQuickAdd(kind) {
         <input type="text" id="qaTitle" maxlength="80" placeholder="Назва нотатки…"></div>
       <div class="f-row"><label>Текст (не обов'язково)</label>
         <textarea id="qaText" class="note-ta" rows="4" placeholder="Текст нотатки…"></textarea></div>`,
-    task: `<div class="f-row"><label>Назва</label>
-        <input type="text" id="qaTitle" maxlength="120" placeholder="Назва завдання…"></div>
-      <div class="f-params">
-        <div><label>категорія</label>
-          <select id="qaCat">${Object.entries(CATS).map(([k2, c]) => `<option value="${k2}">${esc(c.n)}</option>`).join('')}</select></div>
-        <div><label>вага (1–10)</label>
-          <input type="number" id="qaW" min="1" max="10" step="1" value="5"></div>
-        <div><label>пріоритет</label>
-          <select id="qaPrio">${[1, 2, 3, 4, 5].map(v => `<option value="${v}" ${v === 3 ? 'selected' : ''}>${v} — ${['низький', 'середній', 'важливий', 'дуже важливий', 'критичний'][v - 1]}</option>`).join('')}</select></div>
-        <div><label>повтор</label>
-          <select id="qaRep">
-            <option value="day" selected>щодня</option>
-            <option value="work">будні (пн–пт)</option>
-            <option value="wend">вихідні (сб–нд)</option>
-          </select></div>
-        <div><label>час (необов'язково)</label>
-          <input type="time" id="qaTimeT"></div>
-        <div><label>орієнтовно, хв</label>
-          <input type="number" id="qaEst" min="0" step="5" placeholder="напр. 30"></div></div>
-      <div class="muted" style="margin-top:10px">метрика, дні тижня й інші деталі — у «Мої завдання» → «Змінити»</div>`,
     dream: `<div class="f-row"><label>Назва</label>
         <input type="text" id="qaTitle" maxlength="140" placeholder="Що хочу — новий ноутбук, подорож, навчитись…"></div>
       <div class="f-params">
@@ -3426,7 +3452,8 @@ function quickAddSave() {
   if (k === 'temp') {
     const tx = m.querySelector('#qaText'), text = tx.value.trim();
     if (!text) { tx.focus(); return; }
-    S.temp.push({ id: uid(), text, time: m.querySelector('#qaTime').value || '00:00',
+    const time = m.querySelector('#qaTime').value;
+    S.temp.push({ id: uid(), text, time, midnight:time === '00:00',
                   done: false, fired: false, date: m.querySelector('#qaDate').value || fmtD(today()) });
     maybeAskNotif(m.querySelector('#qaTime').value);
     toast = ['⏰', 'Справа додана', text];
@@ -3436,25 +3463,12 @@ function quickAddSave() {
     const n = { id: uid(), title, text: m.querySelector('#qaText').value, ts: Date.now() };
     S.notes.push(n); S.ui.noteId = n.id;
     toast = ['🗒', 'Нотатку створено', title];
-  } else if (k === 'task') {
-    const ti = m.querySelector('#qaTitle'), name = ti.value.trim();
-    if (!name) { ti.focus(); return; }
-    const rep = m.querySelector('#qaRep')?.value || 'day';
-    const nt = { id: uid(), name, cat: m.querySelector('#qaCat').value,
-                 w: Math.max(1, Math.min(10, +m.querySelector('#qaW').value || 5)),
-                 days: rep === 'work' ? [1, 2, 3, 4, 5] : rep === 'wend' ? [0, 6] : ALL.slice(),
-                 mdays: null, date: null, metric: null,
-                 from: fmtD(today()), prio: +(m.querySelector('#qaPrio')?.value || 3),
-                 time: m.querySelector('#qaTimeT')?.value || null,
-                 est: +m.querySelector('#qaEst')?.value || null };
-    if (S.tasks.some(x => x.order != null))
-      nt.order = Math.max(0, ...S.tasks.map(x => x.order || 0)) + 1;
-    S.tasks.push(nt);
-    toast = ['✅', 'Завдання додано', name];
   } else if (k === 'dream') {
     const ti = m.querySelector('#qaTitle'), title = ti.value.trim();
     if (!title) { ti.focus(); return; }
-    const price = +m.querySelector('#qaPrice').value || null;
+    const priceInput = m.querySelector('#qaPrice');
+    if (!priceInput.reportValidity()) return;
+    const price = +priceInput.value || null;
     S.dreams.push({ id: uid(), title, kind: m.querySelector('#qaDKind').value,
                     price, saved: price ? 0 : null, done: false, ts: Date.now(),
                     deadline: null, diff: 5, taskId: null });
@@ -3498,7 +3512,7 @@ function vOrgHome() {
   const dr = (S.dreams || []).filter(d => !d.done)
     .sort((a, b) => (a.deadline || '9999').localeCompare(b.deadline || '9999'));
   const dList = dr.slice(0, 3).map(d => {
-    const left = d.deadline ? Math.ceil((new Date(d.deadline + 'T12:00:00') - today()) / 86400000) : null;
+    const left = d.deadline ? calendarOffset(d.deadline) : null;
     const pct = d.price ? Math.min(100, Math.round((d.saved || 0) / d.price * 100)) : null;
     return `<li><b>${esc(d.title)}</b>
       <span class="muted">${left === null ? 'без терміну' : left >= 0 ? `залишилось ${left} дн.` : `прострочено на ${-left} дн.`}</span>
@@ -3563,35 +3577,6 @@ function vMisc() {
 
 /* ================= рендер ================= */
 
-/* ---------- нагадування про хмару для локальних акаунтів ----------
-   показується коли акаунт локальний (не Google); × ховає на 3 дні */
-function cloudNag() {
-  let el = document.getElementById('cloudNag');
-  if (!el) {
-    el = document.createElement('div');
-    el.id = 'cloudNag';
-    el.className = 'cloud-nag';
-    el.hidden = true;
-    el.innerHTML = '<div class="cn-txt">💾 Дані цього акаунта живуть <b>лише на цьому пристрої</b>. Увійди через Google — і прогрес синхронізуватиметься з хмарою, нічого не втратиться.</div>' +
-      '<button class="cn-btn" type="button">☁ Увійти через Google</button>' +
-      '<button class="cn-x" type="button" title="Нагадати пізніше">×</button>';
-    document.body.appendChild(el);
-    el.querySelector('.cn-btn').onclick = () => { if (typeof cloudSignIn === 'function') cloudSignIn(); };
-    el.querySelector('.cn-x').onclick = () => {
-      try { localStorage.setItem('ht.cloudnag', String(Date.now())); } catch {}
-      el.hidden = true;
-    };
-  }
-  const authed = typeof cloudOn === 'function' && cloudOn();
-  const dismissed = +(localStorage.getItem('ht.cloudnag') || 0);
-  const coolDown = Date.now() - dismissed < 3 * 24 * 3600 * 1000;
-  el.hidden = !ACC.current || authed || coolDown || typeof SUPA_URL === 'string' && SUPA_URL.includes('YOUR-');
-}
-
-/* ---------- користувацький фон верхньої панелі ----------
-   фото покриває hero і панель звання як ЄДИНЕ полотно —
-   обчислюємо cover-розміри в px і зсув правої панелі.
-   p.bgX/p.bgY (0-100) — яка область фото видима */
 function applyHeroBg() {
   const hero = document.querySelector('.hero');
   if (!hero) return;
@@ -3763,6 +3748,7 @@ function initBgCrop() {
 }
 
 function render() {
+  if (!appReady || !ACC.current || !ACC.accounts[ACC.current]) return;
   catLvCache = null;                    // рівні категорій — перерахувати на цьому рендері
   if (S.ui.tab === 'future') S.ui.tab = 'today';   // розділ видалений — відкат зі старих збережень
   renderNav();
@@ -3784,12 +3770,7 @@ function render() {
       <h3 style="color:#b04030">⚠ Помилка рендера вкладки «${esc(S.ui.tab)}»</h3>
       <div style="font:12px/1.5 monospace;white-space:pre-wrap;color:#7a3428">${esc(err.message)}\n${esc((err.stack || '').split('\n').slice(0, 5).join('\n'))}</div></section>`;
   }
-  maybeTour();
-  yearReportAuto();
-  weekReviewAuto();
-  maybeDayCal();
   demoAnim();
-  cloudNag();
   applyHeroBg();
 }
 
@@ -3831,13 +3812,18 @@ document.addEventListener('click', async e => {
     _dlgDone(dEl.dataset.dlg === 'ok' ? (inp ? inp.value : true) : null); return; }
   if (e.target.id === 'dlgBackdrop') { _dlgDone(null); return; }
   const am = document.getElementById('addMenu');          // меню «+» — закривається по кліку поза ним або по пункту
-  if (am && (!e.target.closest('.add-wrap') || e.target.closest('.add-menu button'))) am.classList.remove('open');
+  if (am && (!e.target.closest('.add-wrap') || e.target.closest('.add-menu button'))) {
+    am.classList.remove('open');
+    am.previousElementSibling.setAttribute('aria-expanded','false');
+  }
   const el = e.target.closest('[data-action]');
   if (!el) {
     if (e.target.id === 'modalBackdrop' || e.target.id === 'pvBackdrop' || e.target.id === 'alarmBackdrop') e.target.hidden = true;
     return;
   }
   const a = el.dataset.action;
+  if (a === 'more') return document.getElementById('moreDialog').showModal();
+  if (el.closest('#moreDialog')) document.getElementById('moreDialog').close();
   // статистика використання для досягнень
   try {
     const st = (G().stat = G().stat || {});
@@ -3849,7 +3835,14 @@ document.addEventListener('click', async e => {
     if (a === 'tab') { st.tabs = st.tabs || {}; st.tabs[el.dataset.tab] = 1; }
   } catch {}
   if (a && a.startsWith('q-')) { if (typeof qAct === 'function') qAct(a, el); return; }
-  if (a === 'tab') { S.ui.tab = el.dataset.tab; if (el.dataset.tab === 'misc') S.ui.miscSec = 'home'; render(); }
+  if (a === 'tab') {
+    S.ui.tab = el.dataset.tab;
+    if (S.ui.tab === 'misc') S.ui.miscSec = 'home';
+    if (S.ui.tab === 'today') S.ui.dayOffset = 0;
+    if (!PANEL && !hasPy()) history.replaceState(null, '', '#' + S.ui.tab);
+    render();
+    window.scrollTo(0, 0);
+  }
   else if (a === 'misc-sec') {
     S.ui.tab = 'misc'; S.ui.miscSec = el.dataset.s || 'home'; render();
   }
@@ -3886,13 +3879,7 @@ document.addEventListener('click', async e => {
   else if (a === 'fail') {
     if (lockedDay(el.dataset.date)) return;
     const e = entry(el.dataset.date, el.dataset.id);
-    if (e?.fail) toggleFail(el.dataset.date, el.dataset.id);   // зняття — без вікна
-    else {
-      toggleFail(el.dataset.date, el.dataset.id);              // одразу провал: оцінка 1, важкість 10
-      const en = entry(el.dataset.date, el.dataset.id);
-      if (en) { en.rating = 1; en.diff = 10; save(); }
-      render();
-    }
+    toggleFail(el.dataset.date, el.dataset.id);
   }
   else if (a === 'rate-pick') {
     if (pendingRate) {
@@ -3916,7 +3903,11 @@ document.addEventListener('click', async e => {
       if (a === 'rate-skip') { p.v = 5; p.d = 5; }
       const e0 = entry(p.date, p.id);
       const already = p.mode === 'done' ? e0?.done : e0?.fail;
-      if (!already) { if (p.mode === 'done') toggleTask(p.date, p.id); else toggleFail(p.date, p.id); }
+      if (!already && p.mode === 'done') {
+        toggleTask(p.date, p.id, {rating:p.v, diff:p.d, value:mval});
+        return;
+      }
+      if (!already) toggleFail(p.date, p.id);
       const e = entry(p.date, p.id);
       if (e && (mval !== null || p.v || p.d)) {
         if (mval !== null) e.value = mval;
@@ -3930,7 +3921,7 @@ document.addEventListener('click', async e => {
   else if (a === 'day-now') { S.ui.dayOffset = 0; render(); }
   else if (a === 'note-open') openTaskNote(el.dataset.date, el.dataset.id);
   else if (a === 'task-menu') {
-    if (matchMedia('(max-width:760px)').matches) openTaskSheet(el.dataset.date, el.dataset.id);
+    openTaskSheet(el.dataset.date, el.dataset.id);
   }
   else if (a === 'note-save') saveTaskNote(el.dataset.date, el.dataset.id);
   else if (a === 'note-clear') {
@@ -4026,30 +4017,90 @@ document.addEventListener('click', async e => {
   else if (a === 'acc-login') {
     const id = el.dataset.id;
     const pw = document.getElementById('accPw').value;
-    pwVerify(pw, ACC.accounts[id].profile.pw).then(ok => {
-      if (!ok) return showAccPw(id, 'невірний пароль');
-      if (pwIsLegacy(ACC.accounts[id].profile.pw))
-        pwHash(pw).then(h => { ACC.accounts[id].profile.pw = h; persistAcc(); enterAccount(id); });
-      else enterAccount(id);
-    });
+    if (el.disabled) return;
+    el.disabled = true;
+    try {
+      const profile = ACC.accounts[id].profile;
+      if (!await pwVerify(pw, profile.pw)) return showAccPw(id, 'Невірний пароль');
+      if (!el.isConnected) return;
+      if (pwIsLegacy(profile.pw)) {
+        profile.pw = await pwHash(pw);
+        persistAcc();
+      }
+      if (el.isConnected) enterAccount(id);
+    } catch { showAccPw(id, passwordError); }
   }
   else if (a === 'acc-new') { accNewPhoto = null; showAccNew(); }
   else if (a === 'cloud-in') { e.preventDefault(); cloudSignIn(); }
-  else if (a === 'cloud-out') { e.preventDefault(); cloudSignOut().then(() => showAccPicker(false, !!ACC.current)); }
+  else if (a === 'cloud-out') {
+    e.preventDefault();
+    if (!confirm('Вийти з Google на цьому пристрої? Локальні профілі залишаться в браузері.')) return;
+    if (await cloudSignOut()) location.reload();
+    else alert('Вихід не завершено. Перевір синхронізацію та резервну копію.');
+  }
+  else if (a === 'sync-status') {
+    if (localSaveFailed) return exportAcc();
+    if (syncConflict) {
+      const dialog = document.getElementById('conflictDialog');
+      dialog.conflict = syncConflict;
+      const date = ts => ts ? new Date(ts).toLocaleString('uk-UA') : 'час невідомий';
+      document.getElementById('conflictDates').textContent = `На пристрої: ${date(JSON.parse(syncConflict.raw).updatedAt)}. У хмарі: ${date(syncConflict.remote.updatedAt)}.`;
+      dialog.showModal();
+      return;
+    }
+    if (!cloudOn()) {
+      openAccEdit();
+      document.querySelector('[data-t="accCloudBody"]').click();
+    } else {
+      if (_saveTimer) _saveNow();
+      syncBadge('syncing');
+      await cloudPushNow();
+      if (_cloudDown) alert('Перевір інтернет і вхід у той самий Google-акаунт. Якщо це інший користувач, відкрий окремий профіль браузера.');
+    }
+  }
+  else if (a === 'sync-choice') {
+    const dialog = document.getElementById('conflictDialog');
+    const conflict = dialog.conflict;
+    dialog.close();
+    dialog.conflict = null;
+    if (_saveTimer) _saveNow();
+    if (localSaveFailed) return;
+    if (!conflict || conflict.user !== supaUser?.id || conflict.version !== syncConflict?.version ||
+        conflict.raw !== localStorage.getItem(LS_KEY)) {
+      await cloudPull();
+      alert('Поки ти обирав, дані змінилися. Перевір стан синхронізації ще раз.');
+      return;
+    }
+    const source = el.dataset.source;
+    if (!confirm('Замінити іншу версію повністю? Спочатку буде завантажено її резервну копію.')) return;
+    exportAcc(source === 'local' ? conflict.remote : JSON.parse(conflict.raw));
+    await cloudPull({...conflict, source});
+  }
   else if (a === 'acc-list') { document.getElementById('modalBackdrop').hidden = true; showAccPicker(false, !!ACC.current); }
-  else if (a === 'acc-cancel') document.getElementById('accBackdrop').hidden = true;
+  else if (a === 'acc-cancel' && ACC.current) {
+    document.getElementById('accBackdrop').hidden = true;
+    document.querySelector('.page').inert = false;
+  }
   else if (a === 'acc-photo') document.getElementById('accPhotoFile').click();
   else if (a === 'acc-create') {
     const name = document.getElementById('accName').value.trim();
     const p1 = document.getElementById('accP1').value, p2 = document.getElementById('accP2').value;
-    if (!name) return showAccNew("введи ім'я");
-    if (p1 !== p2) return showAccNew('паролі не збігаються');
-    pwHash(p1).then(h => {
-      const id = 'a' + Date.now();
-      ACC.accounts[id] = { profile: { name, bday: document.getElementById('accBday').value || '', photo: accNewPhoto, pw: p1 ? h : '' }, data: freshData(accPackGet ? accPackGet() : 'empty') };
-      ACC.accounts[id].data.game = { name, photo: accNewPhoto };
-      enterAccount(id);
-    });
+    const err = document.getElementById('createError');
+    if (!name) return err.textContent = "Введи ім'я";
+    if (p1 !== p2) return err.textContent = 'Паролі не збігаються';
+    if (p1 && !validPassword(p1)) return err.textContent = passwordHint;
+    const bday = document.getElementById('accBday').value;
+    if (bday > fmtD(today())) return err.textContent = 'Дата народження не може бути в майбутньому';
+    el.disabled = true;
+    let pw = '';
+    try { if (p1) pw = await pwHash(p1); }
+    catch { el.disabled = false; return err.textContent = passwordError; }
+    if (!el.isConnected) return;
+    const id = 'a' + Date.now();
+    const data = freshData(accPackGet ? accPackGet() : 'empty');
+    data.game = {name, started:fmtD(today())};
+    ACC.accounts[id] = {profile:{name, bday, photo:accNewPhoto, pw}, data};
+    enterAccount(id, true);
   }
   else if (a === 'acc-del') {
     e.stopPropagation();
@@ -4125,15 +4176,14 @@ document.addEventListener('click', async e => {
   else if (a === 'acc-del-ok') {
     const id = el.dataset.id, p = ACC.accounts[id]?.profile || {};
     const doDel = () => {
-      _saveTimer = null;               // відкладений флаш мав би записати дані видаленого акаунта в інший
+      if (_saveTimer) _saveNow();
+      if (localSaveFailed) return;
       delete ACC.accounts[id];
-      if (ACC.current === id) ACC.current = Object.keys(ACC.accounts)[0] || null;
-      ACC.updatedAt = Date.now();      // видалення — теж зміна: без мітки хмара поверне акаунт назад
-      if (hasPy()) { try { window.pywebview.api.save(JSON.stringify(ACC)); } catch {} }
-      else localStorage.setItem(LS_KEY, JSON.stringify(ACC));
-      if (typeof cloudPushNow === 'function') cloudPushNow();
-      if (!Object.keys(ACC.accounts).length) { S = { tasks: seedTasks(), log: {}, temp: [], notes: [], dreams: [], game: {}, ui: S.ui }; showAccPicker(true); }
-      else showAccPicker(false, !!ACC.current);
+      if (ACC.current === id) ACC.current = null;
+      if (!persistAcc()) return;
+      if (cloudOn()) cloudPushNow();
+      if (!ACC.current) clearActiveProfile();
+      showAccPicker(!Object.keys(ACC.accounts).length, !!ACC.current);
     };
     if (p.pw) {
       pwVerify(document.getElementById('accDelPw').value, p.pw).then(ok => {
@@ -4145,17 +4195,14 @@ document.addEventListener('click', async e => {
   else if (a === 'timeline') openTimeline();
   else if (a === 'acc-switch') openAccEdit();
   else if (a === 'app-update') {
-    (async () => {
-      try {
-        const keys = await caches.keys();
-        await Promise.all(keys.map(k => caches.delete(k)));
-        const regs = navigator.serviceWorker ? await navigator.serviceWorker.getRegistrations() : [];
-        await Promise.all(regs.map(r => r.unregister()));
-      } catch (e) {}
-      location.reload(true);
-    })();
+    if (_saveTimer) _saveNow();
+    if (localSaveFailed) return;
+    try {
+      await (await navigator.serviceWorker.getRegistration())?.update();
+      location.reload();
+    } catch { uiAlert('Не вдалося перевірити оновлення. Перевір інтернет.'); }
   }
-  else if (a === 'acc-exit-site') { if (_saveTimer) _saveNow(); location.href = 'index.html'; }
+  else if (a === 'acc-exit-site') { if (_saveTimer) _saveNow(); if (!localSaveFailed) location.href = 'index.html'; }
   else if (a === 'acc-share') accSharePng()
   else if (a === 'bonus-code') {
     const code = (await uiPrompt('Бонус-код:', '', '🎁 Активація бонуса')) || '';
@@ -4248,27 +4295,38 @@ document.addEventListener('click', async e => {
     const err = document.getElementById('accEditErr');
     const bad = t => { if (err) { err.textContent = t; err.hidden = false; } };
     const cur = document.getElementById('accCurPw')?.value || '';
-    const nw = (document.getElementById('accNewPw')?.value || '').trim();
-    pwVerify(cur, p.pw).then(okCur => {
-      if (p.pw && !okCur) return bad('невірний поточний пароль');
-      if (!nw) return bad(p.pw ? 'введи новий пароль або натисни «Видалити пароль»' : 'введи пароль, який хочеш встановити');
-      pwHash(nw).then(h => {
-        p.pw = h; persistAcc();
-        document.getElementById('modalBackdrop').hidden = true;
-        if (typeof gToast === 'function') gToast('🔒', 'Пароль збережено', p.name || '');
-      });
-    });
+    const nw = document.getElementById('accNewPw').value;
+    if (!validPassword(nw)) return bad(passwordHint);
+    if (nw !== document.getElementById('accRepeatPw').value) return bad('Паролі не збігаються');
+    el.disabled = true;
+    try {
+      if (p.pw && !await pwVerify(cur, p.pw)) return bad('Невірний поточний пароль');
+      const hash = await pwHash(nw);
+      if (!el.isConnected || document.getElementById('modalBackdrop').hidden) return;
+      const previous = p.pw;
+      p.pw = hash;
+      if (!persistAcc()) { p.pw = previous; return; }
+      document.getElementById('modalBackdrop').hidden = true;
+      if (typeof gToast === 'function') gToast('🔒', 'Пароль збережено', p.name || '');
+    } catch { bad(passwordError); }
+    finally { el.disabled = false; }
   }
   else if (a === 'acc-pw-del') {
     const p = ACC.accounts[ACC.current]?.profile || {};
     const err = document.getElementById('accEditErr');
     const cur = document.getElementById('accCurPw')?.value || '';
-    pwVerify(cur, p.pw).then(okCur => {
-      if (p.pw && !okCur) { if (err) { err.textContent = 'невірний поточний пароль'; err.hidden = false; } return; }
-      p.pw = ''; persistAcc();
+    el.disabled = true;
+    try {
+      const previous = p.pw;
+      const valid = await pwVerify(cur, previous);
+      if (!el.isConnected || document.getElementById('modalBackdrop').hidden || p.pw !== previous) return;
+      if (!valid) { err.textContent = 'Невірний поточний пароль'; err.hidden = false; return; }
+      p.pw = '';
+      if (!persistAcc()) { p.pw = previous; return; }
       document.getElementById('modalBackdrop').hidden = true;
       if (typeof gToast === 'function') gToast('🔓', 'Пароль видалено', 'акаунт відкриватиметься без запиту');
-    });
+    } catch { err.textContent = passwordError; err.hidden = false; }
+    finally { el.disabled = false; }
   }
   else if (a === 'new-game') {
     if (!(await uiConfirm('НОВА ГРА: скинути ВЕСЬ прогрес — дні, %, звання, досягнення, серії?\n\nДалі обереш, чи видаляти також завдання.',
@@ -4306,7 +4364,7 @@ document.addEventListener('click', async e => {
   }
   else if (a === 'ach-flip') el.closest('.g-achp')?.classList.toggle('flip');
   else if (a === 'add') openModal(null);
-  else if (a === 'add-menu') { document.getElementById('addMenu')?.classList.toggle('open'); }
+  else if (a === 'add-menu') el.setAttribute('aria-expanded', document.getElementById('addMenu').classList.toggle('open'));
   else if (a === 'add-temp') { S.ui.tab = 'misc'; S.ui.miscSec = 'temp'; render(); setTimeout(() => document.getElementById('tText')?.focus(), 30); }
   else if (a === 'add-note') { S.ui.tab = 'misc'; S.ui.miscSec = 'notes'; render(); setTimeout(() => document.querySelector('[data-action="note-add"]')?.click(), 30); }
   else if (a === 'add-dream') { S.ui.tab = 'misc'; S.ui.miscSec = 'dreams'; render(); setTimeout(() => document.getElementById('dTitle')?.focus(), 30); }
@@ -4352,7 +4410,7 @@ document.addEventListener('click', async e => {
     if (i >= 0 && j >= 0 && j < S.tasks.length) {
       [S.tasks[i], S.tasks[j]] = [S.tasks[j], S.tasks[i]];
       S.tasks.forEach((x, k) => { x.order = k + 1; });
-      save(); openTasksMgr();
+      save(); render(); openTasksMgr();
     }
   }
   else if (a === 'win-min') { try { window.pywebview.api.win_min(); } catch {} }
@@ -4372,7 +4430,7 @@ document.addEventListener('click', async e => {
       m.innerHTML = `<h3>${kind}</h3>
         <div style="text-align:center;padding:8px 0 4px">
           <div style="font-size:15px;font-weight:600;margin-bottom:4px">${esc(t.label || 'Таймер')}</div>
-          <div style="font-size:44px;font-weight:800;letter-spacing:2px;font-variant-numeric:tabular-nums">${mmss}</div>
+          <div id="timerDisplay" style="font-size:44px;font-weight:800;letter-spacing:2px;font-variant-numeric:tabular-nums">${mmss}</div>
           <div class="muted" style="margin-top:2px">${t.running ? 'йде зараз' : 'на паузі'}</div>
         </div>
         <div class="modal-actions" style="justify-content:center;gap:10px">
@@ -4410,6 +4468,7 @@ document.addEventListener('click', async e => {
   else if (a === 'timer-start') {
     const t = S.tasks.find(x => x.id === el.dataset.id);
     if (!t) return;
+    if (S.timer && !await uiConfirm('Замінити поточний таймер?', {ok:'Замінити'})) return;
     if (await uiConfirm(`🍅 Помодоро «${t.name}»?\n\n25 хв фокус → 5 хв перерва, циклами — або звичайний таймер на свої хвилини`,
       { ok: '🍅 Помодоро', cancel: '⏱ Свій таймер', title: 'Таймер задачі' })) {
       S.timer = { label: t.name, taskId: t.id, mode: 'focus', cycle: 1,
@@ -4420,7 +4479,7 @@ document.addEventListener('click', async e => {
       return;
     }
     const mins = +(await uiPrompt(`Таймер «${t?.name || 'задача'}» — хвилин:`, String(t?.est || 25), '⏱ Свій таймер') || 0);
-    if (mins > 0) {
+    if (Number.isFinite(mins) && mins > 0) {
       S.timer = { label: t.name, taskId: t.id, total: mins * 60, left: mins * 60, end: Date.now() + mins * 60000, running: true };
       save(); render();
       try { window.pywebview.api.open_timer(); } catch {}
@@ -4435,7 +4494,7 @@ document.addEventListener('click', async e => {
         const elapsed = (snap.total - remain) / 60;
         if (elapsed >= 1) creditFocus(elapsed, focusDs(snap));
       }
-      S.timer = null; save(); render();
+      S.timer = null; lastTimerSnap = null; save(); render();
       if (typeof gToast === 'function') gToast('🍅', 'Помодоро зупинено', 'напрацьовані хвилини зараховано');
     } else {
       if (S.timer && !(await uiConfirm('Замінити поточний таймер помодоро-сесією?', { ok: 'Замінити' }))) return;
@@ -4463,7 +4522,7 @@ document.addEventListener('click', async e => {
     const td = document.getElementById('tDate');
     const text = tx.value.trim();
     if (!text) { tx.focus(); return; }
-    S.temp.push({ id: uid(), text, time: tt.value || '00:00', done: false, fired: false, date: (td && td.value) || fmtD(today()) });
+    S.temp.push({ id: uid(), text, time: tt.value, midnight:tt.value === '00:00', done: false, fired: false, date: (td && td.value) || fmtD(today()) });
     maybeAskNotif(tt.value);
     tx.value = ''; save(); render();
   }
@@ -4471,9 +4530,9 @@ document.addEventListener('click', async e => {
     const tx = document.getElementById('qtText'), tm = document.getElementById('qtTime');
     const text = (tx?.value || '').trim();
     if (!text) { tx?.focus(); return; }
-    const time = tm?.value || '00:00';
+    const time = tm?.value || '';
     const ds2 = fmtD(addDays(today(), S.ui.dayOffset || 0));
-    S.temp.push({ id: uid(), text, time, done: false, fired: false, date: ds2 });
+    S.temp.push({ id: uid(), text, time, midnight:time === '00:00', done: false, fired: false, date: ds2 });
     maybeAskNotif(time);
     save(); render();
   }
@@ -4492,8 +4551,8 @@ document.addEventListener('click', async e => {
     const t = S.temp.find(x => x.id === el.dataset.id);
     if (t) {
       t.done = !t.done;
-      if (t.done) { t.fired = true; t.ts = Date.now(); t.doneDate = fmtD(today()); t.fail = false; }
-      else delete t.doneDate;
+      if (t.done) { t.fired = true; t.ts = Date.now(); t.doneDate = fmtD(today()); t.fail = false; delete t.failDate; }
+      else { delete t.doneDate; t.fired = false; t.ts = null; }
       save(); render();
     }
   }
@@ -4621,7 +4680,7 @@ document.addEventListener('click', async e => {
   }
   else if (a === 'alarm-done') {
     const t = S.temp.find(x => x.id === el.dataset.id);
-    if (t) { t.done = true; t.ts = Date.now(); save(); }
+    if (t) { t.done = true; t.fail = false; delete t.failDate; t.doneDate = fmtD(today()); t.ts = Date.now(); save(); }
     document.getElementById('alarmBackdrop').hidden = true; render();
   }
   else if (a === 'alarm-snooze') {
@@ -4629,6 +4688,8 @@ document.addEventListener('click', async e => {
     if (t) {
       const n = new Date(Date.now() + 10 * 60000);
       t.time = pad(n.getHours()) + ':' + pad(n.getMinutes());
+      t.date = fmtD(n);
+      t.midnight = t.time === '00:00';
       t.fired = false; save();
     }
     document.getElementById('alarmBackdrop').hidden = true; render();
@@ -4650,8 +4711,7 @@ document.addEventListener('change', async e => {
     document.getElementById('fMaxB').textContent = (mx + 1) + '%';
   }
   if (e.target.id === 'dayPicker' && e.target.value) {
-    const picked = new Date(e.target.value + 'T12:00:00');
-    S.ui.dayOffset = Math.max(-backLimit(), Math.round((picked - today()) / 86400000));
+    S.ui.dayOffset = Math.max(-backLimit(), calendarOffset(e.target.value));
     render();
   }
   if (e.target.id === 'dPhotoFile' && e.target.files[0]) {
@@ -4718,13 +4778,17 @@ document.addEventListener('input', e => {
   }
 });
 document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && _dlgRes) { _dlgDone(null); return; }
+  if (!ACC.current || !document.getElementById('accBackdrop').hidden || document.querySelector('dialog[open]')) return;
   if ((e.ctrlKey || e.metaKey) && e.code === 'KeyN') {   // Ctrl+N / Ctrl+Alt+N — швидке додавання
     e.preventDefault();
     openQuickAdd();
     return;
   }
   if (e.key === 'Escape') {
-    const am2 = document.getElementById('addMenu'); if (am2) am2.classList.remove('open');
+    if (document.querySelector('.tsheet-bd')) return closeTaskSheet();
+    const am2 = document.getElementById('addMenu');
+    if (am2) { am2.classList.remove('open'); am2.previousElementSibling.setAttribute('aria-expanded', 'false'); }
     _dlgDone(null);
     document.getElementById('modalBackdrop').hidden = true;
     document.getElementById('alarmBackdrop').hidden = true;
@@ -4792,18 +4856,30 @@ document.addEventListener('dragend', () => {
 
 /* ================= запуск ================= */
 let syncing = false;
+function clearActiveProfile() {
+  ACC.current = null;
+  applyData({});
+  S.ui = {tab:'today', range:'week', dayOffset:0, noteId:null};
+  for (const id of ['view','gsHost','mainNav','rankBadge','modal']) document.getElementById(id).replaceChildren();
+  document.getElementById('mainNav')._h = null;
+  document.getElementById('modalBackdrop').hidden = true;
+}
 function _applyRaw(raw) {
-  if (_saveTimer) return;    // є незаписані локальні зміни — наш флаш перезапише файл; зовнішню зміну пропускаємо (last-writer-wins)
+  if (_saveTimer || localSaveFailed || document.activeElement?.matches('input,textarea,select')) return;
+  let d;
+  try { d = JSON.parse(raw); } catch { return; }
+  if (!checkStore(d)) return;
+  const id = ACC.current, previous = ACC.accounts[id];
   lastSaved = raw;
-  try {
-    const d = JSON.parse(raw);
-    if (d?.accounts?.[ACC.current]) {
-      applyData(d.accounts[ACC.current].data);
-      const ae = document.activeElement;
-      const typing = ae && ['INPUT', 'TEXTAREA', 'SELECT'].includes(ae.tagName);
-      if (!typing) render();
-    }
-  } catch {}
+  ACC = d;
+  if (!id || !d.accounts[id] || previous?.profile.pw !== d.accounts[id].profile.pw) {
+    clearActiveProfile();
+    showAccPicker(!Object.keys(d.accounts).length);
+    return;
+  }
+  ACC.current = id;
+  applyData(d.accounts[id].data);
+  render();
 }
 async function sync() {
   if (!ACC.current) return;
@@ -4825,7 +4901,7 @@ async function sync() {
 }
 
 /* режим «панель»: вікно #panel:<tab> — дзеркало вкладки на другий монітор */
-const PANEL = location.hash.startsWith('#panel');
+const PANEL = location.protocol === 'file:' && location.hash.startsWith('#panel');
 const PANEL_TAB = (location.hash.split(':')[1] || 'hero');
 
 /* PWA-встановлення: перехоплюємо нативний промпт, інакше — .url ярлик */
@@ -4854,13 +4930,14 @@ async function boot() {
         await Promise.race([loadSupaLib(), new Promise(r => setTimeout(r, 3000))]);
       if (cloudInit()) {
         await cloudSession();
-        if (supaUser)   // пул з newer-wins — до першого рендера, щоб не затирати живі дії користувача
+        if (supaUser)
           await Promise.race([cloudPull(), new Promise(r => setTimeout(r, 3500))]);
       }
     } catch {}
   }
   if (!hasPy()) {
     document.body.classList.add('web');
+    window.addEventListener('online', () => { if (!supa) cloudInit(); });
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch {}
     // iOS: встановлена PWA має ізольоване стійке сховище + нотифікації — підказуємо встановити
     try {
@@ -4878,30 +4955,46 @@ async function boot() {
   let raw = await readRaw();
   if (!loadStore(raw)) {   // файл міг бути зайнятий записом віджета — пробуємо ще раз
     await new Promise(r => setTimeout(r, 600));
-    loadStore(await readRaw());
+    raw = await readRaw();
+    if (!loadStore(raw) && raw) throw Error('Не вдалося прочитати локальні дані.');
   }
   // (у веб-версії персональна міграція акаунта 'main' прибрана — пароль не має жити у вихідному коді)
+  lastSaved = raw || '';
+  appReady = true;
   const ids = Object.keys(ACC.accounts);
-  if (!ids.length) {   // перший запуск — створюємо акаунт через екран входу
+  const requested = sessionStorage.getItem('td.open');
+  sessionStorage.removeItem('td.open');
+  if (requested && ids.includes(requested)) {
+    if (ACC.accounts[requested].profile.pw) {
+      ACC.current = null;
+      showAccPicker();
+      showAccPw(requested);
+    } else enterAccount(requested);
+  } else if (!ids.length) {   // перший запуск — створюємо акаунт через екран входу
     showAccPicker(true);
-  } else if (PANEL && ACC.current && ACC.accounts[ACC.current]) {
+  } else if (PANEL && ACC.current && ACC.accounts[ACC.current] && !ACC.accounts[ACC.current].profile.pw) {
     enterAccount(ACC.current);          // панель — одразу в поточний акаунт, без вибору
   } else if (ids.length === 1 && !ACC.accounts[ids[0]].profile?.pw) {
     enterAccount(ids[0]);
   } else {
+    ACC.current = null;
     showAccPicker();
   }
   const boot = document.getElementById('boot');            // сплеш гасне лише коли апка реально зібралась
   if (boot) { boot.classList.add('off'); setTimeout(() => boot.remove(), 400); }
 }
 
-function enterAccount(id) {
+function enterAccount(id, created = false) {
   if (!ACC.accounts[id]) { ACC.current = null; showAccPicker(true); return; }
   if (_saveTimer) _saveNow();          // дозаписати незбережені зміни попереднього акаунта
+  if (localSaveFailed) return;
+  const before = JSON.stringify(ACC.accounts[id]);
+  if (ACC.current !== id) S.ui = {tab:'today', range:'week', dayOffset:0, noteId:null};
   ACC.current = id;
   applyData(ACC.accounts[id].data);
   if (typeof syncAccProfile === 'function') syncAccProfile();   // застарілі фото профілю підтягуємо з гри
   document.getElementById('accBackdrop').hidden = true;
+  document.querySelector('.page').inert = false;
   if (PANEL) {
     document.body.classList.add('panel-mode');
     if (!enterAccount._tabSet) { S.ui.tab = PANEL_TAB; enterAccount._tabSet = true; }
@@ -4911,9 +5004,6 @@ function enterAccount(id) {
     const h = (location.hash || '').replace(/^#/, '');
     if (TABS.some(([k]) => k === h)) { S.ui.tab = h; S.ui.dayOffset = 0; }
   }
-  // міграція: паливна метрика для завдання про авто
-  const ft = S.tasks.find(t => /без авто/i.test(t.name) && !t.metric);
-  if (ft) ft.metric = { unit: 'км', conv: { type: 'fuel', rate: 8, price: 56 } };
   for (const t of S.tasks) if (!t.from && !t.date) t.from = fmtD(today());   // разовим (t.date) «діє з» не потрібно
   if (hasPy()) {
     document.getElementById('widgetBtn').hidden = false;
@@ -4921,12 +5011,29 @@ function enterAccount(id) {
     document.getElementById('timerBtn').hidden = false;
     document.getElementById('panelBtn').hidden = false;
   }
-  save();
+  ACC.accounts[id].data = packData();
+  if (created || !lastSaved || JSON.stringify(ACC.accounts[id]) !== before) save();
   render();
-  if (typeof cloudOn === 'function' && cloudOn()) syncBadge('synced');
-  // вступний тур видалено — повернемо переробленим пізніше
+  if (S.ui.tab === 'today') {
+    maybeTour();
+    yearReportAuto();
+    weekReviewAuto();
+    maybeDayCal();
+  }
+  syncBadge(_saveTimer ? 'saving' : cloudState());
   if (!enterAccount._iv) {
     enterAccount._iv = true;
+    let renderedDate = fmtD(today());
+    const refreshDay = () => {
+      const ds = fmtD(today());
+      if (!ACC.current || ds === renderedDate || document.hidden || document.activeElement?.matches('input,textarea,select')) return;
+      renderedDate = ds;
+      S.ui.dayOffset = 0;
+      bumpDataRev();
+      render();
+    };
+    setInterval(refreshDay, 30000);
+    document.addEventListener('visibilitychange', refreshDay);
     setInterval(sync, 2000);
     setInterval(checkAlarms, 15000);
     setInterval(eveningReminder, 300000); eveningReminder();
@@ -4937,7 +5044,7 @@ function enterAccount(id) {
         S.appTime = (S.appTime || 0) + 60;
         ACC.accounts[ACC.current].data = packData();
         try {
-          if (!hasPy()) {
+          if (!hasPy() && !_saveTimer && !localSaveFailed && localStorage.getItem(LS_KEY) === lastSaved) {
             const qj = JSON.stringify(ACC);
             localStorage.setItem(LS_KEY, qj);
             lastSaved = qj;   // інакше sync() щохвилини бачив фантомну зміну і робив зайвий re-render
@@ -4952,6 +5059,8 @@ function enterAccount(id) {
         const lf = t.running ? Math.max(0, (t.end - Date.now()) / 1000) : (t.left || 0);
         const txt = t.running && lf <= 0 ? '⏰ час!'
           : `${String(Math.floor(lf / 60)).padStart(2, '0')}:${String(Math.floor(lf % 60)).padStart(2, '0')}`;
+        const timerDisplay = document.getElementById('timerDisplay');
+        if (timerDisplay) timerDisplay.textContent = txt;
         const el2 = document.getElementById('gsTimer');
         if (el2) {
           const pre = t.mode === 'focus' ? '🍅 ' : t.mode === 'break' ? '☕ ' : '⏱ ';
@@ -4971,33 +5080,6 @@ function enterAccount(id) {
 }
 
 /* ================= екран входу / акаунти ================= */
-/* PBKDF2-SHA256, 120k ітерацій, випадкова сіль на кожен пароль.
-   Формат: pb2$<сіль>$<хеш>. Старі SHA-256 хеші (64 hex) перевіряються
-   через pwVerify і мовчки апгрейдяться при наступному успішному вході. */
-const PW_ITER = 120000;
-const _hex = buf => [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, '0')).join('');
-const _weakHash = s => s.split('').reduce((a, c) => ((a << 5) - a + c.charCodeAt(0)) | 0, 0).toString(16);
-const pwHash = async (s, saltHex) => {
-  try {
-    saltHex = saltHex || _hex(crypto.getRandomValues(new Uint8Array(16)).buffer);
-    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(s), 'PBKDF2', false, ['deriveBits']);
-    const bits = await crypto.subtle.deriveBits(
-      { name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode('td1' + saltHex), iterations: PW_ITER }, key, 256);
-    return `pb2$${saltHex}$${_hex(bits)}`;
-  } catch { return _weakHash(s); }
-};
-const pwIsLegacy = h => !!h && !h.startsWith('pb2$') && /^[0-9a-f]{64}$/.test(h);
-const pwVerify = async (pw, stored) => {
-  if (!stored) return false;
-  if (stored.startsWith('pb2$')) {
-    const salt = stored.split('$')[1];
-    return (await pwHash(pw, salt)) === stored;
-  }
-  try {
-    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('tk' + pw + 'v1'));
-    return _hex(b) === stored;
-  } catch { return _weakHash(pw) === stored; }
-};
 const accAge = b => { if (!b) return ''; const d = new Date(b + 'T12:00:00'); if (isNaN(d)) return '';
   const a = Math.floor((today() - d) / 31557600000); return a > 0 ? ` · ${a} р.` : ''; };
 
@@ -5005,7 +5087,7 @@ const accAge = b => { if (!b) return ''; const d = new Date(b + 'T12:00:00'); if
 function showAccDelete(id) {
   const p = ACC.accounts[id]?.profile || {};
   document.getElementById('accBox').innerHTML = `<h2>Видалити «${esc(p.name || 'Акаунт')}»?</h2>
-    <div class="muted" style="margin-bottom:14px">Усі дані акаунта буде стерто назавжди.${cloudOn() ? '<br>Хмарна копія залишиться — для повного видалення спочатку вийди з Google.' : ''}</div>
+    <div class="muted" style="margin-bottom:14px">Профіль і його прогрес буде видалено з пристрою.${cloudOn() ? ' Після синхронізації зміна пошириться на хмару й інші пристрої.' : ''}</div>
     <div class="acc-err" id="accDelErr" hidden>невірний пароль</div>
     ${p.pw ? '<input type="password" id="accDelPw" class="acc-in" placeholder="пароль акаунта" autocomplete="off">' : ''}
     <div class="modal-actions"><button class="btn ghost" data-action="acc-list">← назад</button>
@@ -5014,6 +5096,7 @@ function showAccDelete(id) {
 }
 
 function showAccPicker(first = false, back = false) {
+  document.querySelector('.page').inert = true;
   const box = document.getElementById('accBox');
   const ids = Object.keys(ACC.accounts);
   const cards = ids.map(id => {
@@ -5043,10 +5126,10 @@ function showAccPicker(first = false, back = false) {
 
 /* статус хмари в екрані вибору акаунта */
 function cloudStatus() {
-  if (typeof supa === 'undefined' || !supa) return '';
+  if (hasPy()) return '';
   if (supaUser) {
     const down = typeof cloudIsDown === 'function' && cloudIsDown();
-    return `<div class="muted" style="margin-bottom:14px">☁ ${esc(supaUser.email || 'акаунт Google')} — ${down ? '<span class="cloud-warn">хмара недоступна, дані локально</span>' : 'синхронізовано'} · <a href="#" data-action="cloud-out">вийти</a></div>`;
+    return `<div class="muted" style="margin-bottom:14px">☁ ${esc(supaUser.email || 'акаунт Google')} — ${syncConflict ? '<button data-action="sync-status">Дві версії прогресу</button>' : down ? '<span class="cloud-warn">хмара недоступна, дані локально</span>' : 'підключено'} · <a href="#" data-action="cloud-out">вийти</a></div>`;
   }
   return `<button class="btn ghost" data-action="cloud-in" style="width:100%;justify-content:center;margin-bottom:14px">🔵 Увійти через Google — синхронізація між пристроями</button>`;
 }
@@ -5064,9 +5147,9 @@ function showAccPw(id, err) {
 }
 
 let accNewPhoto = null, accPackGet = null;
-function showAccNew(err) {
+function showAccNew() {
   document.getElementById('accBox').innerHTML = `<h2>Новий акаунт</h2>
-    ${err ? `<div class="acc-err">${err}</div>` : ''}
+    <div id="createError" role="alert" class="acc-err"></div>
     <div class="f-row"><label>Ім'я</label><input type="text" id="accName" class="acc-in" placeholder="напр. Дмитро" maxlength="30"></div>
     <div class="f-row"><label>День народження</label><input type="date" id="accBday" class="acc-in"></div>
     <div class="f-row"><label>Фото (не обов'язково)</label>
@@ -5074,7 +5157,7 @@ function showAccNew(err) {
         <span class="acc-ph sm" id="accPhotoPrev">${accNewPhoto ? `<img src="${accNewPhoto}">` : '🧍'}</span>
         <button class="btn ghost sm" data-action="acc-photo">Обрати фото</button>
         <input type="file" id="accPhotoFile" accept="image/*" hidden></div></div>
-    <div class="f-row"><label>Пароль (не обов'язково)</label><input type="password" id="accP1" class="acc-in" placeholder="пароль" autocomplete="new-password"></div>
+    <div class="f-row"><label>Локальний пароль (необов’язково)</label><input type="password" id="accP1" class="acc-in" placeholder="Щонайменше 12 символів" autocomplete="new-password"></div>
     <div class="f-row"><label>Повтори пароль</label><input type="password" id="accP2" class="acc-in" placeholder="ще раз" autocomplete="new-password"></div>
     <div class="f-row"><label>Стартовий набір завдань</label>
       <div class="pack-grid" id="accPackGrid"></div></div>
@@ -5091,10 +5174,19 @@ function showAccNew(err) {
 }
 
 let booted = false;
-const start = () => { if (booted) return; booted = true; boot(); };
+const start = () => {
+  if (booted) return;
+  booted = true;
+  boot().catch(err => {
+    console.error('boot:', err);
+    const boot = document.getElementById('boot');
+    boot.innerHTML = '<div style="color:white;max-width:380px;padding:24px">Не вдалося відкрити трекер. Перевір доступ браузера до сховища. Не очищай дані сайту.<p><button class="btn lime">Повторити</button></p></div>';
+    boot.querySelector('button').onclick = () => location.reload();
+  });
+};
 window.addEventListener('pywebviewready', start, { once: true });
 if (location.protocol.startsWith('http')) {
-  start();   // веб-версія з http(s) — pywebview тут не існує, чекати нічого
+  window.addEventListener('DOMContentLoaded', start, {once:true});
 } else if (window.pywebview && window.pywebview.api) {
   start();
 } else {

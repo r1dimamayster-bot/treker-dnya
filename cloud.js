@@ -37,7 +37,7 @@ function loadSupaLib() {
     const s = document.createElement('script');
     s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
     s.onload = () => res(true);
-    s.onerror = () => res(false);
+    s.onerror = () => { _supaLoading = null; res(false); };
     document.head.appendChild(s);
   });
   return _supaLoading;
@@ -51,10 +51,17 @@ function cloudInit() {
     supa = window.supabase.createClient(SUPA_URL, SUPA_KEY, {
       auth: { persistSession: true, autoRefreshToken: true }
     });
-    supa.auth.onAuthStateChange(async (ev, session) => {
-      const u = session && session.user;
-      if (u && !supaUser) { supaUser = u; await cloudPull(); cloudWatchStart(); if (typeof render === 'function') render(); }
-      if (!u && supaUser) { supaUser = null; if (typeof render === 'function') render(); }
+    if (typeof render !== 'function') return true;
+    cloudWatchStart();
+    supa.auth.onAuthStateChange((ev, session) => {
+      const previous = supaUser?.id;
+      supaUser = session?.user || null;
+      if (previous !== supaUser?.id && appReady) setTimeout(() => {
+        syncConflict = false;
+        if (supaUser) cloudPull();
+        else syncBadge('saved');
+        if (!document.getElementById('accBackdrop').hidden && !document.querySelector('#accBox input')) showAccPicker();
+      }, 0);
     });
     return true;
   } catch { return false; }
@@ -62,19 +69,29 @@ function cloudInit() {
 
 /* ---------------- вхід / вихід ---------------- */
 async function cloudSignIn() {
-  if (!supa) return;
+  if (typeof _saveTimer !== 'undefined' && _saveTimer) _saveNow();
+  if (typeof localSaveFailed !== 'undefined' && localSaveFailed) return;
+  if (localStorage.getItem(LS_KEY) && !confirm('Google синхронізує всі локальні профілі цього браузера, включно з нотатками та фото. Продовжити зі своїм Google-акаунтом?')) return;
+  if (!supa && (!await loadSupaLib() || !cloudInit())) return alert('Google-вхід недоступний. Перевір інтернет і спробуй ще раз.');
   try {
     const { error } = await supa.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: location.origin + location.pathname }
+      options: { redirectTo: new URL('app.html', location.href).href }
     });
     if (error) cloudReportError(error, 'не вдалось розпочати вхід');
   } catch (e) { cloudReportError(e, 'не вдалось розпочати вхід'); }
 }
 async function cloudSignOut() {
-  if (!supa) return;
-  await supa.auth.signOut();
+  if (!supa) return false;
+  if (_saveTimer) _saveNow();
+  await cloudPushNow();
+  if (localSaveFailed) return false;
+  if ((_cloudDirty || syncConflict || _cloudDown) &&
+      !confirm('Частина змін може залишитися лише в браузері. Вийти без завершення синхронізації?')) return false;
+  const {error} = await supa.auth.signOut({scope:'local'});
+  if (error) { cloudReportError(error, 'вихід'); return false; }
   supaUser = null;
+  return true;
 }
 async function cloudSession() {
   if (!supa) return;
@@ -84,138 +101,125 @@ async function cloudSession() {
   } catch { supaUser = null; }
 }
 
-/* ---------------- дані: pull при вході/фокусі, push після кожного save ---------------- */
-async function cloudPull() {
-  if (!supaUser) return;
-  try {
-    const { data, error } = await supa
-      .from('user_data').select('data,updated_at').eq('user_id', supaUser.id).maybeSingle();
-    if (error) { cloudReportError(error, 'помилка читання'); return; }
-    cloudReportOk();
-    const localRaw = localStorage.getItem(LS_KEY);
-    let local = null; try { local = localRaw && JSON.parse(localRaw); } catch {}
-    const localEmpty = !local || !local.accounts || !Object.keys(local.accounts).length;
-    const cloud = data && data.data;
-    if (!cloud) {
-      // хмарного рядка ще нема — перший вхід: заливаємо локальний прогрес у хмару
-      if (!localEmpty) cloudPushNow();
-      return;
-    }
-    const cTS = cloud.updatedAt || 0;
-    if (data) try { cloudTick._ua = data.updated_at; } catch {}   // baseline для тіку — інакше перший опит з'їдав би реальну зміну
-    const lTS = (local && local.updatedAt) || 0;
-    if (localEmpty || cTS > lTS) {
-      // хмара новіша (або локально пусто — новий пристрій) — приймаємо хмарні дані,
-      // але не втрачаємо локальні акаунти, яких у хмарному знімку немає
-      if (!localEmpty && local.accounts && cloud.accounts) {
-        let merged = false;
-        for (const id in local.accounts) {
-          if (!cloud.accounts[id]) { cloud.accounts[id] = local.accounts[id]; merged = true; }
-        }
-        if (merged) cloud.updatedAt = Date.now();
-      }
-      const keepCur = !localEmpty && local.current && cloud.accounts && cloud.accounts[local.current] ? local.current : null;
-      const json = JSON.stringify(cloud);
-      localStorage.setItem(LS_KEY, json);
-      try { lastSaved = json; } catch {}
-      if (typeof ACC !== 'undefined' && cloud.accounts) {
-        ACC = cloud;
-        if (keepCur) ACC.current = keepCur;   // не пересаджуємо людину в чужий акаунт після синку
-        if (ACC.current && ACC.accounts[ACC.current]) {
-          applyData(ACC.accounts[ACC.current].data);
-          if (typeof bumpDataRev === 'function') bumpDataRev();
-          if (typeof render === 'function') render();
-        }
-      }
-    } else if (lTS > cTS) {
-      // локальні дані новіші — заливаємо їх у хмару. АЛЕ спершу забираємо звідти
-      // акаунти, яких локально немає: свіжий локальний стан (новий пристрій,
-      // щойно створений акаунт) інакше знищив би реальний хмарний бекап
-      if (local && local.accounts && cloud.accounts) {
-        let merged = false;
-        for (const id in cloud.accounts) {
-          if (!local.accounts[id]) { local.accounts[id] = cloud.accounts[id]; merged = true; }
-        }
-        if (merged) {
-          const json = JSON.stringify(local);
-          localStorage.setItem(LS_KEY, json);
-          try { lastSaved = json; } catch {}
-          if (typeof ACC !== 'undefined') {
-            ACC = local;
-            if (ACC.current && ACC.accounts[ACC.current]) {
-              applyData(ACC.accounts[ACC.current].data);
-              if (typeof bumpDataRev === 'function') bumpDataRev();
-              if (typeof render === 'function') render();
-            }
-          }
-        }
-      }
-      cloudPushNow();
-    }
-    // cTS === lTS — синхронізовано, нічого не робимо
-  } catch (e) { cloudReportError(e, 'pull не вдався'); }
+// Keep the last acknowledged revision across offline restarts. Never resolve
+// concurrent edits by comparing clocks on different devices.
+const syncKey = 'td.sync.v1';
+let syncJob = null, syncAgain = false, syncConflict = false, watchInstalled = false, syncDeferred = false;
+function cloudState() {
+  if (syncConflict) return 'conflict';
+  if (_cloudDown) return 'error';
+  if (_cloudPushTimer || syncJob || _cloudDirty || syncDeferred) return 'syncing';
+  return cloudOn() ? 'synced' : 'saved';
 }
 
 function cloudPush() {
-  if (!supaUser) return;
-  if (typeof syncBadge === 'function') syncBadge('syncing');
-  if (_cloudPushTimer) return;   // таймер уже йде — НЕ перезапускаємо, інакше серія змін ніколи не пушиться
-  _cloudPushTimer = setTimeout(cloudPushNow, 2000);   // батчимо серії змін
+  if (!cloudOn()) return;
+  _cloudDirty = true;
+  syncBadge(cloudState());
+  if (!_cloudPushTimer) _cloudPushTimer = setTimeout(cloudPushNow, 1800);
 }
 
-/* періодичне опитування хмари: другий пристрій бачить зміни без перезавантаження.
-   Дешевий запит лише updated_at; повний pull — тільки коли зміна справді чужа. */
-let _cloudTickIv = null;
-async function cloudTick() {
-  if (!supaUser || !supa) return;
-  if (document.hidden || _saveTimer) return;   // незаписані локальні зміни виграють — pull перечекає
-  try {
-    const { data, error } = await supa.from('user_data').select('updated_at').eq('user_id', supaUser.id).maybeSingle();
-    if (error) { cloudReportError(error, 'опитування хмари'); return; }
-    cloudReportOk();
-    if (_cloudDirty) { await cloudPushNow(); return; }   // хмара ожила — доставляємо зміни, записані під час збою
-    const ua = data && data.updated_at;
-    if (!ua) return;
-    if (cloudTick._ua == null) { cloudTick._ua = ua; return; }      // перший опит — запам'ятати стан
-    if (ua === cloudTick._ua) return;                               // нічого не змінилось
-    cloudTick._ua = ua;
-    if (ua !== cloudPushNow._ua) {                                  // зміна з іншого пристрою — підтягуємо
-      await cloudPull();
-      if (typeof render === 'function') render();                   // без цього екран лишався старим
-    }
-  } catch (e) { cloudReportError(e, 'опитування хмари'); }
-}
-function cloudWatchStart() {
-  if (_cloudTickIv) return;
-  cloudTick._ua = null;
-  _cloudTickIv = setInterval(cloudTick, 45000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) cloudTick(); });
+function cloudPushNow() {
+  clearTimeout(_cloudPushTimer);
+  _cloudPushTimer = null;
+  return cloudPull();
 }
 
-/* негайний пуш найсвіжішого локального стану — викликається таймером і при закритті вкладки */
-async function cloudPushNow() {
-  clearTimeout(_cloudPushTimer); _cloudPushTimer = null;
-  if (!supaUser || !supa) return;
-  const json = localStorage.getItem(LS_KEY);
-  if (!json) return;
-  try {
-    const ua = new Date().toISOString();
-    const { error } = await supa.from('user_data').upsert(
-      { user_id: supaUser.id, data: JSON.parse(json), updated_at: ua },
-      { onConflict: 'user_id' });
-    if (!error) cloudPushNow._ua = ua;   // свій пуш — tick його не вважатиме чужою зміною
-    if (error) {
-      _cloudDirty = true;
-      cloudReportError(error, 'помилка запису');
-    } else {
-      _cloudDirty = false;
-      cloudReportOk();
-      if (typeof syncBadge === 'function') syncBadge('synced');
-    }
-  } catch (e) {
-    _cloudDirty = true;
-    cloudReportError(e, 'push не вдався');
+function cloudPull(choice) {
+  if (!supaUser || !supa || _saveTimer || localSaveFailed) return;
+  if (syncJob) {
+    if (choice) return syncJob.then(() => cloudPull(choice));
+    syncAgain = true;
+    return syncJob;
   }
+  syncJob = reconcile(supaUser.id, choice).catch(err => cloudReportError(err, 'sync')).finally(() => {
+    syncJob = null;
+    syncBadge(_saveTimer ? 'saving' : cloudState());
+    if (syncAgain) { syncAgain = false; cloudPull(); }
+  });
+  return syncJob;
+}
+
+async function reconcile(user, choice) {
+  const base = JSON.parse(localStorage.getItem(syncKey) || 'null');
+  const raw = localStorage.getItem(LS_KEY);
+  const local = raw && JSON.parse(raw);
+  const stamp = local?.updatedAt || 0;
+  if (choice && (choice.user !== user || choice.raw !== raw)) choice = null;
+  if ((base && base.user !== user) || (local && !checkStore(local))) {
+    throw Error('Не той Google-профіль або невідомий формат локальних даних');
+  }
+  const unchanged = () => user === supaUser?.id && !_saveTimer && !localSaveFailed &&
+    raw === localStorage.getItem(LS_KEY);
+  const table = () => supa.from('user_data');
+  const get = cols => table().select(cols).eq('user_id', user).maybeSingle();
+  const {data: row, error} = await get('updated_at');
+  if (error) throw error;
+  if (!unchanged()) return;
+  const version = row?.updated_at || null;
+  const acknowledge = (version, stamp) => {
+    localStorage.setItem(syncKey, JSON.stringify({user, version, stamp}));
+    syncConflict = false;
+    syncDeferred = false;
+    _cloudDirty = false;
+    cloudReportOk();
+  };
+  const dirty = local && (base ? stamp !== base.stamp : Object.keys(local.accounts).length > 0);
+  if (base && version === base.version && !dirty && (local || !version)) {
+    syncDeferred = false;
+    cloudReportOk();
+    _cloudDirty = false;
+    return;
+  }
+  if (!version && !dirty && !base?.version) return acknowledge(null, 0);
+  if (version && (!local || version !== base?.version)) {
+    const { data, error } = await get('data,updated_at');
+    if (error) throw error;
+    if (!unchanged()) return;
+    if (data?.updated_at !== version || !checkStore(data.data)) throw Error('Неповна відповідь хмари');
+    const remote = data.data;
+    // Equal timestamps alone do not imply equal progress on separate devices.
+    if (!base && dirty && stamp === remote.updatedAt &&
+        JSON.stringify(local.accounts) === JSON.stringify(remote.accounts)) return acknowledge(version, stamp);
+    if (dirty && choice?.version !== version) {
+      syncConflict = {user, version, raw, remote};
+      return;
+    }
+    if (choice?.source !== 'local') {
+      if (document.activeElement?.matches('input,textarea,select,[contenteditable=true]') ||
+          document.querySelector('#modalBackdrop:not([hidden]), #accBackdrop:not([hidden]) input')) {
+        syncDeferred = true;
+        return;
+      }
+      const current = local?.current;
+      if (current && remote.accounts[current]) remote.current = current;
+      const json = JSON.stringify(remote);
+      localStorage.setItem(LS_KEY, json);
+      acknowledge(version, remote.updatedAt || 0);
+      if (appReady) _applyRaw(json);
+      return;
+    }
+  }
+  if (!local || (!version && base?.version)) throw Error('Хмарний запис недоступний');
+  const updated_at = new Date(Math.max(Date.now(), version ? Date.parse(version) + 1 : 0)).toISOString();
+  const payload = {data: local, updated_at};
+  const write = version
+    ? table().update(payload).eq('user_id', user).eq('updated_at', version)
+    : table().insert({...payload, user_id: user});
+  const result = await write.select('updated_at').maybeSingle();
+  if (result.error) throw result.error;
+  if (!result.data || user !== supaUser?.id) throw Error('Версія змінилася під час запису');
+  acknowledge(result.data.updated_at, stamp);
+  if (!unchanged()) cloudPush();
+}
+
+function cloudWatchStart() {
+  if (watchInstalled) return;
+  watchInstalled = true;
+  const tick = () => { if (!document.hidden) cloudPull(); };
+  setInterval(tick, 45000);
+  document.addEventListener('visibilitychange', tick);
+  window.addEventListener('online', tick);
 }
 
 /* відстеження помилок: window.onerror / unhandledrejection → таблиця app_errors.
@@ -239,13 +243,10 @@ async function cloudPushNow() {
         headers: { apikey: SUPA_KEY, Authorization: 'Bearer ' + SUPA_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
         body: JSON.stringify({
           ver: (typeof VER !== 'undefined' ? VER : null),
-          message: String(msg || '').slice(0, 1000),
-          source: String(src || location.href).slice(0, 300),
+          message: String(msg).startsWith('unhandledrejection') ? 'unhandledrejection' : 'runtime error',
+          source: new URL(src || location.href, location.href).pathname.slice(0, 300),
           lineno: line || null, colno: col || null,
-          stack: err && err.stack ? String(err.stack).slice(0, 4000) : null,
-          url: location.href.slice(0, 500),
-          user_agent: navigator.userAgent.slice(0, 300),
-          user_id: supaUser ? supaUser.id : null
+          url: location.pathname.slice(0, 500)
         })
       }).catch(() => {});
     } catch (_) {}

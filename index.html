@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-180.png">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, interactive-widget=resizes-content">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co; worker-src 'self'; object-src 'none'; base-uri 'self'">
 <title>Трекер дня — гра твого розвитку</title>
 <meta name="description" content="Перетвори свій день на гру: завдання, звання від Рекрута до Генерала, серії, досягнення, мрії й статистика.">
@@ -792,18 +792,38 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
 .wp b{color:#e6edd8 !important;text-shadow:0 1px 6px rgba(0,0,0,.4)}
 .wp small{color:#9aa78d !important}
 
+.acc-list .acc-item{width:100%;color:inherit;text-align:left;font:inherit}
+.nav-in .go-app{margin-left:auto;white-space:nowrap}
+.auth-grid>*{min-width:0}
+@media(max-width:520px){
+  .nav-in .go-app{padding:12px;font-size:12px}
+  .nav-in .logo{font-size:15px;gap:6px}
+  .nav-in{gap:5px}
+  .nav-in .upd-btn{font-size:0;gap:0;padding:12px;min-height:42px;margin:0}
+  .nav-in .upd-btn::after{content:'Що нового';font-size:11px}
+  .nav-in .upd-dot{display:none}
+  .nav-in .go-app{font-size:0}
+  .nav-in .go-app::after{content:'Відкрити';font-size:12px}
+  .auth-grid input{font-size:16px}
+  .mock-name{min-width:0;overflow-wrap:anywhere}
+  .mock-chip{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
 </style>
 <script>
 /* автолікування кешу: версія sw.js не збігається — стираємо все й перезавантажуємо */
 (async () => {
-  const VER = 320;
+  const VER = 321;
   window.VER = VER;   // verTag внизу сторінки читає глобальну змінну
   try {
     const txt = await fetch('sw.js?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
     const m = txt.match(/td-web-v(\d+)/);
-    if (m && +m[1] !== VER) {
+    if (m && +m[1] > VER && sessionStorage.getItem('td.reload') !== m[1]) {
+      sessionStorage.setItem('td.reload', m[1]);
       const keys = await caches.keys();
-      await Promise.all(keys.map(k => caches.delete(k)));
+      await Promise.all(keys.filter(k => k.startsWith('td-web-v')).map(k => caches.delete(k)));
       const regs = navigator.serviceWorker ? await navigator.serviceWorker.getRegistrations() : [];
       await Promise.all(regs.map(r => r.unregister()));
       location.reload();
@@ -816,15 +836,17 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
 
 <nav><div class="wrap nav-in">
   <div class="logo"><span class="logo-badge"><img src="logo.svg" alt="" style="width:100%;height:100%;border-radius:9px;display:block"></span>Трекер дня</div>
+  <a class="btn btn-lime go-app" href="app.html">Відкрити трекер →</a>
 
 </div></nav>
 
 <header class="wrap hero" data-zone="light">
   <div>
     <h1>Дисципліна —<br><em>без насилля над собою.</em></h1>
-    <p>Не потрібно бути ідеальним — потрібно бути постійним. <b>Трекер дня</b> перетворює твої справи на військову кампанію: виконуєш день на 80% — і ростеш у званнях від Рекрута до легендарних. Звання не падають, серії мають щити, а статистика не бреше. День за днем. Рік за роком.</p>
+    <p>Плануй день, відмічай виконане й дивись, як змінюються твої звички. Набирай 80% за день, щоб продовжити серію. За підсумками місяців отримуй нові звання.</p>
     <div class="hero-cta">
-      <a class="btn btn-lime" href="#auth" style="padding:16px 38px;font-size:16px">⚔ Почати гру</a>
+      <a class="btn btn-lime" id="startGame" href="#auth" style="padding:16px 38px;font-size:16px">Створити профіль</a>
+      <a class="btn btn-ghost" id="loginGame" href="#auth" style="padding:16px 30px;font-size:16px">Увійти</a>
     </div>
     <div class="hero-note">🔒 <b>Локально за замовчуванням</b> — хмарна синхронізація лише за твоїм вибором. Працює офлайн, встановлюється як застосунок.</div>
   </div>
@@ -1054,13 +1076,6 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
       <div id="paneLogin">
         <div id="gAuthLogin"></div>
         <div class="acc-list" id="accList"></div>
-        <div id="pwBox" hidden>
-          <div class="f-row"><label id="pwLabel">Пароль</label>
-            <input type="password" id="pwIn" placeholder="пароль акаунта" autocomplete="off"></div>
-          <div class="auth-err" id="pwErr">невірний пароль</div>
-          <button class="btn btn-lime auth-btn" id="pwGo">Увійти ⚔</button>
-          <button class="btn btn-ghost auth-btn" id="pwBack" style="margin-top:8px;color:#c6cfba;background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12)">← до списку</button>
-        </div>
       </div>
 
       <div id="paneReg" hidden>
@@ -1078,9 +1093,10 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
         <button type="button" class="rg-pwtoggle" id="rgPwTgl">🔒 захистити паролем <span>— необов'язково</span></button>
         <div id="rgPwBox" hidden>
           <div class="f-row"><label>Пароль</label>
-            <input type="password" id="rgP1" placeholder="від чужих рук на цьому пристрої" autocomplete="off"></div>
+            <input type="password" id="rgP1" placeholder="Щонайменше 12 символів" autocomplete="new-password"></div>
           <div class="f-row"><label>Пароль ще раз</label>
-            <input type="password" id="rgP2" placeholder="повтори пароль" autocomplete="off"></div>
+            <input type="password" id="rgP2" placeholder="повтори пароль" autocomplete="new-password"></div>
+          <p class="rg-fine">Пароль блокує відкриття профілю, але не шифрує дані. Не використовуй пароль Google.</p>
         </div>
         <div class="f-row"><label>Стартовий набір завдань</label>
           <div class="pack-grid" id="rgPackGrid"></div></div>
@@ -1140,9 +1156,10 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
   </div>
 </footer>
 
-<script src="cloud.js?v=320"></script>
-<script src="packs.js?v=320"></script>
-<script src="updates.js?v=320"></script>
+<script src="profile.js?v=321"></script>
+<script src="cloud.js?v=321"></script>
+<script src="packs.js?v=321"></script>
+<script src="updates.js?v=321"></script>
 <script>
 /* ---------- морфинг теми при скролі: біла → салатова → темна ---------- */
 const ZONES = [                            // контрольні точки фону: [позиція f, колір]
@@ -1185,43 +1202,18 @@ function loadStore() {
   } } catch {}
   return { current: null, accounts: {} };
 }
-function persistStore(st) { localStorage.setItem(LS_KEY, JSON.stringify(st)); }
-
-/* PBKDF2-SHA256, 120k ітерацій, випадкова сіль на кожен пароль.
-   Формат: pb2$<сіль>$<хеш>. Старі SHA-256 хеші (64 hex) перевіряються
-   через pwVerify і мовчки апгрейдяться при наступному успішному вході. */
-const PW_ITER = 120000;
-const _hex = buf => [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, '0')).join('');
-const _weakHash = s => s.split('').reduce((a, c) => ((a << 5) - a + c.charCodeAt(0)) | 0, 0).toString(16);
-const pwHash = async (s, saltHex) => {
-  try {
-    saltHex = saltHex || _hex(crypto.getRandomValues(new Uint8Array(16)).buffer);
-    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(s), 'PBKDF2', false, ['deriveBits']);
-    const bits = await crypto.subtle.deriveBits(
-      { name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode('td1' + saltHex), iterations: PW_ITER }, key, 256);
-    return `pb2$${saltHex}$${_hex(bits)}`;
-  } catch { return _weakHash(s); }
-};
-const pwIsLegacy = h => !!h && !h.startsWith('pb2$') && /^[0-9a-f]{64}$/.test(h);
-const pwVerify = async (pw, stored) => {
-  if (!stored) return false;
-  if (stored.startsWith('pb2$')) {
-    const salt = stored.split('$')[1];
-    return (await pwHash(pw, salt)) === stored;
-  }
-  try {
-    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('tk' + pw + 'v1'));
-    return _hex(b) === stored;
-  } catch { return _weakHash(pw) === stored; }
-};
+function persistStore(st) {
+  const raw = localStorage.getItem(LS_KEY);
+  if (raw && !checkStore(JSON.parse(raw))) throw Error('Невідомий формат даних');
+  localStorage.setItem(LS_KEY, JSON.stringify(st));
+}
 
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
 function enter(id) {
   const st = loadStore();
   if (!st.accounts[id]) return;
-  st.current = id;
-  persistStore(st);
+  sessionStorage.setItem('td.open', id);
   location.href = 'app.html';
 }
 
@@ -1233,9 +1225,10 @@ function enter(id) {
   const nm = (cur.profile && cur.profile.name) || 'Гравець';
   $('contBanner').innerHTML = `<div class="cont-banner">
     <div class="cb-row"><span style="font-size:18px">⚔</span><b>Ти вже в грі як ${esc(nm)}</b></div>
-    <button class="btn btn-lime" onclick="enter('${st.current}')">Продовжити →</button>
+    <button class="btn btn-lime" id="continueProfile">Продовжити →</button>
     <div class="cb-out"><a href="#" id="contOut">це не ти? вийти</a></div></div>`;
   const out = $('contOut');
+  $('continueProfile').onclick = () => enter(st.current);
   if (out) out.onclick = e => {
     e.preventDefault();
     const st2 = loadStore();
@@ -1255,50 +1248,26 @@ function showPane(reg) {
 }
 $('tabLogin').onclick = () => showPane(false);
 $('tabReg').onclick = () => showPane(true);
+$('startGame').onclick = () => showPane(true);
+$('loginGame').onclick = () => showPane(false);
 
 /* ---------- вхід ---------- */
-let pwTarget = null;
 function renderAccList() {
   const st = loadStore();
   const ids = Object.keys(st.accounts);
-  $('pwBox').hidden = true; pwTarget = null;
-  $('accList').style.display = '';
   if (!ids.length) {
     $('accList').innerHTML = '<div class="acc-empty">Акаунтів ще немає —<br>перемкнись на «Реєстрацію» і створи першого гравця ⚔</div>';
     return;
   }
   $('accList').innerHTML = ids.map(id => {
     const p = st.accounts[id].profile || {};
-    return `<div class="acc-item" data-id="${id}">
+    return `<button class="acc-item" data-id="${esc(id)}">
       <span class="acc-av">🪖</span>
       <span class="acc-nm">${esc(p.name || 'Гравець')}${p.pw ? ' 🔒' : ''}</span>
-      <span class="acc-go">→</span></div>`;
+      <span class="acc-go">→</span></button>`;
   }).join('');
-  $('accList').querySelectorAll('.acc-item').forEach(el => el.onclick = () => {
-    const id = el.dataset.id, p = loadStore().accounts[id].profile || {};
-    if (!p.pw) { enter(id); return; }
-    pwTarget = id;
-    $('accList').style.display = 'none';
-    $('pwLabel').textContent = 'Пароль для «' + (p.name || 'Гравець') + '»';
-    $('pwBox').hidden = false;
-    $('pwErr').classList.remove('show');
-    $('pwIn').value = ''; $('pwIn').focus();
-  });
+  $('accList').querySelectorAll('.acc-item').forEach(el => el.onclick = () => enter(el.dataset.id));
 }
-$('pwBack').onclick = renderAccList;
-$('pwGo').onclick = async () => {
-  if (!pwTarget) return;
-  const pw = $('pwIn').value;
-  const st0 = loadStore();
-  const ok = await pwVerify(pw, st0.accounts[pwTarget].profile.pw);
-  if (!ok) { $('pwErr').classList.add('show'); $('pwIn').select(); return; }
-  if (pwIsLegacy(st0.accounts[pwTarget].profile.pw)) {
-    st0.accounts[pwTarget].profile.pw = await pwHash(pw);
-    persistStore(st0);
-  }
-  enter(pwTarget);
-};
-$('pwIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('pwGo').click(); });
 
 /* ---------- реєстрація ---------- */
 const rgPackGet = renderPackGrid($('rgPackGrid'), 'empty');
@@ -1309,15 +1278,29 @@ $('rgGo').onclick = async () => {
   err.classList.remove('show');
   if (!name) { err.textContent = "введи ім'я гравця"; err.classList.add('show'); $('rgName').focus(); return; }
   if (p1 !== p2) { err.textContent = 'паролі не збігаються'; err.classList.add('show'); $('rgP2').focus(); return; }
-  const st = loadStore();
-  const id = 'a' + Date.now();
-  const h = p1 ? await pwHash(p1) : '';
-  st.accounts[id] = {
-    profile: { name, bday: '', photo: null, pw: h },
-    data: Object.assign(freshData(rgPackGet()), { game: { name, photo: null } })
-  };
-  persistStore(st);
-  enter(id);
+  if (!$('rgPwBox').hidden && !validPassword(p1)) {
+    err.textContent = passwordHint; err.classList.add('show'); $('rgP1').focus(); return;
+  }
+  if ($('rgGo').disabled) return;
+  $('rgGo').disabled = true;
+  let h = '';
+  try {
+    if (p1) h = await pwHash(p1);
+    const st = loadStore();
+    const id = 'a' + Date.now();
+    const now = new Date();
+    const started = new Date(now - now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+    st.accounts[id] = {
+      profile: { name, bday: '', photo: null, pw: h },
+      data: Object.assign(freshData(rgPackGet()), { game: { name, started } })
+    };
+    st.updatedAt = Math.max(Date.now(), (st.updatedAt || 0) + 1);
+    persistStore(st);
+    enter(id);
+  } catch {
+    err.textContent = p1 && !h ? passwordError : 'Не вдалося зберегти профіль. Перевір вільне місце та дозволи браузера.';
+    err.classList.add('show');
+  } finally { $('rgGo').disabled = false; }
 };
 $('rgName').addEventListener('keydown', e => { if (e.key === 'Enter') $('rgGo').click(); });
 
@@ -1332,6 +1315,7 @@ $('rgName').addEventListener('input', () => {
 $('rgPwTgl').onclick = () => {
   const box = $('rgPwBox'), open = box.hidden;
   box.hidden = !open;
+  if (!open) $('rgP1').value = $('rgP2').value = '';
   $('rgPwTgl').innerHTML = open
     ? '🔓 пароль увімкнено <span>— сховати</span>'
     : '🔒 захистити паролем <span>— необов\u2019язково</span>';
@@ -1348,8 +1332,7 @@ $('rgPwTgl').onclick = () => {
     const gl = $('gAuthLogin');
     if (gl) gl.innerHTML = gBtn + '<div class="g-divider">або локальний акаунт на цьому пристрої</div>';
     document.querySelectorAll('.g-auth-go').forEach(b => b.onclick = async () => {
-      await loadSupaLib(); cloudInit();
-      if (supa) await supa.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname.replace(/[^/]*$/, '') + 'app.html' } });
+      await cloudSignIn();
     });
   } catch {}
 })();
