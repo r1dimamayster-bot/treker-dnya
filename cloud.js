@@ -28,16 +28,17 @@ function cloudReportError(err, op) {
 }
 function cloudReportOk() { _cloudDown = false; }
 
-/* бібліотека тягнеться лише коли ключі реально налаштовані —
-   інакше CDN-скрипт блокував би парсинг сторінки на кожному завантаженні */
+/* Локальна UMD-збірка з @supabase/supabase-js; версію оновлювати разом зі sw.js. */
 function loadSupaLib() {
-  if (window.supabase) return Promise.resolve(true);
+  if (typeof window.supabase?.createClient === 'function') return Promise.resolve(true);
   if (_supaLoading) return _supaLoading;
   _supaLoading = new Promise(res => {
     const s = document.createElement('script');
-    s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
-    s.onload = () => res(true);
-    s.onerror = () => { _supaLoading = null; res(false); };
+    s.src = 'vendor/supabase-2.121.0.js';
+    s.onload = s.onerror = () => {
+      _supaLoading = null;
+      res(typeof window.supabase?.createClient === 'function');
+    };
     document.head.appendChild(s);
   });
   return _supaLoading;
@@ -64,7 +65,11 @@ function cloudInit() {
       }, 0);
     });
     return true;
-  } catch { return false; }
+  } catch (err) {
+    supa = null;
+    console.warn('[cloud] init:', err.name);
+    return false;
+  }
 }
 
 /* ---------------- вхід / вихід ---------------- */
@@ -72,7 +77,9 @@ async function cloudSignIn() {
   if (typeof _saveTimer !== 'undefined' && _saveTimer) _saveNow();
   if (typeof localSaveFailed !== 'undefined' && localSaveFailed) return;
   if (localStorage.getItem(LS_KEY) && !confirm('Google синхронізує всі локальні профілі цього браузера, включно з нотатками та фото. Продовжити зі своїм Google-акаунтом?')) return;
-  if (!supa && (!await loadSupaLib() || !cloudInit())) return alert('Google-вхід недоступний. Перевір інтернет і спробуй ще раз.');
+  if (!navigator.onLine) return alert('Браузер у режимі офлайн. Для входу через Google потрібне підключення до мережі.');
+  if (!supa && !await loadSupaLib()) return alert('Не вдалося завантажити модуль входу. Онови сторінку й повтори спробу. Не очищай дані сайту.');
+  if (!supa && !cloudInit()) return alert('Не вдалося запустити модуль входу. Перевір, чи браузер дозволяє зберігати дані сайту.');
   try {
     const { error } = await supa.auth.signInWithOAuth({
       provider: 'google',

@@ -5,6 +5,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
+from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import sync_playwright
 
@@ -12,6 +13,25 @@ from playwright.sync_api import sync_playwright
 class Handler(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
+
+
+def check_google(browser, base):
+    for path, selector in [("", ".g-auth-go:visible"), ("app.html", "[data-action=cloud-in]")]:
+        page = browser.new_page()
+        page.set_default_timeout(8000)
+        page.route("https://**/*", lambda route: route.abort())
+        page.route("https://*.supabase.co/auth/v1/authorize**",
+                   lambda route: route.fulfill(status=200, body="OAuth test"))
+        page.goto(base + path)
+        if not path:
+            page.click("#startGame")
+        with page.expect_request("https://*.supabase.co/auth/v1/authorize**") as request:
+            page.click(selector)
+        query = parse_qs(urlsplit(request.value.url).query)
+        assert query["provider"] == ["google"]
+        assert query["redirect_to"] == [base + "app.html"]
+        page.close()
+    print("Google redirect passed without CDN")
 
 
 def check(browser, base, width):
@@ -207,6 +227,7 @@ if __name__ == "__main__":
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(channel="chrome")
                 base = f"http://127.0.0.1:{server.server_port}/"
+                check_google(browser, base)
                 probe = browser.new_page()
                 probe.route("https://**/*", lambda route: route.abort())
                 probe.goto(base + "app.html")
