@@ -163,7 +163,6 @@ function syncBadge(state) {
   }[state] || '';
   el.dataset.state = state;
   el.setAttribute('aria-label', el.title);
-  el.querySelector('span').textContent = ({saved:'Локально',synced:'У хмарі',syncing:'Синхронізація',saving:'Зберігаю',error:'Немає зв’язку',storage:'Не збережено',conflict:'Конфлікт'})[state];
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden && _saveTimer) _saveNow(); });
 
@@ -488,10 +487,41 @@ const TABS = [
   ['quotes','Цитати','M3 5h18v12H10l-5 4v-4H3zM8 10h8m-8 3h5'],
   ['guide','Довідник','M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1zM12 6v14']
 ];
+const mobileNav = matchMedia('(max-width:760px)');
+const defaultTabs = ['today','hero','stats','misc'];
+function primaryTabs() {
+  const ids = S.game.mobileTabs;
+  return Array.isArray(ids) && ids.length === 4 && new Set(ids).size === 4 &&
+    ids.every(id => TABS.some(([k]) => k === id)) ? ids : defaultTabs;
+}
+function navSettings() {
+  const ids = primaryTabs();
+  return `<p class="muted">Обери чотири вкладки зліва направо. Якщо вкладка вже на панелі, вони поміняються місцями.</p>
+    ${ids.map((id, i) => `<label class="nav-slot"><b>${i+1}</b><select data-slot="${i}" aria-label="Вкладка ${i+1}">
+      ${TABS.map(([k, name]) => `<option value="${k}" ${k === id ? 'selected' : ''}>${name}</option>`).join('')}
+    </select></label>`).join('')}
+    <p class="muted">У «Ще»: ${TABS.filter(([k]) => !ids.includes(k)).map(t => t[1]).join(', ')}.</p>`;
+}
+document.addEventListener('change', e => {
+  if (!e.target.matches('#accNavBody select[data-slot]')) return;
+  const ids = [...primaryTabs()], slot = +e.target.dataset.slot, next = e.target.value;
+  const old = ids.indexOf(next);
+  if (old !== -1) ids[old] = ids[slot];
+  ids[slot] = next;
+  S.game.mobileTabs = ids;
+  save();
+  renderSections();
+  const body = document.getElementById('accNavBody');
+  body.innerHTML = navSettings();
+  body.querySelector(`[data-slot="${slot}"]`).focus({preventScroll:true});
+});
+mobileNav.addEventListener('change', () => { if (ACC.current && appReady) renderSections(); });
 function renderSections() {
   const nav = document.getElementById('mainNav');
-  const secondary = TABS.slice(4).some(([id]) => id === S.ui.tab);
-  const buttons = TABS.map(([id, label, path], i) => {
+  const ids = mobileNav.matches ? primaryTabs() : TABS.slice(0,4).map(t => t[0]);
+  const tabs = [...ids.map(id => TABS.find(([k]) => k === id)), ...TABS.filter(([k]) => !ids.includes(k))];
+  const secondary = !ids.includes(S.ui.tab);
+  const buttons = tabs.map(([id, label, path], i) => {
     const active = S.ui.tab === id;
     const news = id === 'hero' && Object.keys(S.game.achNew || {}).length;
     if (active) document.querySelector('.hero-title').textContent = id === 'today' ? 'Огляд дня' : label;
@@ -619,7 +649,7 @@ function renderNav() {
   const sc = score(ds);
   const fails = tasksFor(ds).filter(t => entry(ds, t.id)?.fail).length;
   document.getElementById('heroSub').textContent = sc.n
-    ? `Сьогодні заплановано ${sc.n} завдань · виконано ${sc.pct}%${fails ? ` · провалено ${fails}` : ''}`
+    ? `Виконано ${sc.done}/${sc.n} · ${sc.pct}%${fails ? ` · Пропущено ${fails}` : ''}`
     : 'На сьогодні завдань немає';
 }
 
@@ -687,7 +717,7 @@ function vToday() {
     return `<tr class="${done ? 'row-done' : ''} ${fail ? 'row-fail' : ''} ${missed ? 'row-missed' : ''}${e?.done && (!e.rating || !e.diff) ? ' row-nr' : ''}${dl ? ' row-dream' : ''}${isQ ? ' row-quest' : ''}${t.until ? ' row-arch' : ''}" data-drag="${t.id}">
       <td class="grip-td"><span class="grip" draggable="true" data-drag="${t.id}" title="тягни, щоб змінити порядок">⋮⋮</span></td>
       <td><div class="cell-btns">
-        <button class="check ${done ? 'on' : ''}${futDay ? ' fut' : ''}" data-action="toggle" data-date="${ds}" data-id="${t.id}" title="${futDay ? 'день ще не настав' : 'виконано'}">✓</button>
+        <button class="check ${done ? 'on' : ''}${futDay ? ' fut' : ''}" data-action="toggle" aria-pressed="${!!done}" aria-label="Виконано: ${esc(t.name)}" data-date="${ds}" data-id="${t.id}" title="${futDay ? 'день ще не настав' : 'виконано'}">✓</button>
         <button class="check x ${fail ? 'fail-on' : ''}${futDay ? ' fut' : ''}" data-action="fail" data-date="${ds}" data-id="${t.id}" title="${futDay ? 'день ще не настав' : 'не виконано'}">✕</button>
         <button class="check tmr" data-action="timer-start" data-id="${t.id}" title="таймер / помодоро під задачу">⏱</button>
       </div></td>
@@ -731,13 +761,7 @@ function vToday() {
       ${dayBrief(sel)}
       <div class="act-split">
         <div class="add-wrap">
-          <button class="btn lime act-btn" data-action="add-menu" aria-controls="addMenu" aria-expanded="false">＋ Додати</button>
-          <div class="add-menu" id="addMenu">
-            <button data-action="qa-open" data-k="task">✅ Завдання</button>
-            <button data-action="qa-open" data-k="temp">⏰ Справа</button>
-            <button data-action="qa-open" data-k="note">🗒 Блокнот</button>
-            <button data-action="qa-open" data-k="dream">🌟 Мрія</button>
-          </div>
+          <button class="btn lime act-btn" data-action="add-menu" aria-controls="addMenu" aria-haspopup="dialog">＋ Додати</button>
         </div>
         <button class="btn ghost act-btn" data-action="tmgr-open">Мої завдання</button>
       </div>
@@ -905,7 +929,7 @@ function maybeDayCal() {
 /* ---------------- ознайомчий тур: авто на першому запуску, повтор — чип «▶ Тур» у Довіднику ---------------- */
 const TOUR = [
   ['🎯', 'Твій день — це гра', 'Кожен день — раунд: виконані завдання приносять <b>% продуктивності</b>, провали забирають. Мета — закрити день на <b>80%+</b>. Ця смуга — твоє імʼя, звання, серія й запас щитів.', '.gstrip'],
-  ['🔲', 'Розділи', 'Під шапкою на ПК або внизу на телефоні — <b>Сьогодні, Календар, Статистика й Органайзер</b>. На телефоні інші розділи відкриваються кнопкою «Ще».', '#mainNav'],
+  ['🔲', 'Розділи', 'Вкладки розташовані під шапкою на ПК або внизу на телефоні. У профілі можна обрати чотири вкладки для телефона. Решта завжди доступна у «Ще».', '#mainNav'],
   ['✅', 'Завдання — серце гри', 'Це твій список на день. У рядку: <b>✓</b> виконано · <b>✕</b> провалено · <b>⏱</b> таймер під задачу · оцінка виконання 1–10 вирішує, скільки % реально принесе справа. Важкість і пріоритет збільшують внесок.', '.grid-today > .card'],
   ['＋', 'Перше завдання', 'Натисни <b>Додати → Завдання</b>. У розділі «Мої завдання» можна змінити розклад, вагу й категорію.', '.act-split'],
   ['⏰', 'Разові справи', 'Натисни <b>Додати → Справа</b>. Задай час для нагадування у відкритому трекері. Разові справи не дають балів.', '.act-split'],
@@ -2230,7 +2254,7 @@ async function accSharePng() {
   const p = ACC.accounts[ACC.current]?.profile || {};
   const n = Object.keys(S.log || {}).length;
   const done = Object.values(S.log || {}).reduce((a, d) =>
-    a + Object.values(d.tasks || {}).filter(e => e.done).length, 0);
+    a + Object.values(d || {}).filter(e => e?.done).length, 0);
   const si = (typeof streakInfo === 'function') ? streakInfo() : { n: streakDays() };
   const rk = (typeof rankInfo === 'function') ? rankInfo() : null;
   const rcol = rk && typeof rankColor === 'function' ? rankColor(rk.idx) : '#a9c83a';
@@ -2334,18 +2358,20 @@ function openAccEdit() {
   const rk = (typeof rankInfo === 'function') ? rankInfo() : null;
   const rcol = rk && typeof rankColor === 'function' ? rankColor(rk.idx) : '#a9c83a';
   const done = Object.values(S.log || {}).reduce((a, d) =>
-    a + Object.values(d.tasks || {}).filter(e => e.done).length, 0);
+    a + Object.values(d || {}).filter(e => e?.done).length, 0);
   const sd = accShareData();
-  const meta = [p.bday ? 'нар. ' + p.bday.split('-').reverse().join('.') + accAge(p.bday) : '',
-    n ? '· ' + n + ' дн. історії' : ''].filter(Boolean).join(' ');
+  const meta = p.bday ? 'нар. ' + p.bday.split('-').reverse().join('.') + accAge(p.bday) : '';
   const cloud = cloudOn();
   const row = (id, ico, title, tag, body) => `<div class="acc-block">
-      <div class="acc-bh acc-coll-h" data-action="acc-coll" data-t="${id}">${ico} ${title}${tag ? `<i class="acc-tag${tag[1] ? ' on' : ''}">${tag[0]}</i>` : ''}<span class="acc-coll-ico">▸</span></div>
-      <div id="${id}" hidden>${body}</div>
+      <button class="acc-bh acc-coll-h" data-action="acc-coll" data-t="${id}" aria-expanded="false" aria-controls="${id}">
+        <span aria-hidden="true">${ico}</span><span class="acc-caption">${title}${tag ? `<i class="acc-tag${tag[1] ? ' on' : ''}">${tag[0]}</i>` : ''}</span>
+        <span class="acc-coll-ico" aria-hidden="true">▸</span>
+      </button>
+      <div class="acc-detail" id="${id}" hidden>${body}</div>
     </div>`;
   m.innerHTML = `<h3>Профіль</h3>
    <div class="acc-body">
-    <div class="acc-hero2">
+    <div class="acc-hero2" style="${accBgStyle(p)}">
       <button class="acc-ph2" data-action="acc-photo-set" title="змінити фото профілю">${p.photo ? `<img src="${p.photo}">` : '🧍'}<i class="acc-ph2-edit">✎</i></button>
       <input type="file" id="accEditPhotoFile" accept="image/*" hidden>
       <div class="acc-hero-mid">
@@ -2362,7 +2388,7 @@ function openAccEdit() {
     </div>
 
     <div class="acc-group">Синхронізація та захист</div>
-    ${row('accCloudBody', '☁', 'Хмарна синхронізація', cloud ? [esc(supaUser.email || 'увімкнено'), 1] : ['лише локально', 0],
+    ${row('accCloudBody', '☁', 'Хмарна синхронізація', cloud ? ['Google', 1] : ['Лише на пристрої', 0],
       cloud
         ? `<div class="acc-cloud"><span class="acc-cloud-em">☁ ${esc(supaUser.email || 'Google-акаунт')}</span>
             ${typeof cloudIsDown === 'function' && cloudIsDown()
@@ -2388,6 +2414,7 @@ function openAccEdit() {
       </div>`)}
 
     <div class="acc-group">Оформлення</div>
+    ${row('accNavBody', '☷', 'Нижня панель', ['Вкладки на телефоні', 0], navSettings())}
     ${row('accBgBody', '🖼', 'Фон верхньої панелі', p.bg ? ['увімкнено', 1] : '',
       `<div class="acc-mng">
         <button class="btn ghost sm" data-action="acc-bgpick">📷 ${p.bg ? 'Змінити фото' : 'Завантажити фото'}</button>
@@ -2409,13 +2436,16 @@ function openAccEdit() {
     <div class="acc-group">Дії</div>
     <div class="acc-grid">
       <button class="acc-act" data-action="acc-share"><i>📤</i><span>Поділитись прогресом</span></button>
-      <button class="acc-act" data-action="acc-export"><i>💾</i><span>Резервна копія</span></button>
+      <button class="acc-act" data-action="acc-export"><i>💾</i><span>Зберегти копію</span></button>
+      <button class="acc-act" data-action="acc-import"><i>📂</i><span>Імпорт із файлу</span></button>
       <button class="acc-act" data-action="acc-list"><i>👥</i><span>Перемкнути профіль</span></button>
       <button class="acc-act" data-action="bonus-code"><i>🎁</i><span>Бонус-код</span></button>
       <button class="acc-act" data-action="tour-again"><i>🎓</i><span>Навчання ще раз</span></button>
       <button class="acc-act" data-action="acc-rate-open"><i>💬</i><span>Залишити відгук</span></button>
+      <button class="acc-act" data-action="acc-exit-site"><i>↗</i><span>На головний сайт</span></button>
     </div>
 
+    <details class="acc-preview"><summary>Переглянути картку прогресу</summary>
     <div class="acc-share-card shc" style="${accBgStyle(p)}">
       ${p.bg ? '' : '<div class="shc-glow"></div>'}
       <div class="shc-ph"${p.bg ? ' style="border-color:rgba(255,255,255,.55)"' : ''}>${p.photo ? `<img src="${p.photo}">` : '🧍'}</div>
@@ -2434,18 +2464,20 @@ function openAccEdit() {
       <div class="shc-foot">🌱 Трекер дня</div>
     </div>
 
-    <div class="acc-group acc-danger-h">Небезпечна зона</div>
+    </details>
+    <details class="acc-preview"><summary class="acc-group acc-danger-h">Скидання та видалення</summary>
     <div class="acc-mng acc-danger">
-      <button class="btn ghost sm" data-action="acc-exit-site">🚪 Вийти на сайт</button>
       <button class="btn ghost danger-t sm" data-action="new-game" title="скинути весь прогрес — про завдання спитає окремо">↻ Нова гра</button>
       <button class="btn ghost danger-t sm" data-action="acc-delme" title="видалити цей акаунт з усіма даними назавжди">🗑 Видалити акаунт</button>
     </div>
-    <div class="modal-actions">
-      <button class="btn ghost" data-action="close-modal">Закрити</button>
-    </div>
-    <div class="acc-ver">Трекер дня · v${window.VER || ''}</div>
-   </div>`;
+    </details>
+   </div>
+   <footer class="acc-footer">
+     <div class="acc-ver">Трекер дня · v${window.VER}</div>
+     <button class="btn lime" data-action="close-modal">Закрити</button>
+   </footer>`;
   document.getElementById('modalBackdrop').hidden = false;
+  m.scrollTop = 0;
   document.getElementById('accEditPhotoFile').onchange = e => {
     const f = e.target.files[0];
     if (!f) return;
@@ -2560,10 +2592,11 @@ function vTemp() {
     else if (t.fail) status = '<span class="status-pill" style="background:#fbe4e0;color:#c0392b">Не виконано</span>';
     else if (td0 > ds) status = `<span class="status-pill" style="background:#c9e8f7">заплановано ${esc(td0.split('-').reverse().join('.'))}</span>`;
     else if (td0 < ds) status = `<span class="status-pill" style="background:#e2d8f8">прострочено з ${esc(td0.split('-').reverse().join('.'))}</span>`;
+    else if (!t.time) status = '<span class="status-pill">Без часу</span>';
     else if (mins <= nowMin) status = '<span class="status-pill" style="background:#f6ddbe;color:#7a4a12">Зараз!</span>';
     else status = `<span class="status-pill">через ${fmtDur(mins - nowMin)}</span>`;
     return `<tr class="${t.done ? 'row-done' : ''}">
-      <td><button class="check ${t.done ? 'on' : ''}" data-action="temp-done" data-id="${t.id}">✓</button></td>
+      <td><button class="check ${t.done ? 'on' : ''}" data-action="temp-done" aria-pressed="${!!t.done}" aria-label="Виконано: ${esc(t.text)}" data-id="${t.id}">✓</button></td>
       <td><span class="time-badge">⏰ ${esc(t.time || '--:--')}</span></td>
       <td class="task-name">${esc(t.text)}</td>
       <td>${status}</td>
@@ -2574,14 +2607,13 @@ function vTemp() {
   const defH = pad(Math.min(now.getHours() + 1, 23));
   return `
   <section class="card">
-    <div class="card-head"><h3>Тимчасові справи · ${DAYS_FULL[dayIdx(now)]}</h3>
-      <span class="muted">без балів · будильник спрацює у вказаний час · невиконані переносяться фіолетовим</span></div>
+    <div class="card-head"><h3>Разові справи</h3>
+      ${items.some(t => t.done) ? '<button class="btn ghost sm" data-action="temp-clear">Очистити виконані</button>' : ''}</div>
     <div class="temp-add">
-      <input type="time" id="tTime" value="${defH}:00">
-      <input type="date" id="tDate" class="date-in" value="${ds}" title="дата справи — на майбутнє не з'явиться у «Сьогодні» до строку">
-      <input type="text" id="tText" placeholder="Назва справи — дзвінок, зустріч, забрати посилку…" maxlength="140">
-      <button class="btn" data-action="temp-add">+ Додати</button>
-      <button class="btn ghost" data-action="temp-clear">Очистити виконані</button>
+      <input type="text" id="tText" aria-label="Назва справи" placeholder="Що потрібно зробити?" maxlength="140">
+      <label>Дата<input type="date" id="tDate" class="date-in" value="${ds}"></label>
+      <label>Нагадати о<input type="time" id="tTime" value="${defH}:00"></label>
+      <button class="btn lime" data-action="temp-add">＋ Додати справу</button>
     </div>
     <table class="task-table">
       <thead><tr><th></th><th>Час</th><th>Справа</th><th>Статус</th><th></th></tr></thead>
@@ -2890,22 +2922,26 @@ function vDreams() {
 
   return `
   <section class="card" style="margin-bottom:14px">
-    <div class="card-head"><h3>Моя мрія</h3><span class="muted">здійснено ${doneN} з ${items.length}</span></div>
+    <div class="card-head"><h3>Мої мрії</h3><span class="muted">Здійснено ${doneN} з ${items.length}</span></div>
     <div class="dream-add">
-      <input type="text" id="dTitle" class="dream-add-title" placeholder="Що хочу — новий ноутбук, подорож, навчитись…" maxlength="140">
+      <input type="text" id="dTitle" class="dream-add-title" placeholder="Про що мрієш?" maxlength="140">
       <div class="dream-add-row">
-        <select id="dKind">
+        <label>Тип мрії<select id="dKind">
           <option value="buy">🛒 Купити</option>
           <option value="do">🎯 Зробити</option>
-        </select>
-        <input type="number" id="dPrice" min="0" step="1" placeholder="Сума, грн (необов'язково)">
-        <input type="date" id="dDeadline" class="date-in" title="термін (дедлайн)">
-        <select id="dDiff" title="важкість 1–10">${Array.from({ length: 10 }, (_, i) => i + 1).map(v =>
-          `<option value="${v}" ${v === 5 ? 'selected' : ''}>${v}</option>`).join('')}</select>
-        <select id="dTask" title="пов'язане завдання — виконання дає +10% ваги"><option value="">🔗 без завдання</option>
-          ${S.tasks.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select>
-        <button class="btn" data-action="dream-add">+ Додати</button>
+        </select></label>
+        <label>Сума, грн<input type="number" id="dPrice" min="0" step="1" placeholder="Необов’язково"></label>
       </div>
+      <details class="dream-options"><summary>Термін, складність і пов’язане завдання</summary>
+        <div class="dream-add-row">
+          <label>До якої дати<input type="date" id="dDeadline" class="date-in"></label>
+          <label>Складність<select id="dDiff">${Array.from({ length: 10 }, (_, i) => i + 1).map(v =>
+            `<option value="${v}" ${v === 5 ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+          <label>Завдання (+10% ваги)<select id="dTask"><option value="">Без завдання</option>
+            ${S.tasks.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></label>
+        </div>
+      </details>
+      <button class="btn lime" data-action="dream-add">＋ Додати мрію</button>
       <input type="file" id="dPhotoFile" accept="image/*" hidden>
     </div>
   </section>
@@ -3057,12 +3093,10 @@ function taskRowsHTML() {
   const ds0 = fmtD(today());
   return S.tasks.map(t =>
     `<div class="manage-row${dreamOfTask(t.id) ? ' dl' : ''}${t.date && t.date < ds0 ? ' once-past' : ''}${t.until ? ' arch' : ''}" data-drag="${t.id}">
-      <span class="grip" draggable="true" data-drag="${t.id}" title="тягни, щоб змінити порядок">⋮⋮</span>
-      <span class="mv"><button class="mv-btn" data-action="task-up" data-id="${t.id}" title="вище">▲</button><button class="mv-btn" data-action="task-down" data-id="${t.id}" title="нижче">▼</button></span>
-      <span class="cat-chip" style="${catStyle(t.cat)}">${CATS[t.cat]?.n || 'Інше'}</span>
+      <button class="task-handle" aria-label="Перемістити: ${esc(t.name)}" title="Перетягни або скористайся клавішами ↑ ↓">⠿</button>
       <div class="grow">
         <div class="task-name" title="${esc(t.name)}">${esc(t.name)}${dreamOfTask(t.id) ? ' <i class="dl-chip" title="пов\'язано з мрією">🔗 мрія</i>' : ''}${t.until ? ' <i class="miss-chip">архів</i>' : ''}</div>
-        <div class="t-sub">${daysLabel(t)} · ${t.w}/10${t.metric ? ` · ${esc(t.metric.unit)}` : ''}</div>
+        <span class="cat-chip" style="${catStyle(t.cat)}">${esc(CATS[t.cat]?.n || 'Інше')}</span>
       </div>
       ${t.until ? `<button class="btn ghost sm" data-action="task-restore" data-id="${t.id}" title="повернути в план">♻</button>` : ''}
       <button class="btn ghost sm" data-action="edit" data-id="${t.id}" title="змінити">✎</button>
@@ -3074,10 +3108,7 @@ function taskRowsHTML() {
 function accBgStyle(p) {
   if (!p.bg) return '';
   const vis = Math.max(0, Math.min(100, p.bgOp == null ? 45 : p.bgOp)) / 100;
-  const a = Math.max(0.25, 1 - vis);
-  const a2 = Math.min(0.95, a + 0.33);
-  const bx = Math.max(0, Math.min(100, p.bgX == null ? 50 : p.bgX));
-  const by = Math.max(0, Math.min(100, p.bgY == null ? 50 : p.bgY));
+  const a = Math.max(0.58, 1 - vis);
   return 'background-image:linear-gradient(rgba(16,22,15,' + a.toFixed(2) + '),rgba(16,22,15,' + a.toFixed(2) + ')),url(' + p.bg + '),linear-gradient(115deg,#46543f,#1d241c);' +
     'background-size:auto,cover,auto;background-position:0 0,50% 50%,0 0;background-repeat:no-repeat;';
 }
@@ -3100,7 +3131,7 @@ function openTasksMgr() {
   m.innerHTML = `<h3>Мої завдання · ${S.tasks.length}</h3>
     <div class="tm-wrap">
       <div class="tm-tasks">
-        <div class="misc-h">Завдання</div>
+        <div class="muted">Тягни за ⠿, щоб змінити порядок</div>
         ${rows || '<div class="muted">Список порожній — додайте перше завдання</div>'}
       </div>
       <div class="tm-cats">
@@ -3138,7 +3169,7 @@ function openModal(id) {
   m.classList.remove('accwide');
   m.classList.add('wide');
   m.innerHTML = `
-    <h3>${t ? 'Редагувати завдання' : 'Нове завдання'}</h3>
+    <h3 class="add-heading">${addIcon('task')}${t ? 'Редагувати завдання' : 'Нове завдання'}</h3>
     <div class="f2">
       <div class="f2-l">
         <div class="f-sec">1 · Завдання</div>
@@ -3211,7 +3242,7 @@ function openModal(id) {
     m.querySelector('#fWv').textContent = m.querySelector('#fW').value;
     const pv = m.querySelector('#fPv');
     pv.textContent = pr + ' — ' + PRIO_N[pr - 1];
-    pv.style.color = `hsl(${130 - (pr - 1) * 32},62%,38%)`;   // 1 — зелений … 5 — червоний
+    pv.style.color = `hsl(${130 - (pr - 1) * 32},68%,${document.body.classList.contains('dark') ? 72 : 31}%)`;
   };
   ['fW', 'fPrio', 'fD0'].forEach(id => {
     const inp = m.querySelector('#' + id);
@@ -3301,7 +3332,7 @@ function openTaskNote(dateStr, id) {
     <div class="modal-actions">
       ${e.note ? `<button class="btn danger" data-action="note-clear" data-date="${dateStr}" data-id="${t.id}">Очистити</button>` : ''}
       <button class="btn ghost" data-action="close-modal">Закрити</button>
-      <button class="btn" data-action="note-save" data-date="${dateStr}" data-id="${t.id}">Зберегти</button>
+      <button class="btn" data-action="task-note-save" data-date="${dateStr}" data-id="${t.id}">Зберегти</button>
     </div>`;
   document.getElementById('modalBackdrop').hidden = false;
   m.querySelector('#fNote').focus();
@@ -3415,7 +3446,20 @@ function importAcc(file) {
 }
 
 /* ================= швидке додавання (Ctrl+N) ================= */
-const QA_TABS = [['task', '✅ Завдання'], ['temp', '⏰ Справа'], ['note', '🗒 Нотатка'], ['dream', '🌟 Мрія']];
+const ADD_TYPES = {
+  task: ['Завдання', 'Нове завдання', 'Розклад, повтори й бали', 'M4 4h16v16H4zM8 12l3 3 6-7'],
+  temp: ['Справа', 'Нова справа', 'Разове нагадування без балів', 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2'],
+  note: ['Нотатка', 'Нова нотатка', 'Запис у блокноті', 'M4 3h16v12l-6 6H4zM14 21v-6h6M8 8h8M8 12h4'],
+  dream: ['Мрія', 'Нова мрія', 'Ціль або майбутня покупка', 'M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z']
+};
+function addIcon(kind) {
+  return `<svg class="add-icon ${kind}" aria-hidden="true" viewBox="0 0 24 24"><path d="${ADD_TYPES[kind][3]}"/></svg>`;
+}
+function showAddMenu() {
+  document.getElementById('addChoices').innerHTML = Object.entries(ADD_TYPES).map(([k, [name,, hint]]) =>
+    `<button data-action="qa-open" data-k="${k}">${addIcon(k)}<span>${name}<small>${hint}</small></span></button>`).join('');
+  document.getElementById('addMenu').showModal();
+}
 function openQuickAdd(kind) {
   pendingRate = null;                                  // не лишати «висіти» недозаповнену оцінку
   if ((kind || S.ui.qaKind || 'task') === 'task') { openModal(null); return; }   // завдання — одразу повна форма
@@ -3427,13 +3471,13 @@ function openQuickAdd(kind) {
         <div><label>час</label><input type="time" id="qaTime" value="${defH}:00"></div>
         <div><label>дата</label><input type="date" id="qaDate" class="date-in" value="${fmtD(today())}"></div></div>
       <div class="f-row" style="margin-top:12px"><label>Текст</label>
-        <input type="text" id="qaText" maxlength="140" placeholder="Назва справи — дзвінок, зустріч, забрати посилку…"></div>`,
+        <input type="text" id="qaText" maxlength="140" placeholder="Що потрібно зробити?"></div>`,
     note: `<div class="f-row"><label>Назва</label>
         <input type="text" id="qaTitle" maxlength="80" placeholder="Назва нотатки…"></div>
       <div class="f-row"><label>Текст (не обов'язково)</label>
         <textarea id="qaText" class="note-ta" rows="4" placeholder="Текст нотатки…"></textarea></div>`,
     dream: `<div class="f-row"><label>Назва</label>
-        <input type="text" id="qaTitle" maxlength="140" placeholder="Що хочу — новий ноутбук, подорож, навчитись…"></div>
+        <input type="text" id="qaTitle" maxlength="140" placeholder="Про що мрієш?"></div>
       <div class="f-params">
         <div><label>тип</label>
           <select id="qaDKind"><option value="buy">🛒 Купити</option><option value="do">🎯 Зробити</option></select></div>
@@ -3442,9 +3486,7 @@ function openQuickAdd(kind) {
   };
   const m = document.getElementById('modal');
   m.classList.remove('wide', 'accwide');
-  m.innerHTML = `<h3>Швидке додавання <span class="muted" style="font-size:12px;font-weight:500">· Ctrl+N</span></h3>
-    <div class="qa-tabs">${QA_TABS.map(([k2, l]) =>
-      `<button class="qa-tab ${k === k2 ? 'active' : ''}" data-action="qa-tab" data-k="${k2}">${l}</button>`).join('')}</div>
+  m.innerHTML = `<h3 class="add-heading">${addIcon(k)}${ADD_TYPES[k][1]}</h3>
     ${forms[k]}
     <div class="modal-actions">
       <button class="btn ghost" data-action="close-modal">Скасувати</button>
@@ -3527,60 +3569,28 @@ function vOrgHome() {
       ${pct !== null ? `<div class="bar" style="margin-top:4px"><i style="width:${pct}%"></i></div>` : ''}</li>`;
   }).join('') || '<li class="muted">активних мрій немає</li>';
 
-  /* --- зведення дня --- */
-  const sc0 = score(ds);
-  const fMin = (S.game?.focus || {})[ds] || 0;
-  const dayList = `<li>Продуктивність — <b>${sc0.n ? sc0.pct + '%' : '—'}</b>
-      <div class="bar" style="margin-top:4px"><i style="width:${Math.min(100, sc0.n ? sc0.pct : 0)}%"></i></div></li>
-    <li>Виконано завдань — <b>${sc0.done} / ${sc0.n}</b></li>
-    <li>Фокус-час — <b>${fMin ? fmtDur(fMin) : '—'}</b></li>
-    <li>Серія ≥80% — <b>${streakDays()} дн.</b></li>`;
-
-  const card = (icon, name, stat, list, s) => `<div class="card org-card">
-    <div class="card-head"><h3>${icon} ${name}</h3><span class="muted">${stat}</span></div>
+  const card = (k, s, name, stat, list) => `<div class="card org-card">
+    <button class="org-link" data-action="misc-sec" data-s="${s}">
+      ${addIcon(k)}<span>${name}<small>${stat}</small></span>
+    </button>
     <ul class="org-list">${list}</ul>
-    <button class="btn ghost sm org-open" data-action="misc-sec" data-s="${s}">→ відкрити</button>
+    <button class="btn ghost org-create" data-action="qa-open" data-k="${k}">＋ ${ADD_TYPES[k][1]}</button>
   </div>`;
   return `<section class="org-home">
-    <div class="card org-card">
-      <div class="card-head"><h3>📊 Сьогодні</h3><span class="muted">${relDay(today())}</span></div>
-      <ul class="org-list">${dayList}</ul>
-      <button class="btn ghost sm org-open" data-action="tab" data-tab="today">→ відкрити день</button>
-    </div>
-    ${card('⏰', 'Справи сьогодні', `${tDone} / ${tToday.length} виконано`,
-      tList + (tOver.length ? `<li class="org-od">⏳ прострочено з минулих днів: ${tOver.length}</li>` : ''), 'temp')}
-    ${card('🗒', 'Блокнот', `${notes.length} нотаток`, nList, 'notes')}
-    ${card('🌟', 'Мрія', `${dr.length} активних`, dList, 'dreams')}
-    <div class="card org-card">
-      <div class="card-head"><h3>➕ Швидкі дії</h3><span class="muted">додати запис</span></div>
-      <div class="org-acts">
-        <button class="btn sm" data-action="add-temp">⏰ Нова справа</button>
-        <button class="btn ghost sm" data-action="add">✅ Нове завдання</button>
-        <button class="btn ghost sm" data-action="add-note">🗒 Нова нотатка</button>
-        <button class="btn ghost sm" data-action="add-dream">🌟 Нова мрія</button>
-      </div>
-    </div>
-    <div class="card org-card">
-      <div class="card-head"><h3>💾 Дані</h3><span class="muted">резервна копія</span></div>
-      <ul class="org-list"><li class="muted">експорт — файл, сумісний із десктопною версією; імпорт — перенесення прогресу на інший пристрій</li></ul>
-      <div style="display:flex;gap:8px">
-        <button class="btn ghost sm" data-action="acc-export">📤 Експорт</button>
-        <button class="btn ghost sm" data-action="acc-import">📥 Імпорт</button>
-      </div>
-    </div>
+    ${card('temp', 'temp', 'Справи', `Сьогодні виконано ${tDone} з ${tToday.length}`,
+      tList + (tOver.length ? `<li class="org-od">Прострочено: ${tOver.length}</li>` : ''))}
+    ${card('note', 'notes', 'Блокнот', `Усього записів: ${notes.length}`, nList)}
+    ${card('dream', 'dreams', 'Мрії', `Активних: ${dr.length}`, dList)}
   </section>`;
 }
 
 function vMisc() {
-  const sec = (id, icon, name, inner) => `<div class="misc-sec" id="misc-${id}">
-    <div class="misc-sec-h"><i>${icon}</i><b>${name}</b>
-      <button class="btn ghost sm org-back" data-action="misc-sec" data-s="home" title="повернутись до огляду">← огляд</button>
-    </div>${inner}</div>`;
   const cur = S.ui.miscSec || 'home';
-  if (cur === 'temp') return sec('temp', '⏰', 'Справи', vTemp());
-  if (cur === 'notes') return sec('notes', '🗒', 'Блокнот', vNotes());
-  if (cur === 'dreams') return sec('dreams', '🌟', 'Мрія', vDreams());
-  return vOrgHome();
+  const tabs = [['home','Огляд',vOrgHome], ['temp','Справи',vTemp], ['notes','Блокнот',vNotes], ['dreams','Мрії',vDreams]];
+  const [id,, view] = tabs.find(([key]) => key === cur) || tabs[0];
+  return `<nav class="org-nav" aria-label="Органайзер">${tabs.map(([key, label]) =>
+    `<button data-action="misc-sec" data-s="${key}" ${key === id ? 'aria-current="page"' : ''}>${label}</button>`).join('')}</nav>
+    <div id="misc-${id}">${view()}</div>`;
 }
 
 /* ================= рендер ================= */
@@ -3592,6 +3602,7 @@ function applyHeroBg() {
   const strip = document.querySelector('.gstrip');
   const p = (ACC.accounts && ACC.accounts[ACC.current] && ACC.accounts[ACC.current].profile) || {};
   if (!p.bg) {
+    delete hero._photoLayout;
     for (const el of [hero, rank, strip]) {
       if (!el?._bgk) continue;
       delete el._bgk;
@@ -3608,6 +3619,11 @@ function applyHeroBg() {
   /* cover-математика: спільне полотно шириною в увесь рядок */
   const row = hero.parentElement;
   const W = row ? row.offsetWidth : hero.offsetWidth;
+  // Зміни тексту, таймера та висоти вкладки не мають пересувати кадр.
+  const layout = [W, strip, p.bg, p.bgW, p.bgH, vis, bx, by];
+  if (hero._photoLayout && layout.every((v, i) => v === hero._photoLayout[i])) return;
+  if (!W) return;
+  hero._photoLayout = layout;
   let H = hero.offsetHeight || 120;
   if (strip) {
     /* полотно продовжується вертикально аж до низу смуги героя */
@@ -3655,7 +3671,7 @@ function applyHeroBg() {
   if (strip && strip.getBoundingClientRect().height > 0) {
     /* смуга героя — вертикальне продовження того самого полотна */
     const sr = strip.getBoundingClientRect(), hr = hero.getBoundingClientRect();
-    const dxS = sr.left - hr.left, dyS = sr.top - hr.top;
+    const dxS = Math.round(sr.left - hr.left), dyS = Math.round(sr.top - hr.top);
     _setBg(strip, overlay + ',url("' + p.bg + '"),' + base,
       'auto,' + pw + 'px ' + ph + 'px,auto',
       '0 0,' + (offX - dxS) + 'px ' + (offY - dyS) + 'px,0 0',
@@ -3812,11 +3828,7 @@ document.addEventListener('click', async e => {
   if (dEl) { const inp = document.getElementById('dlgIn');
     _dlgDone(dEl.dataset.dlg === 'ok' ? (inp ? inp.value : true) : null); return; }
   if (e.target.id === 'dlgBackdrop') { _dlgDone(null); return; }
-  const am = document.getElementById('addMenu');          // меню «+» — закривається по кліку поза ним або по пункту
-  if (am && (!e.target.closest('.add-wrap') || e.target.closest('.add-menu button'))) {
-    am.classList.remove('open');
-    am.previousElementSibling.setAttribute('aria-expanded','false');
-  }
+  if (e.target.id === 'addMenu') return e.target.close();
   const el = e.target.closest('[data-action]');
   if (!el) {
     if (e.target.id === 'modalBackdrop' || e.target.id === 'pvBackdrop' || e.target.id === 'alarmBackdrop') e.target.hidden = true;
@@ -3846,6 +3858,7 @@ document.addEventListener('click', async e => {
   }
   else if (a === 'misc-sec') {
     S.ui.tab = 'misc'; S.ui.miscSec = el.dataset.s || 'home'; render();
+    document.querySelector('.org-nav')?.scrollIntoView({block:'nearest'});
   }
 
   else if (a === 'guide-sec') { S.ui.guideSec = el.dataset.s; render(); return; }
@@ -3924,7 +3937,7 @@ document.addEventListener('click', async e => {
   else if (a === 'task-menu') {
     openTaskSheet(el.dataset.date, el.dataset.id);
   }
-  else if (a === 'note-save') saveTaskNote(el.dataset.date, el.dataset.id);
+  else if (a === 'task-note-save') saveTaskNote(el.dataset.date, el.dataset.id);
   else if (a === 'note-clear') {
     const day = S.log[el.dataset.date];
     if (day?.[el.dataset.id]) { day[el.dataset.id].note = null; save(); }
@@ -4221,9 +4234,13 @@ document.addEventListener('click', async e => {
     const body = document.getElementById(el.dataset.t);
     if (!body) return;
     body.hidden = !body.hidden;
+    el.setAttribute('aria-expanded', String(!body.hidden));
     const ico = el.querySelector('.acc-coll-ico');
     if (ico) ico.textContent = body.hidden ? '▸' : '▾';
-    if (!body.hidden && typeof initBgCrop === 'function') initBgCrop();
+    if (!body.hidden) {
+      if (body.id === 'accBgBody') initBgCrop();
+      el.parentElement.scrollIntoView({block:'nearest'});
+    }
   }
   else if (a === 'tour-again') {
     document.getElementById('modalBackdrop').hidden = true;
@@ -4379,7 +4396,7 @@ document.addEventListener('click', async e => {
   }
   else if (a === 'ach-flip') el.closest('.g-achp')?.classList.toggle('flip');
   else if (a === 'add') openModal(null);
-  else if (a === 'add-menu') el.setAttribute('aria-expanded', document.getElementById('addMenu').classList.toggle('open'));
+  else if (a === 'add-menu') showAddMenu();
   else if (a === 'add-temp') { S.ui.tab = 'misc'; S.ui.miscSec = 'temp'; render(); setTimeout(() => document.getElementById('tText')?.focus(), 30); }
   else if (a === 'add-note') { S.ui.tab = 'misc'; S.ui.miscSec = 'notes'; render(); setTimeout(() => document.querySelector('[data-action="note-add"]')?.click(), 30); }
   else if (a === 'add-dream') { S.ui.tab = 'misc'; S.ui.miscSec = 'dreams'; render(); setTimeout(() => document.getElementById('dTitle')?.focus(), 30); }
@@ -4419,15 +4436,6 @@ document.addEventListener('click', async e => {
   else if (a === 'export') exportData();
   else if (a === 'acc-export') exportAcc();
   else if (a === 'acc-import') document.getElementById('accImportFile').click();
-  else if (a === 'task-up' || a === 'task-down') {          // сортування на тач-екранах (замість drag&drop)
-    const i = S.tasks.findIndex(t => t.id === el.dataset.id);
-    const j = i + (a === 'task-up' ? -1 : 1);
-    if (i >= 0 && j >= 0 && j < S.tasks.length) {
-      [S.tasks[i], S.tasks[j]] = [S.tasks[j], S.tasks[i]];
-      S.tasks.forEach((x, k) => { x.order = k + 1; });
-      save(); render(); openTasksMgr();
-    }
-  }
   else if (a === 'win-min') { try { window.pywebview.api.win_min(); } catch {} }
   else if (a === 'win-full') { try { window.pywebview.api.win_full(); } catch {} }
   else if (a === 'win-close') { try { window.pywebview.api.win_close(); } catch {} }
@@ -4551,7 +4559,7 @@ document.addEventListener('click', async e => {
     maybeAskNotif(time);
     save(); render();
   }
-  else if (a === 'qa-open') { document.getElementById('addMenu')?.classList.remove('open'); openQuickAdd(el.dataset.k); }
+  else if (a === 'qa-open') { document.getElementById('addMenu').close(); openQuickAdd(el.dataset.k); }
   else if (a === 'wr-open') openWeekReview(mondayOf(today()));
   else if (a === 'tour-start') { if (S.ui.tab !== 'today') { S.ui.tab = 'today'; render(); } openTour(0); }
   else if (a === 'tour-next') {
@@ -4684,7 +4692,6 @@ document.addEventListener('click', async e => {
     n.ts = Date.now();
     save(); render();
   }
-  else if (a === 'qa-tab') openQuickAdd(el.dataset.k);
   else if (a === 'qa-save') quickAddSave();
   else if (a === 'note-del') {
     if (await uiConfirm('Видалити нотатку?', { danger: true, ok: 'Видалити', title: '🗒 Блокнот' })) {
@@ -4802,8 +4809,6 @@ document.addEventListener('keydown', e => {
   }
   if (e.key === 'Escape') {
     if (document.querySelector('.tsheet-bd')) return closeTaskSheet();
-    const am2 = document.getElementById('addMenu');
-    if (am2) { am2.classList.remove('open'); am2.previousElementSibling.setAttribute('aria-expanded', 'false'); }
     _dlgDone(null);
     document.getElementById('modalBackdrop').hidden = true;
     document.getElementById('alarmBackdrop').hidden = true;
@@ -4829,8 +4834,89 @@ document.addEventListener('keydown', e => {
 });
 
 /* ================= drag&drop: ручний порядок завдань ================= */
-/* джерело — «ручка» .grip (draggable), ціль — рядок tr[data-drag] / .manage-row[data-drag].
-   Після drop усі завдання отримують цілочисельний order у порядку S.tasks. */
+function moveTask(src, dest) {
+  const from = S.tasks.findIndex(t => t.id === src);
+  const to = S.tasks.findIndex(t => t.id === dest);
+  if (from < 0 || to < 0 || from === to) return;
+  const [task] = S.tasks.splice(from, 1);
+  S.tasks.splice(to, 0, task);
+  S.tasks.forEach((t, i) => { t.order = i + 1; });
+  save();
+  render();
+}
+
+function moveManagerRow(row, target) {
+  if (row === target || !target?.dataset.drag) return;
+  const handle = row.querySelector('.task-handle');
+  const focused = document.activeElement === handle;
+  const below = row.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING;
+  if (below) target.after(row); else target.before(row);
+  moveTask(row.dataset.drag, target.dataset.drag);
+  if (focused) handle.focus({preventScroll:true});
+}
+document.addEventListener('keydown', e => {
+  if (!e.target.matches?.('.task-handle') || !['ArrowUp','ArrowDown'].includes(e.key)) return;
+  e.preventDefault();
+  const row = e.target.closest('.manage-row');
+  moveManagerRow(row, e.key === 'ArrowUp' ? row.previousElementSibling : row.nextElementSibling);
+  row.scrollIntoView({block:'nearest'});
+});
+
+// Під час жесту показуємо лише місце вставки. Збереження — тільки на pointerup.
+document.addEventListener('pointerdown', e => {
+  const handle = e.target.closest('.task-handle');
+  if (!handle || !e.isPrimary || e.button !== 0) return;
+  const row = handle.closest('.manage-row'), list = row.parentElement;
+  const modal = list.closest('#modal');
+  const scroller = getComputedStyle(list).overflowY === 'auto' ? list : modal;
+  const start = row.getBoundingClientRect().top;
+  const scroll = scroller.scrollTop;
+  const events = new AbortController(), opts = {signal:events.signal};
+  let y = e.clientY, frame, target = row;
+  handle.setPointerCapture(e.pointerId);
+  function position() {
+    cancelAnimationFrame(frame);
+    if (!row.isConnected || modal.parentElement.hidden) return finish();
+    const box = scroller.getBoundingClientRect();
+    const delta = y < box.top + 38 ? -8 : y > box.bottom - 38 ? 8 : 0;
+    const prev = scroller.scrollTop;
+    if (delta) scroller.scrollTop += delta;
+    if (prev !== scroller.scrollTop) frame = requestAnimationFrame(position);
+    const dy = y - e.clientY + scroller.scrollTop - scroll;
+    row.style.transform = `translateY(${dy}px)`;
+    row.classList.add('moving');
+    target.classList.remove('drop-before','drop-after');
+    target = row;
+    const top = start + scroll - scroller.scrollTop;
+    if (y >= top && y < top + row.offsetHeight) return;
+    const down = y > top;
+    for (let other = down ? row.nextElementSibling : row.previousElementSibling;
+         other?.dataset.drag; other = down ? other.nextElementSibling : other.previousElementSibling) {
+      const rect = other.getBoundingClientRect();
+      if (down ? rect.top > y : rect.bottom < y) break;
+      target = other;
+    }
+    if (target !== row) target.classList.add(down ? 'drop-after' : 'drop-before');
+  }
+  function finish(event) {
+    if (event && event.pointerId !== e.pointerId) return;
+    events.abort();
+    cancelAnimationFrame(frame);
+    row.style.transform = '';
+    row.classList.remove('moving');
+    target.classList.remove('drop-before','drop-after');
+    if (event?.type === 'pointerup' && row.isConnected && !modal.parentElement.hidden) moveManagerRow(row, target);
+  }
+  handle.addEventListener('pointermove', ev => {
+    if (ev.pointerId !== e.pointerId) return;
+    y = ev.clientY;
+    position();
+  }, opts);
+  for (const type of ['pointerup','pointercancel','lostpointercapture']) handle.addEventListener(type, finish, opts);
+  window.addEventListener('blur', () => finish(), opts);
+});
+
+/* Нативне перетягування у таблиці «Сьогодні». */
 let ddSrc = null;
 document.addEventListener('dragstart', e => {
   const el = e.target.closest && e.target.closest('[data-drag]');
@@ -4854,15 +4940,7 @@ document.addEventListener('drop', e => {
   const src = ddSrc; ddSrc = null;
   document.querySelectorAll('.dd-over').forEach(x => x.classList.remove('dd-over'));
   if (!row || row.dataset.drag === src) return;
-  const i = S.tasks.findIndex(t => t.id === src);
-  const j = S.tasks.findIndex(t => t.id === row.dataset.drag);
-  if (i < 0 || j < 0) return;
-  const inModal = !!row.closest('#modal');
-  const [t] = S.tasks.splice(i, 1);
-  S.tasks.splice(j, 0, t);
-  S.tasks.forEach((x, k) => { x.order = k + 1; });
-  save(); render();
-  if (inModal) openTasksMgr();
+  moveTask(src, row.dataset.drag);
 });
 document.addEventListener('dragend', () => {
   ddSrc = null;

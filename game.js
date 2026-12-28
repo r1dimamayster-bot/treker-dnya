@@ -927,7 +927,7 @@ function refreshGStrip() {
   if (strip && strip._avatar === avatar && strip._profile === ACC.current) {
     const g = computeGame(), _rk = rankInfo();
     const hp = host.querySelector('.gs-hp');
-    if (hp) hp.textContent = `Форма ${g.hp}`;
+    if (hp && hp.textContent !== `Форма ${g.hp}`) hp.textContent = `Форма ${g.hp}`;
     const xp = host.querySelector('.gs-xp');
     if (xp) {
       xp.title = `${_rk.cur}% місяця${_rk.ladderNeed ? ` · до «${rankOf(_rk.ladderNext)}» ${_rk.ladderNeed}%` : ''}`;
@@ -935,7 +935,7 @@ function refreshGStrip() {
       if (i) i.style.width = `${_rk.ladderNeed ? Math.min(100, _rk.cur / _rk.ladderNeed * 100) : 100}%`;
     }
     const lv = host.querySelector('.gs-lvl');
-    if (lv) lv.textContent = rankOf(_rk.idx);
+    if (lv && lv.textContent !== rankOf(_rk.idx)) lv.textContent = rankOf(_rk.idx);
     const timer = host.querySelector('.gs-timer');
     const text = stripTimerText();
     if (timer.textContent !== text) timer.textContent = text;
@@ -1147,7 +1147,7 @@ function vHero() {
     if (sc.n > 0 && sc.pct >= 75) hot++; else break;
   }
   const formSpark = `<div class="card" style="position:relative">
-    <div class="card-label">Форма · середнє за 3 дні · 14 днів <span style="float:right;color:${FORM_COL(g.hp)}">${g.hp} — ${formHint(g.hp).t}</span></div>
+    <div class="card-label">Форма · середнє за 3 дні · 14 днів <span class="form-score" style="float:right;color:${FORM_COL(g.hp)}">${g.hp} — ${formHint(g.hp).t}</span></div>
     ${fpts.some(p => p.v != null) ? `${hot >= 5 ? `<div class="g-hot">🔥 ${hot} днів поспіль ≥75% — ризик вигорання: заплануй легкий день</div>` : ''}
     <div class="g-spark">${fpts.map(p =>
       `<i style="height:${Math.max(4, p.v ?? 4)}%;${p.v == null ? 'opacity:.3' : `background:${FORM_COL(p.v)}`}" title="${sparkDay(p.ds)} — ${p.v == null ? 'без даних' : p.v + ' · ' + FORM_LBL(p.v)}"></i>`).join('')}<em class="g-spark-line" style="bottom:80%" title="ціль: ≥80"></em></div>

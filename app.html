@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="styles.css?v=323">
+<link rel="stylesheet" href="styles.css?v=324">
 </head>
 <body>
 <script>
@@ -36,8 +36,8 @@ try {
 /* автолікування кешу: якщо сторінку віддано зі старого кешу SW — стираємо все й перезавантажуємо.
    VER тримаємо синхронним із ?v= та td-web-v */
 (async () => {
-  const VER = 323;
-  window.VER = VER;   // verTag внизу сторінки читає глобальну змінну
+  const VER = 324;
+  window.VER = VER;
   try {
     const t = await fetch('sw.js?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
     const m = t.match(/td-web-v(\d+)/);
@@ -68,7 +68,7 @@ try {
             <div class="hero-date" id="heroDate"></div>
           </div>
           <div class="hero-rgt">
-            <button id="syncBadge" class="sync-dot" data-action="sync-status" hidden><i class="sdot"></i><span></span></button>
+            <button id="syncBadge" class="sync-dot" data-action="sync-status" hidden><i class="sdot"></i></button>
             <button class="wbtn ico" id="themeBtn" data-action="theme" aria-label="Змінити тему"></button>
             <button class="wbtn ico" id="installBtn" data-action="install-app" title="Встановити застосунок">↓</button>
             <button class="wbtn ico" id="widgetBtn" hidden data-action="widget" title="Віджет">◧</button>
@@ -95,6 +95,10 @@ try {
     </div>
   </div>
 </div>
+<dialog id="addMenu" class="sheet" aria-labelledby="addTitle">
+  <form method="dialog"><h2 id="addTitle">Що додати?</h2><button aria-label="Закрити">×</button></form>
+  <div id="addChoices"></div>
+</dialog>
 <dialog id="moreDialog" class="sheet" aria-labelledby="moreTitle">
   <form method="dialog"><h2 id="moreTitle">Ще</h2><button aria-label="Закрити">×</button></form>
   <div id="moreTabs"></div>
@@ -133,13 +137,12 @@ try {
   <div class="pv" id="pvBox"></div>
 </div>
 <input type="file" id="accImportFile" accept=".json,application/json" hidden>
-<div id="verTag" style="position:fixed;left:0;right:0;bottom:calc(6px + env(safe-area-inset-bottom,0px));text-align:center;font-size:10.5px;color:#7a8272;opacity:.75;z-index:5;pointer-events:none"></div><script>document.getElementById('verTag').textContent = 'v' + VER;</script>
-<script src="profile.js?v=323"></script>
-<script src="cloud.js?v=323"></script>
-<script src="quotes.js?v=323"></script>
-<script src="packs.js?v=323"></script>
-<script src="app.js?v=323"></script>
-<script src="game.js?v=323"></script>
+<script src="profile.js?v=324"></script>
+<script src="cloud.js?v=324"></script>
+<script src="quotes.js?v=324"></script>
+<script src="packs.js?v=324"></script>
+<script src="app.js?v=324"></script>
+<script src="game.js?v=324"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
 </body>
 </html>

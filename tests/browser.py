@@ -52,9 +52,14 @@ def check_layout(browser, base):
                   render();
                 }""", tab)
                 inspect(tab, ".panel")
-            for action in ["openAccEdit()", "openTasksMgr()", "openModal(null)", "openPause()"]:
+            for action in ["openAccEdit()", "openTasksMgr()", "openModal(null)", "openPause()",
+                           "openQuickAdd('dream')", "openQuickAdd('note')", "openQuickAdd('temp')"]:
                 page.evaluate(action)
                 inspect(action, "#modal")
+                if action == "openAccEdit()":
+                    for section in ["accNavBody", "accPwBody", "accCloudBody", "accBgBody"]:
+                        page.click(f'[data-t={section}]')
+                        inspect(section, "#modal")
                 page.keyboard.press("Escape")
     page.close()
     assert not failures, failures
@@ -78,6 +83,78 @@ def check_google(browser, base):
         assert query["redirect_to"] == [base + "app.html"]
         page.close()
     print("Google redirect passed without CDN")
+
+
+def check_customization(browser, base):
+    page = browser.new_page(viewport={"width":390,"height":844}, has_touch=True, reduced_motion="reduce")
+    page.route("https://**/*", lambda route: route.abort())
+    page.set_default_timeout(5000)
+    errors = []
+    page.on("pageerror", lambda err: errors.append(str(err)))
+    page.goto(base + "app.html")
+    page.wait_for_selector("#accBackdrop:not([hidden])")
+    page.evaluate("""() => {
+      const data = freshData('sport');
+      Object.assign(data.game, {tourDone:1, qdayDay:fmtD(today()), theme:'dark'});
+      ACC.accounts.sort = {profile:{name:'Tester'}, data};
+      enterAccount('sort', true);
+    }""")
+    page.keyboard.press("Escape")
+    page.click("[data-action=tmgr-open]")
+    handles = page.locator(".task-handle")
+    ids = page.evaluate("S.tasks.map(t=>t.id)")
+    session = page.context.new_cdp_session(page)
+    def touch(kind, index=None):
+        points = []
+        if index is not None:
+            box = handles.nth(index).bounding_box()
+            points.append({"x":box["x"]+12, "y":box["y"]+20})
+        session.send("Input.dispatchTouchEvent", {"type":"touch"+kind,"touchPoints":points})
+    touch("Start",0)
+    touch("Move",2)
+    page.wait_for_selector(".drop-after")
+    touch("End")
+    page.wait_for_selector(".moving", state="detached")
+    ids.insert(2, ids.pop(0))
+    assert page.evaluate("S.tasks.map(t=>t.id)") == ids
+    touch("Start",3)
+    touch("Move",1)
+    page.wait_for_selector(".drop-before")
+    touch("Cancel")
+    page.wait_for_selector(".moving", state="detached")
+    assert page.evaluate("S.tasks.map(t=>t.id)") == ids
+    handles.nth(2).press("ArrowUp")
+    ids.insert(1, ids.pop(2))
+    assert page.evaluate("S.tasks.map(t=>t.id)") == ids
+    page.keyboard.press("Escape")
+    page.click(".hero-rgt [data-action=acc-switch]")
+    page.click("[data-t=accNavBody]")
+    assert page.locator(".acc-ver").inner_text().endswith(f"v{page.evaluate('window.VER')}")
+    assert page.locator(".acc-footer button").bounding_box()["y"] < 800
+    page.select_option("[data-slot='1']", "cal")
+    page.select_option("[data-slot='2']", "today")
+    page.click(".acc-footer button")
+    tabs = "#mainNav [data-tab]:visible"
+    assert page.locator(tabs).evaluate_all("bs=>bs.map(b=>b.dataset.tab)") == ["stats","cal","today","misc"]
+    page.click("#mainNav .more")
+    page.click("#moreTabs [data-tab=hero]")
+    assert page.locator("#mainNav .more.active").is_visible()
+    page.click("#mainNav [data-tab=misc]")
+    page.click(".org-create[data-k=note]")
+    page.fill("#qaTitle", "A note")
+    page.click("[data-action=qa-save]")
+    page.click(".org-nav [data-s=notes]")
+    page.fill("#noteText", "Saved note")
+    page.click(".note-foot [data-action=note-save]")
+    page.wait_for_selector("#syncBadge[data-state=saved]")
+    page.reload()
+    page.wait_for_selector("#mainNav [data-tab=today]")
+    assert page.evaluate("S.tasks.map(t=>t.id)") == ids
+    assert page.evaluate("S.notes[0].text") == "Saved note"
+    assert page.locator(tabs).evaluate_all("bs=>bs.map(b=>b.dataset.tab)") == ["stats","cal","today","misc"]
+    assert not errors, errors
+    page.close()
+    print("Touch reorder, navigation and organizer passed")
 
 
 def check(browser, base, width):
@@ -153,7 +230,12 @@ def check(browser, base, width):
         return [style.backgroundPosition, style.backgroundSize];
       });
       const original = crop();
+      let repainted = false;
+      const observer = new MutationObserver(() => { repainted = true; });
+      observer.observe(strip, {attributes:true, attributeFilter:['style']});
+      observer.observe(photo, {attributes:true, attributeFilter:['src']});
       window.checkRankPanel = () => {
+        if (repainted) throw Error('Photo or crop was reset during interaction');
         if (!photo.isConnected || !strip.isConnected || !badge.isConnected)
           throw Error('Rank panel was rebuilt');
         if (!strip.style.backgroundImage.includes('data:image') ||
@@ -169,6 +251,7 @@ def check(browser, base, width):
     dismiss()
     snap("tasks")
     page.evaluate("checkRankPanel()")
+    assert page.locator(".row-done [data-action=toggle][aria-pressed=true]").count() == 1
     assert page.evaluate("""() => {
       const db=JSON.parse(localStorage.getItem(LS_KEY)), d=db.accounts[db.current].data;
       const r=d.log[fmtD(today())][d.tasks[0].id];
@@ -299,6 +382,7 @@ if __name__ == "__main__":
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(channel="chrome")
                 base = f"http://127.0.0.1:{server.server_port}/"
+                check_customization(browser, base)
                 check_layout(browser, base)
                 check_google(browser, base)
                 probe = browser.new_page()
