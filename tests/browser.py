@@ -85,6 +85,74 @@ def check_google(browser, base):
     print("Google redirect passed without CDN")
 
 
+def check_tour_photo(browser, base):
+    page = browser.new_page(viewport={"width":390,"height":844}, reduced_motion="reduce")
+    page.set_default_timeout(5000)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.route("https://**/*", lambda r: r.abort())
+    page.goto(base + "app.html")
+    page.wait_for_selector("#accBackdrop:not([hidden])")
+    page.evaluate("""() => {
+      const data = freshData('empty');
+      Object.assign(data.game, {theme:'dark',qdayDay:fmtD(today()),tourDone:1});
+      ACC.accounts.tour = {profile:{name:'Tester'},data};
+      enterAccount('tour',true);
+    }""")
+    assert not page.locator(".night-snow").is_visible()
+    page.emulate_media(reduced_motion="no-preference")
+    assert page.locator(".night-snow i").first.evaluate("el=>el.getAnimations().length") == 1
+    page.emulate_media(reduced_motion="reduce")
+    for width, height in [(320,568),(390,844),(1280,800)]:
+        page.set_viewport_size({"width":width,"height":height})
+        page.click(".hero-rgt [data-action=acc-switch]")
+        page.click("[data-action=tour-again]")
+        page.wait_for_selector(".tour-spot")
+        for i in range(page.locator(".tour-dots i").count()):
+            geom = page.evaluate("""() => {
+              const t = _tourEl.getBoundingClientRect(), m = document.querySelector('#modal').getBoundingClientRect();
+              return [t.top,t.bottom,m.top,m.bottom,m.right,
+                t.bottom<=m.top || t.top>=m.bottom || t.right<=m.left || t.left>=m.right];
+            }""")
+            assert geom[-1] and geom[0]>=0 and geom[1]<=height and geom[2]>=0 and geom[3]<=height and geom[4]<=width, (width,i,geom)
+            page.click("[data-action=tour-next]")
+        page.wait_for_selector(".tour-spot",state="detached")
+        page.evaluate("document.querySelectorAll('.gtoast-x').forEach(b=>b.click())")
+    page.click(".hero-rgt [data-action=acc-switch]")
+    page.click("[data-t=accBgBody]")
+    with page.expect_file_chooser() as chooser:
+        page.click("[data-action=acc-bgpick]")
+    chooser.value.set_files({"name":"portrait.svg","mimeType":"image/svg+xml",
+        "buffer":b'<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="2400"><rect width="1200" height="1200" fill="red"/></svg>'})
+    page.wait_for_selector("#bgCrop")
+    assert page.evaluate("ACC.accounts.tour.profile.bgH") == 1600
+    for width in [1280,390]:
+        page.set_viewport_size({"width":width,"height":844})
+        page.wait_for_timeout(350)
+        assert page.evaluate("""() => {
+          const c=document.querySelector('.hero')._crop;
+          return Math.abs(bgCrop.clientHeight-bgCrop.clientWidth*c.H/c.W)<2 &&
+            Math.abs(bgCropImg.clientWidth-bgCrop.clientWidth*c.pw/c.W)<2
+        }""")
+    box = page.locator("#bgCrop").bounding_box()
+    page.mouse.move(box["x"]+45,box["y"]+45)
+    page.mouse.down()
+    page.mouse.move(box["x"]+45,box["y"]+10,steps=5)
+    page.mouse.up()
+    focus = page.evaluate("ACC.accounts.tour.profile.bgY")
+    assert focus > 50
+    page.reload()
+    page.wait_for_selector(".gstrip")
+    assert page.evaluate("ACC.accounts.tour.profile.bgY") == focus
+    page.click(".hero-rgt [data-action=acc-switch]")
+    page.click("[data-t=accBgBody]")
+    page.click("[data-action=acc-bgdel]")
+    assert page.evaluate("!ACC.accounts.tour.profile.bg && !document.querySelector('.hero').style.backgroundImage")
+    assert not errors, errors
+    page.close()
+    print("Tour, motion preference and background photo passed")
+
+
 def check_customization(browser, base):
     page = browser.new_page(viewport={"width":390,"height":844}, has_touch=True, reduced_motion="reduce")
     page.route("https://**/*", lambda route: route.abort())
@@ -331,7 +399,8 @@ def check(browser, base, width):
     assert page.evaluate("document.body.classList.contains('sand')")
     if width < 761:
         page.evaluate("window.scrollTo(0,document.body.scrollHeight)")
-        assert abs(loc("#mainNav").bounding_box()["y"] + loc("#mainNav").bounding_box()["height"] - 844) < 2
+        nav = loc("#mainNav").bounding_box()
+        assert 8 <= 844 - nav["y"] - nav["height"] <= 12 and nav["x"] >= 8
     page.click("#themeBtn")
     assert page.evaluate("!document.body.matches('.dark,.sand')")
     page.evaluate("navigator.serviceWorker.ready.then(()=>true)")
@@ -382,6 +451,7 @@ if __name__ == "__main__":
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(channel="chrome")
                 base = f"http://127.0.0.1:{server.server_port}/"
+                check_tour_photo(browser, base)
                 check_customization(browser, base)
                 check_layout(browser, base)
                 check_google(browser, base)

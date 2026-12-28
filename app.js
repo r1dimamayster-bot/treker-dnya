@@ -928,15 +928,15 @@ function maybeDayCal() {
 
 /* ---------------- ознайомчий тур: авто на першому запуску, повтор — чип «▶ Тур» у Довіднику ---------------- */
 const TOUR = [
-  ['🎯', 'Твій день — це гра', 'Кожен день — раунд: виконані завдання приносять <b>% продуктивності</b>, провали забирають. Мета — закрити день на <b>80%+</b>. Ця смуга — твоє імʼя, звання, серія й запас щитів.', '.gstrip'],
-  ['🔲', 'Розділи', 'Вкладки розташовані під шапкою на ПК або внизу на телефоні. У профілі можна обрати чотири вкладки для телефона. Решта завжди доступна у «Ще».', '#mainNav'],
-  ['✅', 'Завдання — серце гри', 'Це твій список на день. У рядку: <b>✓</b> виконано · <b>✕</b> провалено · <b>⏱</b> таймер під задачу · оцінка виконання 1–10 вирішує, скільки % реально принесе справа. Важкість і пріоритет збільшують внесок.', '.grid-today > .card'],
-  ['＋', 'Перше завдання', 'Натисни <b>Додати → Завдання</b>. У розділі «Мої завдання» можна змінити розклад, вагу й категорію.', '.act-split'],
-  ['⏰', 'Разові справи', 'Натисни <b>Додати → Справа</b>. Задай час для нагадування у відкритому трекері. Разові справи не дають балів.', '.act-split'],
-  ['📊', 'Кільце дня і серія', 'Показує % сьогодні в реальному часі — і скільки ще реально взяти. Серія днів ≥80% росте тут; за кожні 7 днів серії накопичується <b>щит 🛡</b>, який автоматично прощає один провалений день.', '.today-col .card'],
-  ['⏸', 'Пауза без штрафу', 'Відпустка чи хвороба — кнопка <b>⏸</b>: день просто не рахується, серія й форма не падають. Поруч <b>👁</b> — сховати виконані, <b>◎</b> — повернутись на сьогодні, а стрілки днів дають змогу дозаповнити вчорашнє.', '.week-nav'],
-  ['🎖', 'Ранг росте з місяців', 'Місяць ≥50% → +1 бал стажу · ≥90% → +1.5 · ≥150% → +3. Шлях: Рекрут → Солдат → … → Генерал → аж до Нескореного Світла. Натисни панель справа — повний графік звань.', '.rank-panel'],
-  ['🗂', 'Все решта — у вкладках', '<b>Герой</b> — статистика, рекорди, досягнення · <b>Статистика</b> — графіки · <b>Календар</b> · <b>Органайзер</b> — справи, блокнот, мрії · <b>Нагороди</b> · <b>Цитати</b>. На телефоні додаткові розділи є в меню «Ще».<br><br>🖥 <b>І наостанок:</b> кнопка «Встановити застосунок» встановлює трекер як програму — ярлик на робочому столі, швидкий доступ без браузера. Почни з кнопки <b>＋</b> — і вперед!', '.pills'],
+  ['＋', 'Почни з однієї звички', 'Вибери <b>Додати → Завдання</b>. Наприклад, «Читати 10 хвилин». Задай дні повторення й збережи.', '[data-action="add-menu"]'],
+  ['✓', 'Відмічай виконане', 'Натисни квадрат біля завдання й оціни результат. Виконаний рядок стане зеленим. Натисни <b>назву завдання</b>, щоб відкрити інші дії.', '.card-tasks tbody tr:first-child'],
+  ['⠿', 'Зміни порядок', 'Відкрий <b>Мої завдання</b>. Затисни ⠿ і перетягни рядок. Олівець відкриває назву, категорію та розклад.', '[data-action="tmgr-open"]'],
+  ['📅', 'Керуй днем', 'Стрілки змінюють дату, <b>◎</b> повертає на сьогодні. Око ховає виконане, а <b>⏸</b> ставить дні на паузу без втрати серії.', '.card-tasks .week-nav'],
+  ['🎯', 'Збирай серію', 'Кільце показує продуктивність дня. Набирай <b>80% або більше</b>, щоб продовжити серію. Кожні сім днів серії дають щит від одного пропуску.', '.card-prod .ring'],
+  ['🎖', 'Стеж за героєм', 'Смуга показує звання, прогрес до наступного звання та форму за три дні. Натисни її, щоб побачити <b>рекорди й досягнення</b>.', '.gstrip'],
+  ['🗂', 'Зазирни в органайзер', 'У <b>Справах</b> плануй разові нагадування без балів, у <b>Блокноті</b> записуй ідеї, а в <b>Мріях</b> відстежуй цілі. Усе це можна створити через «Додати».', '#mainNav'],
+  ['☁', 'Де зберігається прогрес?', 'Сіра крапка — на пристрої, зелена — у хмарі. Натисни індикатор, щоб відкрити вхід через Google або повторити синхронізацію.', '#syncBadge'],
+  ['⚙', 'Налаштуй під себе', 'У профілі обери фон і тему. У <b>Нижній панелі</b> вибери чотири вкладки для телефона. Решта буде в «Ще». Тут же можна зберегти копію й повторити навчання.', '.hero-rgt [data-action="acc-switch"]'],
 ];
 let _tourStep = 0;
 /* модалка туру не повинна закривати підсвічений елемент — ставимо поруч: під ним, над ним чи збоку */
@@ -977,14 +977,6 @@ function placeTour() {
   const el = _tourEl;
   if (!el || !document.contains(el)) return;
   let r = el.getBoundingClientRect();
-  if (el.id === 'mainNav') {                     // контейнер розтягнутий на всю висоту — беремо межі самих закладок
-    const ps = [...el.querySelectorAll('.pill')];
-    if (ps.length) {
-      let t = 1e9, l = 1e9, b = -1e9, rt = -1e9;
-      ps.forEach(p => { const q = p.getBoundingClientRect(); t = Math.min(t, q.top); l = Math.min(l, q.left); b = Math.max(b, q.bottom); rt = Math.max(rt, q.right); });
-      r = { top: t, left: l, bottom: b, right: rt, width: rt - l, height: b - t };
-    }
-  }
   if (r.width < 4 || r.height < 4) return;
   let d = document.querySelector('.tour-spot');
   if (!d) { d = document.createElement('div'); d.className = 'tour-spot'; document.body.appendChild(d); }
@@ -1003,8 +995,10 @@ function tourSpot(sel) {
   _tourEl = el;
   // вертикальний-єдиний скрол: scrollIntoView зміщував сторінку і ГОРИЗОНТАЛЬНО — після туру лишався зсув
   const r0 = el.getBoundingClientRect();
-  window.scrollTo({ top: scrollY + r0.top - innerHeight / 2 + r0.height / 2, behavior: 'smooth' });
-  placeTour(); setTimeout(placeTour, 380); setTimeout(placeTour, 780);
+  if (getComputedStyle(el).position !== 'fixed') {
+    window.scrollTo({ top: scrollY + r0.top - innerHeight * .24, behavior: 'instant' });
+  }
+  placeTour();
 }
 function tourEnd() {
   if (scrollX) window.scrollTo({ left: 0 });            // повернути горизонтальний зсув, якщо тур його встиг зробити
@@ -1035,20 +1029,20 @@ function openTour(i) {
   const [ic, tt, tx, sel] = TOUR[i], last = i === TOUR.length - 1;
   const m = document.getElementById('modal');
   m.classList.remove('wide', 'accwide');
-  m.innerHTML = `<div class="tour-ico">${ic}</div>
-    <div class="tour-ttl">${tt}</div>
+  m.innerHTML = `<div class="tour-head"><span>Крок ${i+1} із ${TOUR.length}</span>
+      <button data-action="tour-skip">Пропустити</button></div>
+    <div class="tour-ttl"><span class="tour-ico" aria-hidden="true">${ic}</span>${tt}</div>
     <div class="tour-txt">${tx}</div>
-    <div class="tour-dots">${TOUR.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>
-    <div class="modal-actions" style="justify-content:space-between">
-      <button class="btn ghost sm" data-action="tour-skip">Пропустити</button>
-      <div style="display:flex;gap:8px">
+    <div class="tour-dots">${TOUR.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="tour-actions">
         ${i ? '<button class="btn ghost" data-action="tour-prev">← Назад</button>' : ''}
-        <button class="btn lime" data-action="tour-next">${last ? 'Почати!' : 'Далі →'}</button>
-      </div>
+        <button class="btn lime" data-action="tour-next">${last ? 'Готово' : 'Далі →'}</button>
     </div>`;
   const bd = document.getElementById('modalBackdrop');
   bd.hidden = false;
   bd.classList.add('touring');
+  m.scrollTop = 0;
+  m.querySelector('[data-action="tour-next"]').focus({preventScroll:true});
   tourSpot(sel);
 }
 
@@ -2423,7 +2417,8 @@ function openAccEdit() {
       ${p.bg
         ? `<div class="f-row" style="margin-top:8px"><label>Видимість фото: <b id="bgOpV">${p.bgOp == null ? 45 : p.bgOp}%</b></label>
             <input type="range" class="f-range" min="10" max="90" step="5" value="${p.bgOp == null ? 45 : p.bgOp}" oninput="bgOpLive(this)"></div>
-          <div class="bg-crop" id="bgCrop"><div class="bg-crop-img" id="bgCropImg"></div><div class="bg-crop-ov"></div><div class="bg-crop-tag">✥ тягни фото — так воно ляже в панель</div></div>`
+          <div class="bg-crop" id="bgCrop"><div class="bg-crop-img" id="bgCropImg"></div><div class="bg-crop-ov"></div></div>
+          <div class="bg-crop-tag">Перетягни фото, щоб вибрати кадр</div>`
         : '<div class="muted" style="font-size:11.5px;margin-top:6px">своя фотографія фоном верхньої панелі трекера</div>'}`)}
     <div class="acc-block">
       <div class="acc-bh">🎨 Тема</div>
@@ -3110,7 +3105,7 @@ function accBgStyle(p) {
   const vis = Math.max(0, Math.min(100, p.bgOp == null ? 45 : p.bgOp)) / 100;
   const a = Math.max(0.58, 1 - vis);
   return 'background-image:linear-gradient(rgba(16,22,15,' + a.toFixed(2) + '),rgba(16,22,15,' + a.toFixed(2) + ')),url(' + p.bg + '),linear-gradient(115deg,#46543f,#1d241c);' +
-    'background-size:auto,cover,auto;background-position:0 0,50% 50%,0 0;background-repeat:no-repeat;';
+    `background-size:auto,cover,auto;background-position:0 0,${p.bgX ?? 50}% ${p.bgY ?? 50}%,0 0;background-repeat:no-repeat;`;
 }
 
 function openTasksMgr() {
@@ -3603,6 +3598,7 @@ function applyHeroBg() {
   const p = (ACC.accounts && ACC.accounts[ACC.current] && ACC.accounts[ACC.current].profile) || {};
   if (!p.bg) {
     delete hero._photoLayout;
+    delete hero._crop;
     for (const el of [hero, rank, strip]) {
       if (!el?._bgk) continue;
       delete el._bgk;
@@ -3635,6 +3631,7 @@ function applyHeroBg() {
      переповнення — і виставлена користувачем фокусна точка кадру просто губилась */
   const scale = Math.max(W * 1.06 / iw, H * 1.06 / ih);
   const pw = Math.round(iw * scale), ph = Math.round(ih * scale);
+  hero._crop = {W, H, pw, ph};
   const offX = -Math.round(Math.max(0, pw - W) * bx);
   const offY = -Math.round(Math.max(0, ph - H) * by);
 
@@ -3680,7 +3677,13 @@ function applyHeroBg() {
 }
 if (!window._heroBgRs) {
   window._heroBgRs = true;
-  addEventListener('resize', () => { clearTimeout(window._heroBgRt); window._heroBgRt = setTimeout(applyHeroBg, 200); });
+  addEventListener('resize', () => {
+    clearTimeout(window._heroBgRt);
+    window._heroBgRt = setTimeout(() => {
+      applyHeroBg();
+      if (document.getElementById('bgCrop')?.clientWidth) initBgCrop();
+    }, 200);
+  });
 }
 
 /* живий повзунок прозорості фону (inline-обробник як у qslider) */
@@ -3728,11 +3731,14 @@ function initBgCrop() {
   const acc = ACC.accounts && ACC.accounts[ACC.current];
   if (!acc || !acc.profile || !acc.profile.bg) return;
   const p = acc.profile;
-  const fw = frame.clientWidth, fh = frame.clientHeight;
-  if (!fw) return;
-  const iw = p.bgW || 1600, ih = p.bgH || 900;
-  const scale = Math.max(fw / iw, fh / ih);
-  const pw = Math.round(iw * scale), ph = Math.round(ih * scale);
+  // Зменшена копія спільного полотна шапки, звання і смуги героя.
+  const crop = document.querySelector('.hero')?._crop;
+  const fw = frame.clientWidth;
+  if (!fw || !crop) return;
+  const scale = fw / crop.W;
+  const fh = Math.round(crop.H * scale);
+  frame.style.height = fh + 'px';
+  const pw = Math.round(crop.pw * scale), ph = Math.round(crop.ph * scale);
   img.style.width = pw + 'px';
   img.style.height = ph + 'px';
   img.style.backgroundImage = 'url("' + p.bg + '")';
@@ -3741,26 +3747,38 @@ function initBgCrop() {
     const ox = -Math.round(Math.max(0, pw - fw) * (p.bgX == null ? 50 : p.bgX) / 100);
     const oy = -Math.round(Math.max(0, ph - fh) * (p.bgY == null ? 50 : p.bgY) / 100);
     img.style.transform = 'translate(' + ox + 'px,' + oy + 'px)';
+    document.querySelectorAll('.acc-hero2,.acc-share-card').forEach(el => {
+      el.style.backgroundPosition = `0 0,${p.bgX ?? 50}% ${p.bgY ?? 50}%,0 0`;
+    });
   };
   place();
   frame.onpointerdown = e => {
+    if (!e.isPrimary || e.button !== 0) return;
     e.preventDefault();
+    frame.setPointerCapture(e.pointerId);
     const sx = e.clientX, sy = e.clientY;
     const bx0 = p.bgX == null ? 50 : p.bgX, by0 = p.bgY == null ? 50 : p.bgY;
     const rx = Math.max(1, pw - fw), ry = Math.max(1, ph - fh);
     const move = ev => {
+      if (ev.pointerId !== e.pointerId) return;
       p.bgX = Math.max(0, Math.min(100, bx0 - (ev.clientX - sx) / rx * 100));
       p.bgY = Math.max(0, Math.min(100, by0 - (ev.clientY - sy) / ry * 100));
       place();
       applyHeroBg();
     };
-    const up = () => {
-      removeEventListener('pointermove', move);
-      removeEventListener('pointerup', up);
-      persistAcc();
+    const up = ev => {
+      if (ev.pointerId !== e.pointerId) return;
+      frame.onpointermove = frame.onpointerup = frame.onpointercancel = frame.onlostpointercapture = null;
+      if (ACC.accounts[ACC.current] !== acc) return;
+      if (ev.type !== 'pointerup' || !persistAcc()) {
+        p.bgX = bx0;
+        p.bgY = by0;
+        place();
+        applyHeroBg();
+      }
     };
-    addEventListener('pointermove', move);
-    addEventListener('pointerup', up);
+    frame.onpointermove = move;
+    frame.onpointerup = frame.onpointercancel = frame.onlostpointercapture = up;
   };
 }
 
@@ -4141,40 +4159,43 @@ document.addEventListener('click', async e => {
     const inp = document.createElement('input');
     inp.type = 'file';
     inp.accept = 'image/*';
-    inp.onchange = () => {
+    inp.onchange = async () => {
       const f = inp.files && inp.files[0];
       if (!f) return;
-      const r = new FileReader();
-      r.onload = () => {
+      const url = URL.createObjectURL(f);
+      try {
         const img = new Image();
-        img.onload = () => {
-          const maxW = 1600;
-          const scale = Math.min(1, maxW / img.width);
-          const cv = document.createElement('canvas');
-          cv.width = Math.round(img.width * scale);
-          cv.height = Math.round(img.height * scale);
-          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-          acc.profile = acc.profile || {};
-          acc.profile.bg = cv.toDataURL('image/jpeg', 0.72);
-          acc.profile.bgW = cv.width;
-          acc.profile.bgH = cv.height;
-          if (acc.profile.bgOp == null) acc.profile.bgOp = 45;
-          persistAcc();
-          applyHeroBg();
-          openAccEdit();
-          document.querySelector('[data-t="accBgBody"]')?.click();
-        };
-        img.src = r.result;
-      };
-      r.readAsDataURL(f);
+        img.src = url;
+        await img.decode();
+        if (ACC.accounts[ACC.current] !== acc || !el.isConnected || document.getElementById('modalBackdrop').hidden) return;
+        const scale = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+        const cv = document.createElement('canvas');
+        cv.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        cv.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        const bg = cv.toDataURL('image/jpeg', 0.8);
+        if (!bg.startsWith('data:image/jpeg')) throw new Error('Invalid photo');
+        const profile = {...acc.profile, bg, bgW:cv.width, bgH:cv.height, bgX:50, bgY:50};
+        const accounts = {...ACC.accounts, [ACC.current]:{...acc, profile}};
+        if (!persistAcc({...ACC, accounts})) return uiAlert('Не вдалося зберегти фон. Перевір вільне місце та інші вкладки трекера.');
+      } catch {
+        return uiAlert('Не вдалося прочитати фото. Спробуй інший файл у форматі JPEG, PNG або WebP.');
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+      applyHeroBg();
+      openAccEdit();
+      document.querySelector('[data-t="accBgBody"]')?.click();
     };
     inp.click();
   }
   else if (a === 'acc-bgdel') {
     const acc = ACC.accounts[ACC.current];
     if (acc && acc.profile) {
-      delete acc.profile.bg;
-      persistAcc();
+      const profile = {...acc.profile};
+      for (const key of ['bg','bgW','bgH','bgX','bgY','bgOp']) delete profile[key];
+      const accounts = {...ACC.accounts, [ACC.current]:{...acc, profile}};
+      if (!persistAcc({...ACC, accounts})) return uiAlert('Не вдалося зберегти зміни. Попередній фон залишився.');
       applyHeroBg();
       openAccEdit();
       document.querySelector('[data-t="accBgBody"]')?.click();
