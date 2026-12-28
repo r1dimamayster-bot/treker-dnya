@@ -384,11 +384,6 @@ body{
     repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 9px),
     linear-gradient(115deg,#46543f 0%,#2c352a 45%,#1d241c 100%);
 }
-.hero::after{
-  content:"";position:absolute;right:-80px;top:-120px;width:420px;height:420px;
-  background:radial-gradient(circle,rgba(213,242,78,.16),transparent 65%);
-  pointer-events:none;
-}
 .hero-top{display:flex;align-items:center;gap:14px}
 .hero-lft{display:flex;align-items:center;gap:14px;flex:1}
 .hero-ctr{display:flex;justify-content:center}
@@ -1794,7 +1789,6 @@ body.sand .hero{background:
     repeating-linear-gradient(90deg,rgba(255,244,214,.05) 0 2px,transparent 2px 16px),
     repeating-linear-gradient(0deg,rgba(255,244,214,.03) 0 1px,transparent 1px 9px),
     linear-gradient(115deg,#7a6238 0%,#54432a 45%,#372a17 100%)}
-body.sand .hero::after{background:radial-gradient(circle,rgba(234,191,74,.22),transparent 65%)}
 body.sand .rank-panel{background:
     linear-gradient(180deg,rgba(46,34,14,.5),rgba(46,34,14,.85)),
     repeating-linear-gradient(90deg,rgba(255,244,214,.05) 0 2px,transparent 2px 16px),
@@ -2187,7 +2181,7 @@ body.sand .check.on{background:var(--dark);border-color:var(--dark);color:var(--
 .sync-dot{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;
   background:rgba(255,255,255,.14);transition:background .3s}
 .sync-dot .sdot{width:9px;height:9px;border-radius:50%;transition:.35s}
-.sync-dot.ok .sdot{background:#8dd84e;box-shadow:0 0 7px 1.5px rgba(141,216,78,.85),0 0 16px 4px rgba(141,216,78,.35)}
+.sync-dot.ok .sdot{background:#8dd84e}
 .sync-dot.pend .sdot{background:#f0a83c;box-shadow:0 0 7px 1.5px rgba(240,168,60,.85),0 0 16px 4px rgba(240,168,60,.35);
   animation:sdPulse 1.1s ease-in-out infinite}
 @keyframes sdPulse{50%{opacity:.45}}
@@ -2477,7 +2471,10 @@ body.web .wctl{display:none}
   .grid-today .task-table td:nth-child(4){display:none}
   .grid-today .task-table td:nth-child(6){display:none}
   .grid-today .card .task-table{display:table;overflow-x:visible}
-  .grid-today .task-table{width:100%}
+  .grid-today .task-table{width:100%;border-collapse:separate;border-spacing:0 3px}
+  .grid-today .task-table .row-done td{border-bottom-color:transparent}
+  .grid-today .task-table .row-done td:nth-child(2){border-radius:16px 0 0 16px;padding-left:5px}
+  .grid-today .task-table .row-done td:nth-child(5){border-radius:0 16px 16px 0;padding-right:7px}
   .grid-today .task-table td.task-name{width:100%}
   .grid-today .task-table td:nth-child(5){white-space:nowrap;text-align:right;padding-right:4px}
   .grid-today .w-badge{font-size:12px}
@@ -2610,7 +2607,6 @@ body.sand .cloud-warn{color:#80531c;background:#f5dfb7;border-color:#d7b982}
 .grid-today .act-split .act-btn{font:650 13px "Inter",sans-serif;min-height:44px}
 .task-table .nm-click{cursor:pointer}
 .task-table button.check{padding:0;font-family:inherit}
-.hero::after{right:0;top:0;max-width:100%;height:100%;border-radius:inherit}
 .hero-top .hero-rgt{flex:0 0 auto;order:0;display:flex;overflow:visible;margin:0;padding:0}
 .hero-rgt .wbtn.ico:not([hidden]){display:grid;place-items:center;width:42px;height:42px;font-size:18px}
 .hero-rgt .wbtn[hidden],#syncBadge[hidden]{display:none}
