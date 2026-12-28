@@ -602,11 +602,15 @@ function renderNav() {
   const rb = document.getElementById('rankBadge');
   if (rb && typeof rankInfo === 'function') {
     const rk = rankInfo(), col = rankColor(rk.idx);
-    const chev = rankInsignia(rk.idx);
-    rb.innerHTML = `<svg width="70" height="96" viewBox="0 0 70 96">
+    if (!rb.firstElementChild || rb._rank !== rk.idx || rb._color !== col) {
+      rb._rank = rk.idx;
+      rb._color = col;
+      const chev = rankInsignia(rk.idx);
+      rb.innerHTML = `<svg width="70" height="96" viewBox="0 0 70 96">
         <rect x="3" y="3" width="64" height="90" rx="9" fill="#232b1e" stroke="${col}" stroke-width="2"/>${chev}</svg>
       <span class="rank-name" style="color:${col}">${rankOf(rk.idx)}</span>
       <span class="rank-grp">${GROUP_N[RANK_G(rk.idx)]}</span>`;
+    }
   }
   renderSections();
   const d = today();
@@ -2325,6 +2329,7 @@ function openAccEdit() {
   const n = Object.keys(S.log || {}).length;
   const m = document.getElementById('modal');
   m.classList.remove('wide', 'accwide');
+  m.classList.add('wide', 'accwide');
   const si = (typeof streakInfo === 'function') ? streakInfo() : { n: streakDays() };
   const rk = (typeof rankInfo === 'function') ? rankInfo() : null;
   const rcol = rk && typeof rankColor === 'function' ? rankColor(rk.idx) : '#a9c83a';
@@ -2332,42 +2337,42 @@ function openAccEdit() {
     a + Object.values(d.tasks || {}).filter(e => e.done).length, 0);
   const sd = accShareData();
   const meta = [p.bday ? 'нар. ' + p.bday.split('-').reverse().join('.') + accAge(p.bday) : '',
-    n ? n + ' дн. історії' : ''].filter(Boolean).join(' · ');
-  m.classList.remove('accwide');
-  m.classList.add('wide');
-  m.classList.add('accwide');
-  m.innerHTML = `<h3>Акаунт</h3>
-   <div class="acc-cols">
-    <div class="acc-side">
-      <div class="acc-bh">💬 Відгук</div>
-      <div class="acc-side-note">Це реально читають — кожен відгук формує розвиток трекера.</div>
-      <div class="acc-side-note" style="margin-top:10px;font-weight:600">Як тобі загалом?</div>
-      <div class="acc-stars">
-        ${[1,2,3,4,5].map(i => `<button data-action="acc-rate" data-v="${i}" title="${i}/5">⭐</button>`).join('')}
-      </div>
-      <div class="acc-side-note" style="margin-bottom:10px">натисни зірку — відкриється лист з оцінкою</div>
-      <div class="spacer"></div>
-      <a class="btn lime sm acc-fb-btn" href="mailto:dailytracker.ua@gmail.com?subject=${encodeURIComponent('Відгук про Трекер дня')}" style="text-decoration:none;display:flex;justify-content:center">✉ Написати відгук</a>
-      <div class="acc-side-note" style="margin-top:10px;opacity:.75">листи читаємо всі — а розказати другу про трекер це найкраща підтримка 🙂</div>
-    </div>
-    <div class="acc-main-col">
-    <div class="acc-hero" style="${accBgStyle(p)}">
-      <span class="acc-ph">${p.photo ? `<img src="${p.photo}">` : '🧍'}</span>
+    n ? '· ' + n + ' дн. історії' : ''].filter(Boolean).join(' ');
+  const cloud = cloudOn();
+  const row = (id, ico, title, tag, body) => `<div class="acc-block">
+      <div class="acc-bh acc-coll-h" data-action="acc-coll" data-t="${id}">${ico} ${title}${tag ? `<i class="acc-tag${tag[1] ? ' on' : ''}">${tag[0]}</i>` : ''}<span class="acc-coll-ico">▸</span></div>
+      <div id="${id}" hidden>${body}</div>
+    </div>`;
+  m.innerHTML = `<h3>Профіль</h3>
+   <div class="acc-body">
+    <div class="acc-hero2">
+      <button class="acc-ph2" data-action="acc-photo-set" title="змінити фото профілю">${p.photo ? `<img src="${p.photo}">` : '🧍'}<i class="acc-ph2-edit">✎</i></button>
+      <input type="file" id="accEditPhotoFile" accept="image/*" hidden>
       <div class="acc-hero-mid">
         <b>${esc(p.name || 'Мій акаунт')} <button class="acc-editname" data-action="acc-rename" title="перейменувати">✎</button></b>
-        <span>${esc(meta) || 'профіль'}</span>
+        <span>${esc(meta) || 'особистий профіль'}</span>
+        <div class="acc-rankrow">${rk ? `<span class="acc-ins">${accInsigniaSvg(rk.idx, 18, 25)}</span><em style="color:${rcol}">${rankOf(rk.idx)}</em>` : ''}${sd.lv ? `<i>· рівень ${sd.lv}</i>` : ''}</div>
       </div>
-      ${rk ? `<span class="acc-hero-rank" style="color:${rcol}">${typeof rankOf === 'function' ? rankOf(rk.idx) : ''}</span>` : ''}
     </div>
     <div class="acc-stats">
       <div class="acc-stat"><b>${n}</b><span>днів історії</span></div>
-      <div class="acc-stat"><b>${done}</b><span>виконано завдань</span></div>
-      <div class="acc-stat"><b>${si.n}</b><span>днів серії ≥80%</span></div>
+      <div class="acc-stat"><b>${done}</b><span>виконано</span></div>
+      <div class="acc-stat"><b>${si.n}</b><span>серія ≥80%</span></div>
+      <div class="acc-stat"><b>${sd.achN}</b><span>нагород</span></div>
     </div>
-    <div class="acc-block">
-      <div class="acc-bh acc-coll-h" data-action="acc-coll" data-t="accPwBody" style="cursor:pointer;user-select:none">🔒 Захист ${p.pw ? '<i class="acc-tag on">пароль увімкнено</i>' : '<i class="acc-tag">без пароля</i>'}<span class="acc-coll-ico" id="accPwIco">▸</span></div>
-      <div id="accPwBody" hidden>
-      ${p.pw
+
+    <div class="acc-group">Синхронізація та захист</div>
+    ${row('accCloudBody', '☁', 'Хмарна синхронізація', cloud ? [esc(supaUser.email || 'увімкнено'), 1] : ['лише локально', 0],
+      cloud
+        ? `<div class="acc-cloud"><span class="acc-cloud-em">☁ ${esc(supaUser.email || 'Google-акаунт')}</span>
+            ${typeof cloudIsDown === 'function' && cloudIsDown()
+              ? '<span class="cloud-warn">⚠ хмара тимчасово недоступна — дані безпечно лишаються на цьому пристрої</span>'
+              : '<span class="muted">прогрес синхронізується між пристроями</span>'}
+            <button class="btn ghost sm" data-action="cloud-out">вийти з Google</button></div>`
+        : `<div class="acc-cloud"><span class="muted">Дані лише на цьому пристрої. Увійди — і прогрес синхронізується між телефоном і комп'ютером.</span>
+            <button class="btn sm" data-action="cloud-in">🔵 Увійти через Google</button></div>`)}
+    ${row('accPwBody', '🔒', 'Пароль профілю', p.pw ? ['увімкнено', 1] : ['без пароля', 0],
+      `${p.pw
         ? `<div class="f-row"><label>Поточний пароль</label>
             <input type="password" id="accCurPw" class="acc-in" placeholder="поточний пароль" autocomplete="current-password"></div>`
         : `<div class="muted" style="margin:2px 0 10px">Акаунт відкривається без запиту — можеш встановити пароль нижче.</div>`}
@@ -2380,26 +2385,11 @@ function openAccEdit() {
       <div class="acc-pw-row">
         ${p.pw ? '<button class="btn ghost danger-t" data-action="acc-pw-del">Видалити пароль</button>' : ''}
         <button class="btn" data-action="acc-pw-save">Зберегти пароль</button>
-      </div>
-      </div>
-    </div>
-    <div class="acc-block">
-      <div class="acc-bh acc-coll-h" data-action="acc-coll" data-t="accCloudBody" style="cursor:pointer;user-select:none">☁ Хмарна синхронізація ${cloudOn() ? '<i class="acc-tag on">увімкнено</i>' : ''}<span class="acc-coll-ico">▸</span></div>
-      <div id="accCloudBody" hidden>
-      ${cloudOn()
-        ? `<div class="acc-cloud"><span class="acc-cloud-em">☁ ${esc(supaUser.email || 'Google-акаунт')}</span>
-            ${typeof cloudIsDown === 'function' && cloudIsDown()
-              ? '<span class="cloud-warn">⚠ хмара тимчасово недоступна — дані безпечно лишаються на цьому пристрої</span>'
-              : '<span class="muted">синхронізується між пристроями</span>'}
-            <button class="btn ghost sm" data-action="cloud-out">вийти з Google</button></div>`
-        : `<div class="acc-cloud"><span class="muted">Дані лише на цьому пристрої. Увійди — і прогрес синхронізується між телефоном і комп'ютером.</span>
-            <button class="btn ghost sm" data-action="cloud-in">🔵 Увійти через Google</button></div>`}
-      </div>
-    </div>
-    <div class="acc-block">
-      <div class="acc-bh acc-coll-h" data-action="acc-coll" data-t="accBgBody" style="cursor:pointer;user-select:none">🖼 Фон панелі ${p.bg ? '<i class="acc-tag on">увімкнено</i>' : ''}<span class="acc-coll-ico">▸</span></div>
-      <div id="accBgBody" hidden>
-      <div class="acc-mng">
+      </div>`)}
+
+    <div class="acc-group">Оформлення</div>
+    ${row('accBgBody', '🖼', 'Фон верхньої панелі', p.bg ? ['увімкнено', 1] : '',
+      `<div class="acc-mng">
         <button class="btn ghost sm" data-action="acc-bgpick">📷 ${p.bg ? 'Змінити фото' : 'Завантажити фото'}</button>
         ${p.bg ? '<button class="btn ghost sm" data-action="acc-bgdel">🗑 Прибрати</button>' : ''}
       </div>
@@ -2407,52 +2397,70 @@ function openAccEdit() {
         ? `<div class="f-row" style="margin-top:8px"><label>Видимість фото: <b id="bgOpV">${p.bgOp == null ? 45 : p.bgOp}%</b></label>
             <input type="range" class="f-range" min="10" max="90" step="5" value="${p.bgOp == null ? 45 : p.bgOp}" oninput="bgOpLive(this)"></div>
           <div class="bg-crop" id="bgCrop"><div class="bg-crop-img" id="bgCropImg"></div><div class="bg-crop-ov"></div><div class="bg-crop-tag">✥ тягни фото — так воно ляже в панель</div></div>`
-        : '<div class="muted" style="font-size:11.5px;margin-top:6px">своя фотографія фоном верхньої панелі</div>'}
-      </div>
-    </div>
+        : '<div class="muted" style="font-size:11.5px;margin-top:6px">своя фотографія фоном верхньої панелі трекера</div>'}`)}
     <div class="acc-block">
-      <div class="acc-bh acc-coll-h" data-action="acc-coll" data-t="accMngBody" style="cursor:pointer;user-select:none">⚙ Керування<span class="acc-coll-ico">▸</span></div>
-      <div id="accMngBody" hidden>
-      <div class="acc-mng">
-        <button class="btn ghost sm" data-action="acc-rename" title="змінити ім'я цього акаунта">✎ Перейменувати</button>
-        <button class="btn ghost sm" data-action="acc-list">Перемкнути профіль</button>
-        <button class="btn ghost sm" data-action="acc-export">Резервна копія всіх профілів</button>
-        <button class="btn ghost sm" data-action="bonus-code" title="Активувати персональний бонус за кодом">🎁 Бонус-код</button>
-        <button class="btn ghost sm" data-action="tour-again" title="Пройти ознайомчий тур ще раз — з усіма новинками">🎓 Навчання ще раз</button>
-        <button class="btn ghost sm" data-action="acc-exit-site">🚪 Вийти на сайт</button>
-        <button class="btn ghost danger-t sm" data-action="new-game" title="скинути весь прогрес — про завдання спитає окремо">↻ Нова гра</button>
-        <button class="btn ghost danger-t sm" data-action="acc-delme" title="видалити цей акаунт з усіма даними назавжди">🗑 Видалити акаунт</button>
-      </div>
+      <div class="acc-bh">🎨 Тема</div>
+      <div class="acc-mng" style="margin-top:8px">
+        ${[['light','🌿 Світла'],['dark','🌙 Темна'],['sand','🏜 Пісочна']].map(([k, l]) =>
+          `<button class="btn ghost sm${(S.game.theme || 'light') === k ? ' acc-theme-on' : ''}" data-action="acc-theme" data-v="${k}">${l}</button>`).join('')}
       </div>
     </div>
+
+    <div class="acc-group">Дії</div>
+    <div class="acc-grid">
+      <button class="acc-act" data-action="acc-share"><i>📤</i><span>Поділитись прогресом</span></button>
+      <button class="acc-act" data-action="acc-export"><i>💾</i><span>Резервна копія</span></button>
+      <button class="acc-act" data-action="acc-list"><i>👥</i><span>Перемкнути профіль</span></button>
+      <button class="acc-act" data-action="bonus-code"><i>🎁</i><span>Бонус-код</span></button>
+      <button class="acc-act" data-action="tour-again"><i>🎓</i><span>Навчання ще раз</span></button>
+      <button class="acc-act" data-action="acc-rate-open"><i>💬</i><span>Залишити відгук</span></button>
     </div>
-    <div class="acc-side">
-      <div class="acc-bh">📸 Поділись</div>
-      <div class="shc" style="${accBgStyle(p)}">
-        ${p.bg ? '' : '<div class="shc-glow"></div>'}
-        <div class="shc-ph"${p.bg ? ' style="border-color:rgba(255,255,255,.55)"' : ''}>${p.photo ? `<img src="${p.photo}">` : '🧍'}</div>
-        <b class="shc-name">${esc(p.name || 'Мій акаунт')}</b>
-        <div class="shc-rankrow">
-          ${rk ? `<span class="shc-ins">${accInsigniaSvg(rk.idx, 24, 33)}</span>` : ''}
-          <span class="shc-rank" style="color:${rcol}">${rk && typeof rankOf === 'function' ? rankOf(rk.idx) : ''}</span>
-          ${sd.lv ? `<span class="shc-lv">рівень ${sd.lv}</span>` : ''}
-        </div>
-        <div class="shc-stats">
-          <div><b>${n}</b><span>днів історії</span></div>
-          <div><b>${done}</b><span>завдань виконано</span></div>
-          <div><b>${si.n}</b><span>днів серії ≥80%</span></div>
-          <div><b>${sd.achN}</b><span>нагород</span></div>
-        </div>
-        <div class="shc-foot">🌱 Трекер дня</div>
+
+    <div class="acc-share-card shc" style="${accBgStyle(p)}">
+      ${p.bg ? '' : '<div class="shc-glow"></div>'}
+      <div class="shc-ph"${p.bg ? ' style="border-color:rgba(255,255,255,.55)"' : ''}>${p.photo ? `<img src="${p.photo}">` : '🧍'}</div>
+      <b class="shc-name">${esc(p.name || 'Мій акаунт')}</b>
+      <div class="shc-rankrow">
+        ${rk ? `<span class="shc-ins">${accInsigniaSvg(rk.idx, 24, 33)}</span>` : ''}
+        <span class="shc-rank" style="color:${rcol}">${rk && typeof rankOf === 'function' ? rankOf(rk.idx) : ''}</span>
+        ${sd.lv ? `<span class="shc-lv">рівень ${sd.lv}</span>` : ''}
       </div>
-      <button class="btn ghost sm" data-action="acc-share" style="width:100%;justify-content:center;margin-top:10px">📤 Поширити прогрес</button>
+      <div class="shc-stats">
+        <div><b>${n}</b><span>днів</span></div>
+        <div><b>${done}</b><span>завдань</span></div>
+        <div><b>${si.n}</b><span>серія</span></div>
+        <div><b>${sd.achN}</b><span>нагород</span></div>
+      </div>
+      <div class="shc-foot">🌱 Трекер дня</div>
     </div>
-    <div class="modal-actions" style="grid-column:1/-1">
+
+    <div class="acc-group acc-danger-h">Небезпечна зона</div>
+    <div class="acc-mng acc-danger">
+      <button class="btn ghost sm" data-action="acc-exit-site">🚪 Вийти на сайт</button>
+      <button class="btn ghost danger-t sm" data-action="new-game" title="скинути весь прогрес — про завдання спитає окремо">↻ Нова гра</button>
+      <button class="btn ghost danger-t sm" data-action="acc-delme" title="видалити цей акаунт з усіма даними назавжди">🗑 Видалити акаунт</button>
+    </div>
+    <div class="modal-actions">
       <button class="btn ghost" data-action="close-modal">Закрити</button>
     </div>
+    <div class="acc-ver">Трекер дня · v${window.VER || ''}</div>
    </div>`;
   document.getElementById('modalBackdrop').hidden = false;
-  (document.getElementById('accCurPw') || document.getElementById('accNewPw'))?.focus();
+  document.getElementById('accEditPhotoFile').onchange = e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      const prof = ACC.accounts[ACC.current]?.profile;
+      if (!prof) return;
+      prof.photo = r.result;
+      if (typeof G === 'function') G().photo = r.result;
+      persistAcc();
+      openAccEdit();
+      render();
+    };
+    r.readAsDataURL(f);
+  };
 }
 
 /* ---------------- графік окремого завдання за весь час ---------------- */
@@ -3101,7 +3109,7 @@ function openTasksMgr() {
         <div class="muted" style="margin-top:10px">✎ — перейменувати · ✕ — видалити (завдання перейдуть у «Інше»; саме «Інше» видалити не можна)</div>
       </div>
     </div>
-    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px">
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap">
       <button class="btn ghost" data-action="export">Експорт даних</button>
       <button class="btn lime" data-action="add">+ Додати завдання</button>
       <button class="btn" data-action="close-modal">Закрити</button>
@@ -3581,14 +3589,14 @@ function applyHeroBg() {
   const hero = document.querySelector('.hero');
   if (!hero) return;
   const rank = document.querySelector('.rank-panel');
+  const strip = document.querySelector('.gstrip');
   const p = (ACC.accounts && ACC.accounts[ACC.current] && ACC.accounts[ACC.current].profile) || {};
   if (!p.bg) {
-    hero.style.backgroundImage = '';
-    hero.style.backgroundSize = '';
-    hero.style.backgroundPosition = '';
-    if (rank) { rank.style.backgroundImage = ''; rank.style.backgroundSize = ''; rank.style.backgroundPosition = ''; }
-    const st0 = document.querySelector('.gstrip');
-    if (st0) { st0.style.backgroundImage = ''; st0.style.backgroundSize = ''; st0.style.backgroundPosition = ''; }
+    for (const el of [hero, rank, strip]) {
+      if (!el?._bgk) continue;
+      delete el._bgk;
+      for (const key of ['backgroundImage','backgroundSize','backgroundPosition','backgroundRepeat']) el.style[key] = '';
+    }
     return;
   }
   const vis = Math.max(0, Math.min(100, p.bgOp == null ? 45 : p.bgOp)) / 100;
@@ -3600,7 +3608,6 @@ function applyHeroBg() {
   /* cover-математика: спільне полотно шириною в увесь рядок */
   const row = hero.parentElement;
   const W = row ? row.offsetWidth : hero.offsetWidth;
-  const strip = document.querySelector('.gstrip');
   let H = hero.offsetHeight || 120;
   if (strip) {
     /* полотно продовжується вертикально аж до низу смуги героя */
@@ -3653,12 +3660,6 @@ function applyHeroBg() {
       'auto,' + pw + 'px ' + ph + 'px,auto',
       '0 0,' + (offX - dxS) + 'px ' + (offY - dyS) + 'px,0 0',
       'no-repeat,no-repeat,no-repeat');
-    /* запам'ятовуємо фон: коли refreshGStrip перепише стрічку, новий елемент
-       одразу буде з фото — без кадру без фону */
-    window._gsBgCss = 'background-image:' + strip.style.backgroundImage +
-      ';background-size:' + strip.style.backgroundSize +
-      ';background-position:' + strip.style.backgroundPosition +
-      ';background-repeat:' + strip.style.backgroundRepeat;
   }
 }
 if (!window._heroBgRs) {
@@ -4227,6 +4228,20 @@ document.addEventListener('click', async e => {
   else if (a === 'tour-again') {
     document.getElementById('modalBackdrop').hidden = true;
     setTimeout(() => openTour(0), 150);   // tourDone НЕ чіпаємо — інакше maybeTour перезапускає тур після фінішу
+  }
+  else if (a === 'acc-photo-set') document.getElementById('accEditPhotoFile')?.click();
+  else if (a === 'acc-theme') {
+    const g = G();
+    g.theme = el.dataset.v;
+    applyTheme(); save();
+    const tb = document.getElementById('themeBtn');
+    if (tb) { const tm = THEME_META[g.theme]; tb.textContent = tm[0]; tb.title = `Тема: ${tm[1]}`; }
+    document.querySelectorAll('[data-action=acc-theme]').forEach(b =>
+      b.classList.toggle('acc-theme-on', b.dataset.v === g.theme));
+  }
+  else if (a === 'acc-rate-open') {
+    location.href = 'mailto:' + FB_MAIL + '?subject=' + encodeURIComponent('Відгук — Трекер дня') +
+      '&body=' + encodeURIComponent('Оцінка (1-5):\n\nЩо сподобалось:\n\nЩо покращити:\n');
   }
   else if (a === 'acc-rate') {
     const v = +el.dataset.v || 5;

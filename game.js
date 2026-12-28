@@ -614,7 +614,7 @@ const ACH_GROUP = {
   btnall:'prog', taball:'prog', qa30:'prog', pz7:'prog', shield1:'prog', shield5:'prog', quote1:'prog'
 };
 const ACH_GN = { base:'Загальні', spirit:'Дух', body:'Тіло', will:'Воля',
-                 mind:'Розум', fin:'Фінанси', meta:'Серії та рівні', prog:'Прогрес', fun:'Кумедні', neg:'Антидосягнення' };
+                 mind:'Розум', fin:'Фінанси', meta:'Серії та рівні', prog:'Прогрес', fun:'Кумедні', neg:'Анти­досягнення' };
 
 /* звання минулого року → «Нагороди» */
 function checkYearAwards() {
@@ -896,40 +896,35 @@ function fundDream(id) {
 }
 
 /* ---------------- вигляд: стрічка героя (над «Сьогодні») ---------------- */
+function stripTimerText() {
+  const t = S.timer;
+  if (!t) return '';
+  const left = t.running ? Math.max(0, (t.end - Date.now()) / 1000) : (t.left || 0);
+  const mm = String(Math.floor(left / 60)).padStart(2, '0'), ss = String(Math.floor(left % 60)).padStart(2, '0');
+  const pre = t.mode === 'focus' ? '🍅 ' : t.mode === 'break' ? '☕ ' : '⏱ ';
+  return t.running && left <= 0 ? '⏰ час!' : `${pre}${mm}:${ss}`;
+}
 function gameStrip() {
   const g = computeGame(), g_ = G();
   const _rk = rankInfo();
   const okPhoto = g_.photo && (/^(data:image|https?:)/.test(g_.photo) || (g_.photo.startsWith('attachments/') && hasPy()));
   const ava = okPhoto ? `<img class="gs-photo" src="${g_.photo}" onerror="this.onerror=null;this.outerHTML='<span class=&quot;gs-ava&quot;>${g_.avatar}</span>'">` : `<span class="gs-ava">${g_.avatar}</span>`;
-  return `<div class="gstrip" data-action="tab" data-tab="hero" title="Профіль героя" style="${window._gsBgCss || ''}">
+  return `<div class="gstrip" data-action="tab" data-tab="hero" title="Профіль героя">
     ${ava}
     <span class="gs-lvl" title="Звання року">${rankOf(_rk.idx)}</span>
     <div class="gs-xp" title="${_rk.cur}% місяця${_rk.ladderNeed ? ` · до «${rankOf(_rk.ladderNext)}» ${_rk.ladderNeed}%` : ''}"><i style="width:${_rk.ladderNeed ? Math.min(100, _rk.cur / _rk.ladderNeed * 100) : 100}%"></i></div>
     <span class="gs-hp" title="Форма — середня продуктивність за 3 дні">Форма ${g.hp}</span>
-    <span class="gs-timer" id="gsTimer" data-action="timer-open" title="Таймер — відкрити віджет">${(() => {
-      const t = S.timer; if (!t) return '';
-      const left = t.running ? Math.max(0, (t.end - Date.now()) / 1000) : (t.left || 0);
-      const mm = String(Math.floor(left / 60)).padStart(2, '0'), ss = String(Math.floor(left % 60)).padStart(2, '0');
-      const pre = t.mode === 'focus' ? '🍅 ' : t.mode === 'break' ? '☕ ' : '⏱ ';
-      return t.running && left <= 0 ? '⏰ час!' : `${pre}${mm}:${ss}`;
-    })()}</span>
+    <span class="gs-timer" id="gsTimer" data-action="timer-open" title="Таймер — відкрити віджет">${stripTimerText()}</span>
   </div>`;
 }
-/* стрічка живе в стабільній ноді #gsHost: переписуємо DOM тільки коли HTML реально змінився —
-   інакше кожен render() перезавантажував <img> і стрічка «дьоргалась».
-   Текст таймера в ключ не беремо: його й так оновлює інтервал. */
-let _gsCache = '';
+/* Фото і фон не залежать від балів, таймера чи вибраної вкладки. */
 function refreshGStrip() {
   const host = document.getElementById('gsHost');
-  if (!host) { _gsCache = ''; return; }
+  if (!host) return;
   host.classList.toggle('off', S.ui.tab !== 'today');   // collapse, не display:none — шар і фон лишаються в пам'яті
-  if (S.ui.tab !== 'today') return;
-  const html = gameStrip();
-  const key = html
-    .replace(/(<span class="gs-timer"[^>]*>)[\s\S]*?(<\/span>)/, '$1$2')
-    .replace(/<div class="gs-xp"[^>]*><i style="width:[^"]*"><\/i>/, '<div class="gs-xp"><i></i>')
-    .replace(/Форма \d+/g, 'Форма #');
-  if (key === _gsCache && host.firstElementChild) {
+  const strip = host.firstElementChild;
+  const avatar = G().photo || G().avatar;
+  if (strip && strip._avatar === avatar && strip._profile === ACC.current) {
     const g = computeGame(), _rk = rankInfo();
     const hp = host.querySelector('.gs-hp');
     if (hp) hp.textContent = `Форма ${g.hp}`;
@@ -941,10 +936,14 @@ function refreshGStrip() {
     }
     const lv = host.querySelector('.gs-lvl');
     if (lv) lv.textContent = rankOf(_rk.idx);
+    const timer = host.querySelector('.gs-timer');
+    const text = stripTimerText();
+    if (timer.textContent !== text) timer.textContent = text;
     return;
   }
-  _gsCache = key;
-  host.innerHTML = html;
+  host.innerHTML = gameStrip();
+  host.firstElementChild._avatar = G().photo || G().avatar;
+  host.firstElementChild._profile = ACC.current;
 }
 
 /* ---------------- вигляд: вкладка «Герой» ---------------- */
@@ -1117,18 +1116,17 @@ function vHero() {
 
   /* вуаль «нема даних»: перший день або 14 днів без жодного запису */
   const hasAnyDays = (g.doneDates || []).length > 0;
-  const emptyVeil = (ico, what) => `<div class="empty-veil">
+  const emptyVeil = (ico, what) => `<div class="empty-static">
     <div class="ev-ico">${ico}</div><b>${hasAnyDays ? 'За 14 днів — тиша' : '🌱 Перший день!'}</b>
     <span>${what}</span></div>`;
   const sparkHasData = [...Array(14)].some((_, i) => score(fmtD(addDays(today(), -i))).n > 0);
 
   const spark = `<div class="card" style="position:relative">
     <div class="card-label">Продуктивність · % за день · 14 днів</div>
-    ${sparkHasData ? '' : emptyVeil('📈', 'Це графік твоєї продуктивності: кожен стовпчик — % одного дня. Виконай сьогоднішні завдання — і завтра тут зʼявиться перший результат.')}
-    ${xpSpark(g)}
-    <div class="g-spark-foot"><span></span><details class="g-lg-pop"><summary title="пояснення графіка">i</summary>
+    ${sparkHasData ? xpSpark(g) + `<div class="g-spark-foot"><span></span><details class="g-lg-pop"><summary title="пояснення графіка">i</summary>
       <div class="g-lg-drop">висота стовпчика = % дня · середнє <b>${g.avgPct}%</b><br>
-      <i style="background:#a9c83a"></i>≥80 зелений &nbsp;<i style="background:#d5b24e"></i>55+ жовтий &nbsp;<i style="background:#e8963c"></i>35+ оранжевий &nbsp;<i style="background:#c05746"></i>&lt;35 червоний &nbsp;<i></i>без завдань</div></details></div>
+      <i style="background:#a9c83a"></i>≥80 зелений &nbsp;<i style="background:#d5b24e"></i>55+ жовтий &nbsp;<i style="background:#e8963c"></i>35+ оранжевий &nbsp;<i style="background:#c05746"></i>&lt;35 червоний &nbsp;<i></i>без завдань</div></details></div>`
+      : emptyVeil('📈', 'Кожен стовпчик — % одного дня. Виконай сьогоднішні завдання — і тут зʼявиться перший результат.')}
   </div>`;
 
   /* форма за 14 днів: кожен день = середнє продуктивності за 3 дні до нього включно */
@@ -1150,14 +1148,14 @@ function vHero() {
   }
   const formSpark = `<div class="card" style="position:relative">
     <div class="card-label">Форма · середнє за 3 дні · 14 днів <span style="float:right;color:${FORM_COL(g.hp)}">${g.hp} — ${formHint(g.hp).t}</span></div>
-    ${fpts.some(p => p.v != null) ? '' : emptyVeil('🫀', 'Форма — середній % за 3 дні: показує, чи ти в ресурсі, чи на межі вигорання. Зʼявиться після 2–3 заповнених днів.')}
-    ${hot >= 5 ? `<div class="g-hot">🔥 ${hot} днів поспіль ≥75% — ризик вигорання: заплануй легкий день</div>` : ''}
+    ${fpts.some(p => p.v != null) ? `${hot >= 5 ? `<div class="g-hot">🔥 ${hot} днів поспіль ≥75% — ризик вигорання: заплануй легкий день</div>` : ''}
     <div class="g-spark">${fpts.map(p =>
       `<i style="height:${Math.max(4, p.v ?? 4)}%;${p.v == null ? 'opacity:.3' : `background:${FORM_COL(p.v)}`}" title="${sparkDay(p.ds)} — ${p.v == null ? 'без даних' : p.v + ' · ' + FORM_LBL(p.v)}"></i>`).join('')}<em class="g-spark-line" style="bottom:80%" title="ціль: ≥80"></em></div>
     ${sparkXRow(fpts)}
     <div class="g-spark-foot"><span></span><details class="g-lg-pop"><summary title="пояснення графіка">i</summary>
       <div class="g-lg-drop">висота = середній % за 3 дні<br>
-      <i style="background:#a9c83a"></i>≥80 пік &nbsp;<i style="background:#d5b24e"></i>55+ стабільна &nbsp;<i style="background:#e8963c"></i>35+ просідає &nbsp;<i style="background:#c05746"></i>&lt;35 відновлення &nbsp;<i></i>без даних</div></details></div>
+      <i style="background:#a9c83a"></i>≥80 пік &nbsp;<i style="background:#d5b24e"></i>55+ стабільна &nbsp;<i style="background:#e8963c"></i>35+ просідає &nbsp;<i style="background:#c05746"></i>&lt;35 відновлення &nbsp;<i></i>без даних</div></details></div>`
+      : emptyVeil('🫀', 'Середній % за 3 дні — покаже, чи ти в ресурсі. Зʼявиться після 2–3 заповнених днів.')}
   </div>`;
 
   return `
@@ -1187,14 +1185,14 @@ function vHero() {
           style="float:right;width:24px;height:24px;font-size:10px">▶</button></div>
       ${(() => { const ks = Object.keys(CATS).filter(k => g.catPot[k] || S.tasks.some(t => t.cat === k));
         const any = ks.some(k => g.catPot[k] && (g.catEarn[k] || 0) > 0);
-        return any ? '' : `<div class="empty-veil"><div class="ev-ico">🎯</div><b>${hasAnyDays ? 'Цей місяць — 0%' : '🌱 Перший день!'}</b>
-          <span>Радар сфер життя — в яких категоріях ти набираєш %. Заповниться, щойно завдання зароблять перші бали.</span></div>`; })()}
-      ${attrFlower(g)}
+        if (!any) return `<div class="empty-static"><div class="ev-ico">🎯</div><b>${hasAnyDays ? 'Цей місяць — 0%' : '🌱 Перший день!'}</b>
+          <span>Радар сфер життя — в яких категоріях ти набираєш %. Заповниться, щойно завдання зароблять перші бали.</span></div>`;
+        return `${attrFlower(g)}
       <div class="g-fleg">${(() => {
         return Object.entries(CATS).filter(([k]) => g.catPot[k] || S.tasks.some(t => t.cat === k))
           .map(([k, c]) => { const p = g.catPot[k] ? Math.min(100, Math.round((g.catEarn[k] || 0) / g.catPot[k] * 100)) : 0;
             return `<span class="g-fleg-i" title="${Math.round(g.catEarn[k] || 0)} / ${Math.round(g.catPot[k] || 0)} балів"><i style="background:${CAT_DOT[k] || '#a0aa94'}"></i>${c.n} · ${p}%</span>`; }).join(''); })()}
-      </div>
+      </div>`; })()}
     </div>
     <div class="g-side">
       ${spark}

@@ -15,6 +15,52 @@ class Handler(SimpleHTTPRequestHandler):
         pass
 
 
+def check_layout(browser, base):
+    audit = Path(__file__).with_name("layout.js").read_text(encoding="utf-8")
+    page = browser.new_page(reduced_motion="reduce")
+    page.route("https://**/*", lambda route: route.abort())
+    failures = {}
+
+    def inspect(label, selector):
+        for issue in page.locator(selector).evaluate(audit):
+            failures.setdefault((label, issue), []).append(width)
+
+    widths = [320, 390, 460, 600, 760, 768, 820, 1024, 1101, 1280, 1440]
+    for path in ["", "privacy.html", "terms.html", "app.html"]:
+        page.goto(base + path)
+        if path == "app.html":
+            page.locator("#accBackdrop:not([hidden])").wait_for()
+            page.evaluate("""() => {
+              const data = freshData('empty');
+              Object.assign(data.game, {tourDone:1, qdayDay:fmtD(today()), theme:'dark'});
+              ACC.accounts.layout = {profile:{name:'Tester'}, data};
+              enterAccount('layout', true);
+            }""")
+        for width in widths:
+            page.set_viewport_size({"width": width, "height": 844})
+            page.wait_for_timeout(250)   # даємо перебудуватись: шрифти, фон, стрічка — як бачить користувач
+            if path != "app.html":
+                inspect(path or "landing", "body")
+                continue
+            for tab in ["today", "cal", "stats", "misc", "temp", "notes", "dreams",
+                        "hero", "awards", "quotes", "guide"]:
+                page.evaluate("""tab => {
+                  const sub = ['temp','notes','dreams'].includes(tab);
+                  S.ui.tab = sub ? 'misc' : tab;
+                  S.ui.miscSec = sub ? tab : 'home';
+                  S.ui.achOpen = 'neg';
+                  render();
+                }""", tab)
+                inspect(tab, ".panel")
+            for action in ["openAccEdit()", "openTasksMgr()", "openModal(null)", "openPause()"]:
+                page.evaluate(action)
+                inspect(action, "#modal")
+                page.keyboard.press("Escape")
+    page.close()
+    assert not failures, failures
+    print("Layout checks passed")
+
+
 def check_google(browser, base):
     for path, selector in [("", ".g-auth-go:visible"), ("app.html", "[data-action=cloud-in]")]:
         page = browser.new_page()
@@ -36,7 +82,8 @@ def check_google(browser, base):
 
 def check(browser, base, width):
     context = browser.new_context(viewport={"width": width, "height": 844},
-                                  reduced_motion="reduce", has_touch=width < 761)
+                                  reduced_motion="no-preference" if width == 460 else "reduce",
+                                  has_touch=width < 761)
     context.route("https://**/*", lambda route: route.abort())
     page = context.new_page()
     errors = []
@@ -90,6 +137,30 @@ def check(browser, base, width):
             page.fill("#qaTime", "")
         page.click("[data-action=qa-save]")
         dismiss()
+    page.evaluate("""async () => {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.fillRect(0, 0, 100, 100);
+      const profile = ACC.accounts[ACC.current].profile;
+      profile.bg = profile.photo = G().photo = canvas.toDataURL();
+      render();
+      const photo = document.querySelector('.gs-photo');
+      await photo.decode();
+      const strip = document.querySelector('.gstrip');
+      const badge = document.querySelector('#rankBadge svg');
+      const crop = () => ['.hero','.rank-panel','.gstrip'].map(sel => {
+        const style = document.querySelector(sel).style;
+        return [style.backgroundPosition, style.backgroundSize];
+      });
+      const original = crop();
+      window.checkRankPanel = () => {
+        if (!photo.isConnected || !strip.isConnected || !badge.isConnected)
+          throw Error('Rank panel was rebuilt');
+        if (!strip.style.backgroundImage.includes('data:image') ||
+            JSON.stringify(crop()) !== JSON.stringify(original))
+          throw Error(JSON.stringify([original,crop()]));
+      };
+    }""")
     page.click("[data-action=toggle]")
     loc("#rateSl").press("End")
     loc("#diffSl").press("Home")
@@ -97,6 +168,7 @@ def check(browser, base, width):
     page.wait_for_timeout(1600)
     dismiss()
     snap("tasks")
+    page.evaluate("checkRankPanel()")
     assert page.evaluate("""() => {
       const db=JSON.parse(localStorage.getItem(LS_KEY)), d=db.accounts[db.current].data;
       const r=d.log[fmtD(today())][d.tasks[0].id];
@@ -123,9 +195,8 @@ def check(browser, base, width):
         page.click(f"#modal [data-action={action}]")
     assert page.evaluate("S.timer===null")
     page.click(".hero-rgt [data-action=acc-switch]")
-    page.click('[data-t=accMngBody]')
     with page.expect_download() as backup:
-        page.click('#accMngBody [data-action=acc-export]')
+        page.click('#modal [data-action=acc-export]')
     assert 'Test task' in backup.value.path().read_text(encoding="utf-8")
     if width == 320:
         restore = browser.new_page(viewport={"width": 320, "height": 844})
@@ -166,6 +237,7 @@ def check(browser, base, width):
             button = loc(f"#moreTabs [data-tab={tab}]")
         button.click()
         assert page.evaluate("S.ui.tab") == tab
+        page.evaluate("checkRankPanel()")
         assert loc("#view").inner_text().strip() and "Помилка рендера" not in loc("#view").inner_text()
         print(width, tab, page.evaluate("""() => [document.body.scrollWidth, view.scrollWidth,view.clientWidth]"""))
         assert page.evaluate("document.body.scrollWidth <= innerWidth && view.scrollWidth <= view.clientWidth + 1")
@@ -227,6 +299,7 @@ if __name__ == "__main__":
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(channel="chrome")
                 base = f"http://127.0.0.1:{server.server_port}/"
+                check_layout(browser, base)
                 check_google(browser, base)
                 probe = browser.new_page()
                 probe.route("https://**/*", lambda route: route.abort())
@@ -235,7 +308,7 @@ if __name__ == "__main__":
                 assert probe.evaluate((root / "tests/sync.js").read_text(encoding="utf-8"))
                 print("Sync simulations passed")
                 probe.close()
-                for w in (320, 390, 1440, 768):
+                for w in (460, 320, 390, 1440, 768):
                     check(browser, base, w)
                 browser.close()
         finally:

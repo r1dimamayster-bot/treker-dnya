@@ -66,7 +66,7 @@ body.z-dark .btn-ghost:hover{background:rgba(255,255,255,.13)}
 .hero-note b{color:#5e6b4c}
 
 /* макет програми — темна картка-віконце в світлій зоні */
-.mock{position:relative;border-radius:24px;padding:22px;background:linear-gradient(160deg,#232c1c,#161c11);
+.mock{position:relative;margin-right:10px;border-radius:24px;padding:22px;background:linear-gradient(160deg,#232c1c,#161c11);
   border:1px solid rgba(213,242,78,.18);box-shadow:0 30px 70px rgba(42,51,36,.28),inset 0 1px 0 rgba(255,255,255,.07);
   transform:rotate(1.2deg);color:#eef3e6}
 .mock-top{display:flex;align-items:center;gap:10px;margin-bottom:16px}
@@ -669,7 +669,7 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
 .mock-check{transition:background .18s,border-color .18s,transform .18s}
 .mock-name{transition:color .18s}
 .mock-ring{background:conic-gradient(#c8e34e 0 calc(var(--p,50)*1%),rgba(255,255,255,.1) calc(var(--p,50)*1%) 100%)}
-.mock-hint{position:absolute;top:-14px;right:-14px;background:var(--lime);color:#232b1c;font-size:11px;font-weight:800;
+.mock-hint{position:absolute;top:-14px;right:-8px;background:var(--lime);color:#232b1c;font-size:11px;font-weight:800;
   padding:7px 13px;border-radius:20px;box-shadow:0 6px 18px rgba(42,51,36,.25);animation:mockHint 2.2s ease-in-out infinite;pointer-events:none;z-index:2;white-space:nowrap}
 @keyframes mockHint{0%,100%{transform:rotate(3deg) scale(1)}50%{transform:rotate(3deg) scale(1.07)}}
 .mock-ring.flash{box-shadow:0 0 0 6px rgba(213,242,78,.25),0 0 30px rgba(213,242,78,.5)}
@@ -815,7 +815,7 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
 <script>
 /* автолікування кешу: версія sw.js не збігається — стираємо все й перезавантажуємо */
 (async () => {
-  const VER = 322;
+  const VER = 323;
   window.VER = VER;   // verTag внизу сторінки читає глобальну змінну
   try {
     const txt = await fetch('sw.js?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
@@ -1156,10 +1156,10 @@ h1,h2,h3,p,.rp-node b,.quote-txt,.sec-t em,.hero-sub,.nav,a,footer{
   </div>
 </footer>
 
-<script src="profile.js?v=322"></script>
-<script src="cloud.js?v=322"></script>
-<script src="packs.js?v=322"></script>
-<script src="updates.js?v=322"></script>
+<script src="profile.js?v=323"></script>
+<script src="cloud.js?v=323"></script>
+<script src="packs.js?v=323"></script>
+<script src="updates.js?v=323"></script>
 <script>
 /* ---------- морфинг теми при скролі: біла → салатова → темна ---------- */
 const ZONES = [                            // контрольні точки фону: [позиція f, колір]
