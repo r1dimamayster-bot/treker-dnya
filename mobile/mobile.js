@@ -28,8 +28,8 @@
     if (window.S && S.ui && S.ui.tab && S.ui.tab !== 'today') {
       S.ui.tab = 'today';
       S.ui.dayOffset = 0;
-      if (typeof renderSections === 'function') renderSections();
-      else if (typeof render === 'function') render();
+      if (typeof render === 'function') render();
+      else if (typeof renderSections === 'function') renderSections();
       return;
     }
     CapApp?.minimizeApp();
@@ -84,6 +84,32 @@
         else location.href = data.url;   // запасний варіант (не має статись)
       }
     } catch (e) { cloudReportError(e, 'не вдалось розпочати вхід'); }
+  };
+
+  /* ---------- 3. зовнішні посилання — тільки в системний браузер ----------
+     інакше WebView навігує саме застосунок на monobank/play-store і користувач «губиться» */
+  function openExternal(url) {
+    if (CapBrowser) { CapBrowser.open({ url }); return true; }
+    return false;
+  }
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href^="http"]');
+    if (!a) return;
+    const href = a.getAttribute('href') || '';
+    if (!/^https?:\/\//.test(href)) return;
+    if (href.includes('treker.pp.ua') && !href.includes('play.google.com')) return;   // свої сторінки — всередині
+    e.preventDefault();
+    e.stopPropagation();
+    openExternal(href);
+  }, true);
+  // window.open для зовнішніх адрес (банер оновлення) — теж у браузер
+  const origOpen = window.open.bind(window);
+  window.open = function (url, ...rest) {
+    if (typeof url === 'string' && /^https?:\/\//.test(url) && !url.includes('treker.pp.ua')) {
+      openExternal(url);
+      return null;
+    }
+    return origOpen(url, ...rest);
   };
 
   console.log('[mobile] capacitor glue ready');

@@ -813,8 +813,11 @@ function showQuoteDay() {
     bd.hidden = true;
     document.body.appendChild(bd);
   }
-  const mm = raw.match(/^(.+)\s+—\s+([^—]+)$/);   // жадібна перша частина — ріжемо по ОСТАННЬОМУ тире (всередині цитати тире теж бувають)
-  const text = mm ? mm[1] : raw, author = mm ? mm[2] : '';
+  // автор відділяється останнім тире, але лише коли це справді автор: короткий підпис (≤60 симв.)
+  // і сама цитата вже закінчилась лапкою — інакше тире всередині тексту різало цитату навпіл
+  const mm = raw.match(/^(.+)\s+—\s+([^—]+)$/);
+  const isAuth = mm && mm[2].length <= 60 && /[».!?…]$/.test(mm[1].trim());
+  const text = isAuth ? mm[1] : raw, author = isAuth ? mm[2] : '';
   const mon = mondayOf(today()), end = addDays(mon, 6);
   bd.innerHTML = `<div class="qday-in">
     <div class="qday-cap">✦ цитата дня ✦</div>

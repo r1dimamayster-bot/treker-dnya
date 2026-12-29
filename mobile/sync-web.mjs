@@ -20,6 +20,7 @@ rmSync(www, { recursive: true, force: true });
 mkdirSync(www, { recursive: true });
 for (const f of FILES) copyFileSync(join(root, f), join(www, f));
 cpSync(join(root, 'vendor'), join(www, 'vendor'), { recursive: true });
+if (existsSync(join(root, 'bg-presets'))) cpSync(join(root, 'bg-presets'), join(www, 'bg-presets'), { recursive: true });
 
 /* --- мобільні патчі --- */
 

@@ -2635,7 +2635,7 @@ body .task-table .check:is([data-action=toggle],[data-action=temp-done]):not(.on
 .rank-panel .rank-badge .rank-name{display:block;font-size:12px;margin-top:5px}
 .rank-panel{overflow-wrap:anywhere}
 #syncBadge:is([data-state=storage],[data-state=conflict],[data-state=error]){background:#742d22}
-#mainNav{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;overflow:visible;
+#mainNav{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;overflow:visible;
   background:var(--dark);border-radius:19px;padding:5px;margin:12px 0;color:#f1f5e9}
 #mainNav .pill,.sheet button{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-width:0;height:auto;
   min-height:46px;font:600 13px "Inter",sans-serif;border:0;border-radius:14px;padding:8px 3px;cursor:pointer}
@@ -2938,3 +2938,11 @@ body.dark .rk-big-prog{background:rgba(169,200,58,.08)}
 .upd-banner .upd-go{cursor:pointer;padding:4px 12px;border:1px solid #d5f24e;border-radius:999px;font-size:12px}
 .upd-banner .upd-x{cursor:pointer;font-style:normal;opacity:.7;padding:2px 6px}
 .upd-banner .upd-x:hover{opacity:1}
+
+/* syncBadge всередині «Ще» — повноцінний рядок, а не кружечок */
+#syncBadge.more-row{width:100%;height:auto;min-height:0;border-radius:14px;padding:12px 14px;
+  background:var(--card-bg,#fff);border:1px solid var(--line);display:flex}
+#syncBadge.more-row[hidden]{display:none}
+#syncBadge.more-row .sdot{width:10px;height:10px;flex:none}
+body.dark #syncBadge.more-row{background:#262c32;border-color:#3a4147}
+#themeBtn.more-row{margin-top:5px}
