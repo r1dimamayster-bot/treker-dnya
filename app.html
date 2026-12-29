@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co; worker-src 'self'; object-src 'none'; base-uri 'self'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#9aa79c">
@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="styles.css?v=326">
+<link rel="stylesheet" href="styles.css?v=327">
 </head>
 <body>
 <script>
@@ -36,7 +36,7 @@ try {
 /* автолікування кешу: якщо сторінку віддано зі старого кешу SW — стираємо все й перезавантажуємо.
    VER тримаємо синхронним із ?v= та td-web-v */
 (async () => {
-  const VER = 326;
+  const VER = 327;
   window.VER = VER;
   try {
     const t = await fetch('sw.js?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
@@ -69,14 +69,11 @@ try {
             <div class="hero-date" id="heroDate"></div>
           </div>
           <div class="hero-rgt">
-            <button id="syncBadge" class="sync-dot" data-action="sync-status" hidden><i class="sdot"></i></button>
-            <button class="wbtn ico" id="themeBtn" data-action="theme" aria-label="Змінити тему"></button>
             <button class="wbtn ico" id="installBtn" data-action="install-app" title="Встановити застосунок">↓</button>
             <button class="wbtn ico" id="widgetBtn" hidden data-action="widget" title="Віджет">◧</button>
             <button class="wbtn ico" id="notesBtn" hidden data-action="notesw" title="Блокнот">🗒</button>
             <button class="wbtn ico" id="timerBtn" hidden data-action="timer-open" title="Таймер">⏱</button>
             <button class="wbtn ico" id="panelBtn" hidden data-action="panel-open" title="Винести цю вкладку на другий екран">🖥</button>
-            <button class="wbtn ico" data-action="acc-switch" title="Профіль і налаштування" aria-label="Профіль і налаштування"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
           </div>
         </div>
         <div class="hero-main">
@@ -103,9 +100,14 @@ try {
 <dialog id="moreDialog" class="sheet" aria-labelledby="moreTitle">
   <form method="dialog"><h2 id="moreTitle">Ще</h2><button aria-label="Закрити">×</button></form>
   <div id="moreTabs"></div>
-  <button data-action="acc-switch">Профіль і налаштування</button>
-  <button data-action="install-app">Встановити застосунок</button>
-  <button data-action="app-update">Перевірити оновлення</button>
+  <div class="more-rows">
+    <button class="more-row" data-action="acc-switch"><span class="mr-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="mr-t">Профіль і налаштування</span></button>
+    <button class="more-row" id="themeBtn" data-action="theme"></button>
+    <button class="more-row sync-dot" id="syncBadge" data-action="sync-status" hidden><span class="mr-ic"><i class="sdot"></i></span><span class="mr-t">Синхронізація</span></button>
+    <button class="more-row" data-action="install-app"><span class="mr-ic">↓</span><span class="mr-t">Встановити застосунок</span></button>
+    <button class="more-row" data-action="acc-rate-open"><span class="mr-ic">💬</span><span class="mr-t">Написати розробнику</span></button>
+    <button class="more-row" data-action="app-update"><span class="mr-ic">⟳</span><span class="mr-t">Перевірити оновлення</span></button>
+  </div>
 </dialog>
 <dialog id="conflictDialog" class="sheet" aria-labelledby="conflictTitle">
   <form method="dialog"><h2 id="conflictTitle">Дві версії прогресу</h2><button aria-label="Закрити">×</button></form>
@@ -138,12 +140,12 @@ try {
   <div class="pv" id="pvBox"></div>
 </div>
 <input type="file" id="accImportFile" accept=".json,application/json" hidden>
-<script src="profile.js?v=326"></script>
-<script src="cloud.js?v=326"></script>
-<script src="quotes.js?v=326"></script>
-<script src="packs.js?v=326"></script>
-<script src="app.js?v=326"></script>
-<script src="game.js?v=326"></script>
+<script src="profile.js?v=327"></script>
+<script src="cloud.js?v=327"></script>
+<script src="quotes.js?v=327"></script>
+<script src="packs.js?v=327"></script>
+<script src="app.js?v=327"></script>
+<script src="game.js?v=327"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
 </body>
 </html>

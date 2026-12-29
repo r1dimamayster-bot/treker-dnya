@@ -1,0 +1,90 @@
+/* ================= mobile.js — лише для нативної оболонки (Capacitor) =================
+   НЕ підключається у вебверсії: sync-web.mjs додає script-тег тільки в mobile-бандл.
+   Тут: кнопка «назад» Android, вхід Google через системний браузер + deep link. */
+(() => {
+  if (!window.Capacitor) return;   // страховка: у браузері файл не має нічого робити
+  const CapApp = window.Capacitor.Plugins?.App;
+  const CapBrowser = window.Capacitor.Plugins?.Browser;
+
+  /* ---------- 1. кнопка «назад» Android ---------- */
+  // порядок закриття: спочатку dialog-елементи, потім бекдропи, потім повернення на «Сьогодні»,
+  // і лише якщо вже на головній — згорнути застосунок (не вбивати!)
+  function handleBack() {
+    const openDialog = document.querySelector('dialog[open]');
+    if (openDialog) { openDialog.close(); return; }
+
+    for (const id of ['alarmBackdrop', 'pvBackdrop', 'modalBackdrop', 'dlgBackdrop']) {
+      const el = document.getElementById(id);
+      if (el && !el.hidden) { el.hidden = true; return; }
+    }
+    const acc = document.getElementById('accBackdrop');
+    if (acc && !acc.hidden) {
+      // екран вибору акаунта: якщо жодного акаунта не обрано — закривати нікуди, мінімізуємо
+      if (window.ACC && ACC.current) { acc.hidden = true; return; }
+      CapApp?.minimizeApp();
+      return;
+    }
+    // не на головній вкладці — повернутись на «Сьогодні»
+    if (window.S && S.ui && S.ui.tab && S.ui.tab !== 'today') {
+      S.ui.tab = 'today';
+      S.ui.dayOffset = 0;
+      if (typeof renderSections === 'function') renderSections();
+      else if (typeof render === 'function') render();
+      return;
+    }
+    CapApp?.minimizeApp();
+  }
+  if (CapApp) CapApp.addListener('backButton', handleBack);
+
+  /* ---------- 2. вхід Google через deep link ---------- */
+  const AUTH_SCHEME = 'ua.pp.treker';
+  const AUTH_REDIRECT = AUTH_SCHEME + '://auth-callback';
+
+  async function applyAuthUrl(url) {
+    if (!url || !url.startsWith(AUTH_SCHEME + '://')) return false;
+    try { CapBrowser && await CapBrowser.close(); } catch {}
+    try {
+      const u = new URL(url);
+      // PKCE: ?code=...
+      const code = u.searchParams.get('code');
+      if (code && window.supa) {
+        const { error } = await supa.auth.exchangeCodeForSession(code);
+        if (error) console.warn('[mobile-auth] code exchange:', error.message);
+        return !error;
+      }
+      // implicit fallback: #access_token=...&refresh_token=...
+      const params = new URLSearchParams((u.hash || '').replace(/^#/, ''));
+      const at = params.get('access_token'), rt = params.get('refresh_token');
+      if (at && rt && window.supa) {
+        const { error } = await supa.auth.setSession({ access_token: at, refresh_token: rt });
+        if (error) console.warn('[mobile-auth] setSession:', error.message);
+        return !error;
+      }
+    } catch (e) { console.warn('[mobile-auth] applyAuthUrl:', e); }
+    return false;
+  }
+  if (CapApp) CapApp.addListener('appUrlOpen', ({ url }) => { applyAuthUrl(url); });
+
+  // підміна браузерного входу на нативний сценарій (оригінал лишається для веба)
+  const webSignIn = window.cloudSignIn;
+  window.cloudSignIn = async function () {
+    if (!navigator.onLine) return alert('Немає підключення до мережі. Для входу через Google потрібен інтернет.');
+    if (typeof _saveTimer !== 'undefined' && _saveTimer) _saveNow();
+    if (typeof localSaveFailed !== 'undefined' && localSaveFailed) return;
+    if (!window.supa && !(await loadSupaLib())) return alert('Не вдалося завантажити модуль входу. Перевір з\'єднання й повтори спробу.');
+    if (!window.supa && !cloudInit()) return alert('Не вдалося запустити модуль входу.');
+    try {
+      const { data, error } = await supa.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: AUTH_REDIRECT, skipBrowserRedirect: true }
+      });
+      if (error) { cloudReportError(error, 'не вдалось розпочати вхід'); return; }
+      if (data && data.url) {
+        if (CapBrowser) await CapBrowser.open({ url: data.url });
+        else location.href = data.url;   // запасний варіант (не має статись)
+      }
+    } catch (e) { cloudReportError(e, 'не вдалось розпочати вхід'); }
+  };
+
+  console.log('[mobile] capacitor glue ready');
+})();

@@ -1,0 +1,12 @@
+{
+  "appId": "ua.pp.treker",
+  "appName": "Трекер дня",
+  "webDir": "www",
+  "backgroundColor": "#161b12",
+  "android": {
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

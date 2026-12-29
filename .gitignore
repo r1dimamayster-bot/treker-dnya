@@ -5,3 +5,15 @@ _*.py
 _*.html
 _*.md
 _shots/
+
+# Android SDK та важкі артефакти — не для репо
+build-tools/
+platforms/
+licenses/
+.temp/
+materials/
+mobile/dist/
+mobile/node_modules/
+batch*.py
+patch_agents.py
+check-env.ps1
