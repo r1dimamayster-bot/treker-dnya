@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="styles.css?v=328">
+<link rel="stylesheet" href="styles.css?v=329">
 </head>
 <body>
 <script>
@@ -36,7 +36,7 @@ try {
 /* автолікування кешу: якщо сторінку віддано зі старого кешу SW — стираємо все й перезавантажуємо.
    VER тримаємо синхронним із ?v= та td-web-v */
 (async () => {
-  const VER = 328;
+  const VER = 329;
   window.VER = VER;
   try {
     const t = await fetch('sw.js?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
@@ -140,12 +140,12 @@ try {
   <div class="pv" id="pvBox"></div>
 </div>
 <input type="file" id="accImportFile" accept=".json,application/json" hidden>
-<script src="profile.js?v=328"></script>
-<script src="cloud.js?v=328"></script>
-<script src="quotes.js?v=328"></script>
-<script src="packs.js?v=328"></script>
-<script src="app.js?v=328"></script>
-<script src="game.js?v=328"></script>
+<script src="profile.js?v=329"></script>
+<script src="cloud.js?v=329"></script>
+<script src="quotes.js?v=329"></script>
+<script src="packs.js?v=329"></script>
+<script src="app.js?v=329"></script>
+<script src="game.js?v=329"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
 </body>
 </html>

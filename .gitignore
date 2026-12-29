@@ -17,3 +17,8 @@ mobile/node_modules/
 batch*.py
 patch_agents.py
 check-env.ps1
+test-seed.html
+test-seed-dark.html
+test-drive.html
+test-cache.html
+fix-*.py

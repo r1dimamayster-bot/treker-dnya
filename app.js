@@ -169,11 +169,11 @@ function syncBadge(state) {
    у порядку TABS. Ігнорує жести, що почались на інтерактивних/прокручуваних елементах. */
 (function () {
   let x0 = 0, y0 = 0, t0 = 0, ok = false;
-  const LOCK = 'input,textarea,select,button,a,dialog,.modal,.sheet,.chart-box,.rank-scroll,.dc-month,.task-table,[data-swipe-lock]';
+  const LOCK = 'input,textarea,select,dialog,.modal,.sheet,.rank-scroll,[data-swipe-lock]';
   document.addEventListener('touchstart', e => {
     if (!e.touches || e.touches.length !== 1) { ok = false; return; }
     if (e.target.closest(LOCK)) { ok = false; return; }
-    if (!e.target.closest('#view')) { ok = false; return; }   // лише контентна зона
+    if (e.target.closest('#mainNav,.bottom-nav,nav')) { ok = false; return; }  // не чіпаємо навпанель
     x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now(); ok = true;
   }, { passive: true });
   document.addEventListener('touchend', e => {
@@ -184,7 +184,8 @@ function syncBadge(state) {
     if (Date.now() - t0 > 600) return;                        // повільний рух — не свайп
     if (Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * 0.6) return;
     if (typeof S === 'undefined' || !S.ui) return;
-    const order = TABS.map(x => x[0]);
+    const prim = primaryTabs();
+    const order = [...prim, ...TABS.map(x => x[0]).filter(id => !prim.includes(id))];
     let i = order.indexOf(S.ui.tab);
     if (i === -1) return;
     i += dx < 0 ? 1 : -1;                                     // свайп уліво — наступний розділ
@@ -821,7 +822,6 @@ function vToday() {
         <div class="card-label">Продуктивність дня</div>
       <div class="progress-wrap">
         ${ringSVG(sc.pct)}
-        <div class="muted" style="text-align:center;font-size:11px;margin-top:-6px">база ${sc.maxPct}% · з бонусами до ${sc.potPct}%</div>
         <div class="stat-row">
           <div class="s-item"><div class="s-num">${sc.done} / ${sc.n}</div><div class="s-cap">завдань виконано</div></div>
           <div class="s-item"><div class="s-num">${sc.got} / ${sc.tot}</div><div class="s-cap">балів зібрано</div></div>
@@ -830,6 +830,7 @@ function vToday() {
           <div class="s-item"><div class="s-num">${estTot ? fmtDur(estTot) : '—'}</div><div class="s-cap">план дня, хв</div></div>
         </div>
       </div>
+      <div class="muted" style="text-align:center;font-size:11px;margin-top:2px">база ${sc.maxPct}% · з бонусами до ${sc.potPct}%</div>
     </div>
     </div>
     <div class="card card-tasks">
