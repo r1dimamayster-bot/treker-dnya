@@ -20,12 +20,12 @@
     const acc = document.getElementById('accBackdrop');
     if (acc && !acc.hidden) {
       // екран вибору акаунта: якщо жодного акаунта не обрано — закривати нікуди, мінімізуємо
-      if (window.ACC && ACC.current) { acc.hidden = true; return; }
+      if (typeof ACC !== 'undefined' && ACC.current) { acc.hidden = true; return; }
       CapApp?.minimizeApp();
       return;
     }
     // не на головній вкладці — повернутись на «Сьогодні»
-    if (window.S && S.ui && S.ui.tab && S.ui.tab !== 'today') {
+    if (typeof S !== 'undefined' && S.ui && S.ui.tab && S.ui.tab !== 'today') {
       S.ui.tab = 'today';
       S.ui.dayOffset = 0;
       if (typeof render === 'function') render();
@@ -40,6 +40,14 @@
   const AUTH_SCHEME = 'ua.pp.treker';
   const AUTH_REDIRECT = AUTH_SCHEME + '://auth-callback';
 
+  async function ensureSupa() {
+    if (typeof supa !== 'undefined' && supa) return true;
+    try {
+      if (typeof loadSupaLib === 'function') await loadSupaLib();
+      if (typeof cloudInit === 'function') cloudInit();
+    } catch (e) {}
+    return typeof supa !== 'undefined' && !!supa;
+  }
   async function applyAuthUrl(url) {
     if (!url || !url.startsWith(AUTH_SCHEME + '://')) return false;
     try { CapBrowser && await CapBrowser.close(); } catch {}
@@ -47,7 +55,8 @@
       const u = new URL(url);
       // PKCE: ?code=...
       const code = u.searchParams.get('code');
-      if (code && window.supa) {
+      if (code) {
+        if (!(await ensureSupa())) return false;
         const { error } = await supa.auth.exchangeCodeForSession(code);
         if (error) console.warn('[mobile-auth] code exchange:', error.message);
         return !error;
@@ -55,7 +64,8 @@
       // implicit fallback: #access_token=...&refresh_token=...
       const params = new URLSearchParams((u.hash || '').replace(/^#/, ''));
       const at = params.get('access_token'), rt = params.get('refresh_token');
-      if (at && rt && window.supa) {
+      if (at && rt) {
+        if (!(await ensureSupa())) return false;
         const { error } = await supa.auth.setSession({ access_token: at, refresh_token: rt });
         if (error) console.warn('[mobile-auth] setSession:', error.message);
         return !error;
@@ -71,8 +81,7 @@
     if (!navigator.onLine) return alert('Немає підключення до мережі. Для входу через Google потрібен інтернет.');
     if (typeof _saveTimer !== 'undefined' && _saveTimer) _saveNow();
     if (typeof localSaveFailed !== 'undefined' && localSaveFailed) return;
-    if (!window.supa && !(await loadSupaLib())) return alert('Не вдалося завантажити модуль входу. Перевір з\'єднання й повтори спробу.');
-    if (!window.supa && !cloudInit()) return alert('Не вдалося запустити модуль входу.');
+    if (!(await ensureSupa())) return alert('Не вдалося запустити модуль входу. Перевір з\'єднання й повтори спробу.');
     try {
       const { data, error } = await supa.auth.signInWithOAuth({
         provider: 'google',
