@@ -58,3 +58,9 @@ GitHub Pages сам редіректить r1dimamayster-bot.github.io/treker-dn
 - objectURL/img у WebView працюють, але великі PNG-шум декодуються секундами на емуляторі — не баг.
 - CSP: connect-src має включати https://treker.pp.ua — інакше перевірка оновлень падає у нативній апці (WebView origin = https://localhost).
 - Chrome/Edge headless на цій машині повертають порожній dump-dom (env-проблема) — не використовувати для тестів, тестувати на емуляторі.
+
+## v331 уроки
+- Python-патч: print("ok") НЕ означає що записано — якщо скрипт падає далі (SystemExit/assert), wr() не виконується і зміни втрачені мовчки. Перевіряти grep'ом після кожного патча.
+- sync-web.mjs має ЯВНИЙ список файлів — новий js-модуль треба додавати туди, інакше в APK його нема.
+- input[type=time] у Chromium: текст значення центрується/їде вправо — лікується .t-in::-webkit-date-and-time-value{text-align:left}.
+- Емулятор після install -r вантажить апку 8-15с (splash) — робити sleep 8-10 перед shot.
