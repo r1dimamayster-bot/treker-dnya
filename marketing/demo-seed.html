@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>demo seed</title></head><body>
+<script>
+// Багатий демо-акаунт для маркетингових скриншотів. ?t=stats → редирект на app.html#stats
+(function () {
+  const fmt = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const today = new Date();
+  const ago = n => fmt(new Date(today.getTime() - n * 864e5));
+  const start = ago(60);
+  const mk = (id, name, cat, w, diff, prio) => ({ id, name, cat, w, days: [0,1,2,3,4,5,6], mdays: null, date: null, metric: null, from: start, prio: prio || 3, diff0: diff, time: null, est: null });
+  const tasks = [
+    mk('t1', 'Ранкова пробіжка 3 км', 'sport', 3, 7, 4),
+    mk('t2', 'Віджимання 30 разів', 'sport', 2, 6, 3),
+    mk('t3', 'Читати 20 хвилин', 'faith', 2, 4, 3),
+    mk('t4', 'Англійська — 15 слів', 'work', 2, 6, 4),
+    mk('t5', 'Медитація 10 хвилин', 'health', 1, 3, 2),
+    mk('t6', 'Прибирання кімнати', 'home', 2, 4, 2),
+    mk('t7', 'Без цукру весь день', 'health', 3, 8, 4),
+    mk('t8', 'Планування завтрашнього дня', 'work', 1, 3, 3)
+  ];
+  // 60 днів історії: реалістичний патерн — 85% виконання, оцінки 7-10, останні 18 днів — ідеальна серія
+  const log = {};
+  let rnd = 42;
+  const rand = () => { rnd = (rnd * 1103515245 + 12345) % 2147483648; return rnd / 2147483648; };
+  for (let n = 60; n >= 1; n--) {
+    const ds = ago(n);
+    const dayLog = {};
+    for (const t of tasks) {
+      const streak = n <= 18;      // останні 18 днів — серія
+      const p = streak ? 0.97 : 0.78;
+      if (rand() < p) {
+        dayLog[t.id] = { done: true, rating: 7 + Math.floor(rand() * 4), diff: t.diff0, ts: Date.now() - n * 864e5 - 36e5 };
+      } else if (rand() < 0.4) {
+        dayLog[t.id] = { done: false, skipped: true, ts: Date.now() - n * 864e5 };
+      }
+    }
+    log[ds] = dayLog;
+  }
+  // сьогодні — частина виконана (щоб «Сьогодні» виглядало живим)
+  const ds = fmt(today);
+  log[ds] = {
+    t1: { done: true, rating: 10, diff: 7, ts: Date.now() - 5 * 36e5 },
+    t2: { done: true, rating: 9, diff: 6, ts: Date.now() - 4 * 36e5 },
+    t3: { done: true, rating: 8, diff: 4, ts: Date.now() - 2 * 36e5 },
+    t5: { done: true, rating: 10, diff: 3, ts: Date.now() - 36e5 }
+  };
+  const data = {
+    tasks, log, temp: [],
+    notes: [
+      { id: 'n1', title: 'Ідеї для книжки', text: 'Записувати сюди все, що спадає на думку під час ранкових пробіжок...', ts: Date.now() - 5 * 864e5 },
+      { id: 'n2', title: 'Список покупок', text: 'Крупи, овочі, протеїнові батончики, нові кросівки', ts: Date.now() - 2 * 864e5 }
+    ],
+    dreams: [
+      { id: 'd1', title: 'Пробігти марафон', kind: 'goal', price: null, saved: null, done: false, ts: Date.now() - 50 * 864e5, deadline: null, diff: 9, taskId: 't1' },
+      { id: 'd2', title: 'Нові кросівки Nike', kind: 'buy', price: 4500, saved: 2800, done: false, ts: Date.now() - 30 * 864e5, deadline: null, diff: 4, taskId: null },
+      { id: 'd3', title: 'Вивчити англійську до B2', kind: 'goal', price: null, saved: null, done: false, ts: Date.now() - 55 * 864e5, deadline: null, diff: 8, taskId: 't4' }
+    ],
+    game: { started: start, onboard: 1, tourDone: 1, theme: 'light', qdayDay: ds, lastLevel: 99, maxLevel: 99, yearReported: new Date().getFullYear() },
+    appTime: 0, timer: null
+  };
+  const ACC = {
+    current: 'demo',
+    accounts: { demo: { profile: { name: 'Олег', bday: '', photo: null, pw: '' }, data } }
+  };
+  localStorage.setItem('habitTracker.v1', JSON.stringify(ACC));
+  const tab = new URLSearchParams(location.search).get('t') || 'today';
+  location.replace('../app.html#' + tab);
+})();
+</script>
+</body></html>
