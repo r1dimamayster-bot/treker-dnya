@@ -696,7 +696,8 @@ function renderSections() {
   const nav = document.getElementById('mainNav');
   const ids = mobileNav.matches ? primaryTabs() : TABS.slice(0,4).map(t => t[0]);
   const tabs = [...ids.map(id => TABS.find(([k]) => k === id)), ...TABS.filter(([k]) => !ids.includes(k))];
-  const secondary = !ids.includes(S.ui.tab);
+  /* «Ще» світиться лише коли активної вкладки справді немає на панелі — на десктопі видно всі */
+  const secondary = mobileNav.matches && !ids.includes(S.ui.tab);
   const buttons = tabs.map(([id, label, path], i) => {
     const active = S.ui.tab === id;
     const news = id === 'hero' && Object.keys(S.game.achNew || {}).length;
@@ -709,7 +710,9 @@ function renderSections() {
   if (nav._h === html) return;
   const focused = nav.contains(document.activeElement);
   nav.innerHTML = nav._h = html;
-  document.getElementById('moreTabs').innerHTML = buttons.slice(4).join('');
+  /* дублювати вкладки в «Ще» треба лише на мобільному, де вони не влазять на панель;
+     на десктопі/планшеті всі видно — меню лишає тільки профіль, тему, синхронізацію тощо */
+  document.getElementById('moreTabs').innerHTML = mobileNav.matches ? buttons.slice(4).join('') : '';
   if (focused) nav.querySelector('.active:not(.secondary), .active.secondary')?.focus({preventScroll:true});
 }
 
@@ -2161,6 +2164,7 @@ function vCal() {
     <div class="cal-grid">${tiles}</div>
     ${fc ? `<div class="muted fc-line" title="прогноз = якщо темп збережеться: майбутні дні місяця рахуються за темпом останніх 7 днів">📈 ${MONTHS_N[cm]}: прогноз ~<b>${fc.proj}%</b> від усіх днів місяця · вже назбирано ${fc.share}% · темп 7 днів ${fc.pace}%${fc.left ? ` · попереду ще ${fc.left} завдань` : ''}</div>` : ''}
   </section>
+  <div class="wide-cols">
   <section class="card" style="margin-bottom:14px">
     <div class="card-head"><h3>Теплова мапа</h3>
       <div class="chip-row cal-seg">${[['year', 'Рік'], ['month', 'Місяць']]
@@ -2177,7 +2181,8 @@ function vCal() {
   <section class="card">
     <div class="card-head"><h3>Продуктивність по місяцях</h3><span class="muted">усі роки з даними</span></div>
     <div class="chart-box">${yearChartSVG()}</div>
-  </section>`;
+  </section>
+  </div>`;
 }
 
 /* ================= відпустка / хвороба: календар з клік-вибором днів ================= */

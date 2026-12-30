@@ -2995,3 +2995,11 @@ body.dark #syncBadge.more-row{background:#262c32;border-color:#3a4147}
 .gd-rank-row{cursor:pointer}
 .gd-rank-row:hover td{background:#f2f6e6}
 body.dark .gd-rank-row:hover td{background:#2e3626}
+
+/* ---------- широкі екрани (v334): двоколонкові блоки + більша теплова мапа ---------- */
+@media(min-width:1121px){
+  .wide-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start;margin-bottom:14px}
+  .wide-cols>.card{margin-bottom:0 !important}
+  .wide-cols .hm-month{max-width:460px}
+  .dc-month,.dc-dow-row{max-width:880px}
+}
