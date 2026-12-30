@@ -660,7 +660,7 @@ body.dark .acc-sec{border-top-color:#31383f}
 .f2{display:flex;gap:24px;align-items:flex-start}
 .f2-l{flex:1 1 auto;min-width:0}
 .f2-r{flex:0 0 340px;border-left:1px solid var(--line);padding-left:22px}
-.f-2col{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.f-2col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px}
 .f-sec{font:700 11.5px inherit;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:2px 0 10px}
 .f-sec:not(:first-child){margin-top:20px;padding-top:14px;border-top:1px solid #eef0e8}
 .f-hint{font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.4}
@@ -1224,6 +1224,8 @@ body:has(#modalBackdrop:not([hidden])) #gToasts{visibility:hidden}
 .tlc-dot{position:absolute;top:3px;width:8px;height:8px;border-radius:99px;
   background:var(--dark);transform:translateX(-50%);box-shadow:0 0 0 1.5px var(--lime)}
 .tlc-bar{position:absolute;top:4px;height:6px;border-radius:99px;background:#a9c83a;opacity:.75}
+.t-in{text-align:left;min-width:0}
+.t-in::-webkit-date-and-time-value{text-align:left}
 .t-in{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;
   font:600 13px inherit;background:#fff}
 .p-chip{border-radius:6px;padding:0 4px;font-weight:800;background:#eee}
@@ -1413,6 +1415,8 @@ tr.row-overdue:hover td{background:#e6dbf8}
 
 /* ---------- квест дня ---------- */
 tr.row-quest td{background:#fdf4d7}
+tr.row-quest td:first-child{border-radius:12px 0 0 12px}
+tr.row-quest td:last-child{border-radius:0 12px 12px 0}
 tr.row-quest:hover td{background:#faefc5}
 .q-chip{font-style:normal;font-size:9.5px;font-weight:800;color:#7a4a12;
   background:#f6dd9e;border-radius:6px;padding:1px 6px;margin-left:6px;white-space:nowrap;vertical-align:1px}
@@ -2964,3 +2968,10 @@ body.dark #syncBadge.more-row{background:#262c32;border-color:#3a4147}
 .crop-zoom{display:flex;align-items:center;gap:10px;margin:12px 4px 8px}
 .crop-zoom input{flex:1}
 .crop-zoom b{font-size:16px;color:var(--muted)}
+
+/* ---------- сніг (v331) ---------- */
+#snowCv{position:fixed;inset:0;z-index:9999;pointer-events:none}
+/* клікабельні рядки звань у довіднику */
+.gd-rank-row{cursor:pointer}
+.gd-rank-row:hover td{background:#f2f6e6}
+body.dark .gd-rank-row:hover td{background:#2e3626}
