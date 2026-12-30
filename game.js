@@ -112,6 +112,7 @@ function _monthScoreCalc(y, m) {
   for (let d = new Date(y, m, 1); d < d1; d = addDays(d, 1)) {
     const ds = fmtD(d);
     if (ds > ds0) break;
+    if (ds < gameStart()) continue;   // дні до початку гри — не існували для гравця: без штрафу
     if (pausedDay(ds)) {
       /* пауза не «нуль» і не пропуск: день зараховується мінімум на 50%,
          виконані завдання — за фактом (вище 50% — рахується реальний результат) */
@@ -374,7 +375,13 @@ function _computeGameCalc(until) {
           if (m.conv?.type === 'coef' && m.conv.result === 'грн') g.fuelGrn += e.value * (m.conv.k || 1);
         }
       }
-      if ((e.rating || 0) >= 7) g.rateBonus += Math.ceil(t.w / 2);
+      if ((e.rating || 0) >= 7) {   // бонус якості: висока оцінка → додатковий XP у той самий атрибут
+        const qxp = Math.max(1, Math.round(Math.ceil(t.w / 2) * ((e.rating || 10) / 10)));
+        g.xp[a] = (g.xp[a] || 0) + qxp;
+        g.catXp[t.cat] = (g.catXp[t.cat] || 0) + qxp;
+        g.xpDays[ds] = (g.xpDays[ds] || 0) + qxp;
+        g.rateBonus += qxp;
+      }
     }
     if (allDone) g.perfectDates.push(ds);
     if (didAny) g.daysDone++;

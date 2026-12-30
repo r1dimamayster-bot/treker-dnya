@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<style>
+@page { size: A4; margin: 0; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: "Segoe UI", system-ui, sans-serif; color: #232b1c; }
+.page { width: 210mm; height: 296mm; padding: 18mm 16mm 14mm; page-break-after: always; position: relative; overflow: hidden; background: #fdfefa; }
+.page:last-child { page-break-after: avoid; }
+h1 { font-size: 30pt; font-weight: 900; letter-spacing: -0.5pt; line-height: 1.1; }
+h2 { font-size: 16pt; font-weight: 900; margin: 0 0 4mm; color: #1c2413; }
+h2 .n { display: inline-block; background: linear-gradient(135deg,#c8e34e,#9ec32e); color: #1c2413; border-radius: 8px; padding: 1mm 3mm; margin-right: 2.5mm; font-size: 12pt; }
+h3 { font-size: 11.5pt; font-weight: 800; margin: 5mm 0 2mm; color: #4a5a1e; }
+p { font-size: 10pt; line-height: 1.55; color: #3a4430; margin-bottom: 2.5mm; }
+.small { font-size: 8.5pt; color: #6a7458; }
+.cover-sub { font-size: 12pt; color: #5a6a42; margin-top: 4mm; line-height: 1.5; }
+.lime { color: #7a9a1e; font-weight: 800; }
+.badge { display: inline-block; background: #eef5d8; border: 1px solid #c8e34e; color: #4a5a1e; border-radius: 20px; padding: 0.5mm 3mm; font-size: 8.5pt; font-weight: 700; }
+table { width: 100%; border-collapse: collapse; margin: 2mm 0 3mm; }
+th { background: #232c1c; color: #d5f24e; font-size: 8.5pt; padding: 2mm 2.5mm; text-align: left; font-weight: 700; }
+td { font-size: 9pt; padding: 1.8mm 2.5mm; border-bottom: 0.4pt solid #dde5c8; color: #333d28; vertical-align: top; }
+tr:nth-child(even) td { background: #f6f9ec; }
+.card { background: #fff; border: 1px solid #e2e7d5; border-radius: 10px; padding: 4mm 5mm; margin-bottom: 3mm; box-shadow: 0 2px 10px rgba(42,51,36,.06); }
+.card-dark { background: linear-gradient(160deg,#232c1c,#161c11); color: #eef3e6; border: none; }
+.card-dark p, .card-dark td { color: #c6cfba; }
+.card-dark b { color: #d5f24e; }
+.rule { font-size: 10.5pt; font-weight: 800; color: #1c2413; background: #eef5d8; border-left: 4px solid #a8c530; border-radius: 6px; padding: 2.5mm 4mm; margin: 3mm 0; }
+.warn { background: #fdf3e8; border-left-color: #e8a23a; }
+.good { background: #edf7e8; border-left-color: #5d8a1e; }
+.pager { position: absolute; bottom: 8mm; left: 16mm; right: 16mm; display: flex; justify-content: space-between; font-size: 8pt; color: #9aa58a; }
+.big-num { font-size: 42pt; font-weight: 900; color: #a8c530; line-height: 1; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3mm; }
+.path { border-radius: 10px; padding: 3.5mm 4mm; color: #fff; margin-bottom: 2.5mm; }
+.path b { font-size: 10.5pt; display: block; margin-bottom: 1mm; }
+.path span { font-size: 8.5pt; opacity: .92; line-height: 1.45; display: block; }
+.p1 { background: linear-gradient(135deg,#8a9678,#6a7458); }
+.p2 { background: linear-gradient(135deg,#a8c530,#7a9a1e); }
+.p3 { background: linear-gradient(135deg,#d5a41e,#b8860b); }
+.p4 { background: linear-gradient(135deg,#e04f2c,#b03a1e); }
+.tldr { background: linear-gradient(160deg,#232c1c,#161c11); border-radius: 12px; color: #eef3e6; padding: 5mm 6mm; margin: 5mm 0; }
+.tldr b { color: #d5f24e; }
+.tldr p { color: #c6cfba; font-size: 10.5pt; margin: 0; }
+ul { margin: 1mm 0 2.5mm 5mm; }
+li { font-size: 9.5pt; line-height: 1.5; color: #3a4430; margin-bottom: 1.2mm; }
+.combo { display: flex; align-items: center; gap: 2.5mm; background: #f6f9ec; border: 1px solid #e2e7d5; border-radius: 8px; padding: 2mm 3mm; margin-bottom: 2mm; }
+.combo .em { font-size: 14pt; }
+.combo b { font-size: 9.5pt; display: block; }
+.combo span { font-size: 8.5pt; color: #6a7458; }
+.rankrow { display: flex; flex-wrap: wrap; gap: 1.5mm; margin: 2mm 0; }
+.rchip { border-radius: 6px; padding: 1mm 2mm; font-size: 7.8pt; font-weight: 700; color: #fff; }
+</style>
+</head>
+<body>
+
+<!-- ============ СТОРІНКА 1: ОБКЛАДИНКА + TLDR ============ -->
+<div class="page">
+  <div style="margin-top:25mm">
+    <div class="badge">Трекер дня · посібник гравця</div>
+    <h1 style="margin-top:6mm">Як рости<br>в <span style="color:#7a9a1e">званнях</span></h1>
+    <div class="cover-sub">Від Рекрута до Нескореного Світла —<br>повна система, пояснена на пальцях.<br>Без занижень, без сюрпризів, з прикладами.</div>
+  </div>
+
+  <div class="tldr" style="margin-top:14mm">
+    <p><b>Коротко — вся система в трьох поверхах:</b></p>
+    <p style="margin-top:2.5mm">1&ensp;·&ensp;<b>День.</b> Виконуєш завдання → день набирає відсотки. 80%+ — день зараховано, серія горить.</p>
+    <p style="margin-top:1.5mm">2&ensp;·&ensp;<b>Місяць.</b> Дні складаються в підсумок місяця. 50%+ — місяць зараховано в службу.</p>
+    <p style="margin-top:1.5mm">3&ensp;·&ensp;<b>Звання.</b> Кожен зарахований місяць — крок угору. Сильні місяці дають перепригування.</p>
+  </div>
+
+  <div class="grid3" style="margin-top:8mm">
+    <div class="card" style="text-align:center"><div class="big-num">57</div><div class="small">звань від Рекрута<br>до Нескореного Світла</div></div>
+    <div class="card" style="text-align:center"><div class="big-num">50%</div><div class="small">мінімум місяця,<br>щоб піти вгору</div></div>
+    <div class="card" style="text-align:center"><div class="big-num">0</div><div class="small">знижень — звання<br>не падає ніколи*</div></div>
+  </div>
+  <p class="small" style="margin-top:3mm">* упродовж року — деталі й чесні правила нового року на сторінці 4.</p>
+
+  <div class="pager"><span>Трекер дня · treker.pp.ua</span><span>1 / 4</span></div>
+</div>
+
+<!-- ============ СТОРІНКА 2: ДЕНЬ + МІСЯЦЬ ============ -->
+<div class="page">
+  <h2><span class="n">1</span>День — цеглина, з якої все будується</h2>
+  <p>Кожного дня програма рахує <b>відсоток дня</b>. Він складається з виконаних завдань: кожне має вагу (легке/важке) і пріоритет — важкі й важливі дають більше. На результат впливає й твоя чесна оцінка виконання від 1 до 10.</p>
+  <div class="rule">День на 80%+ — зарахований: серія 🔥 росте, день зеленіє на мапі.</div>
+  <p>Відсоток може перевалити за 100% — це не помилка, а твоя надприбутковість. Ось що розгоняє день понад норму:</p>
+  <div class="combo"><span class="em">⚔️</span><div><b>Квест дня — ×2 бали</b><span>тричі на тиждень випадкове завдання дня рахується вдвічі важчим — воно підсвічене</span></div></div>
+  <div class="combo"><span class="em">🔟</span><div><b>Комбо десяток</b><span>серія високих оцінок у дні додає бонуси — чим більше якісних виконань, тим жирніше</span></div></div>
+  <div class="combo"><span class="em">✅</span><div><b>Багато завдань</b><span>кільце може переповнитись: 145% за день — реальність, а не фантастика</span></div></div>
+
+  <h2 style="margin-top:6mm"><span class="n">2</span>Місяць — підсумок, що вирішує все</h2>
+  <p>Наприкінці місяця дні складаються в <b>відсоток місяця</b> — середнє зважене всіх днів. Важливі нюанси, які треба знати:</p>
+  <ul>
+    <li><b>День з 1–2 завданнями важить менше</b>, ніж повноцінний день на 5+ завдань — система заохочує повні дні, а не «одне завдання для галочки».</li>
+    <li><b>Дні без завдань трохи розбавляють місяць</b> — м'яко, але помітно. Тож краще мати хоч щось заплановане щодня.</li>
+    <li><b>Досягнення додають до місяця десяті частки відсотка</b> — пожиттєво. Кожен трофей — маленький плюс до кожного місяця.</li>
+    <li><b>Пауза</b> (відпустка/хвороба): день не зникне, але й не провалиться — зараховується мінімум на 50%.</li>
+    <li><b>Бонус 100%</b> (7 шт/міс) і <b>день народження</b> (×1.5) — закривають день навіть якщо він не вдався.</li>
+    <li><b>Дні до твоєї реєстрації не рахуються взагалі</b> — прийшов 20-го числа, місяць рахується з 20-го.</li>
+  </ul>
+  <div class="rule good">Місяць на 50%+ — зарахований у службу. Це крок до звання.</div>
+  <p class="small">Точний відсоток місяця завжди видно вгорі програми — смуга прогресу біля звання, а також у розділі «Статистика».</p>
+
+  <div class="pager"><span>Трекер дня · treker.pp.ua</span><span>2 / 4</span></div>
+</div>
+
+<!-- ============ СТОРІНКА 3: ЗВАННЯ ============ -->
+<div class="page">
+  <h2><span class="n">3</span>Місяці перетворюються на звання</h2>
+  <p>Кожен місяць приносить <b>місяць-еквіваленти</b> — умовні «кроки служби». Скільки кроків дає місяць — залежить від його сили:</p>
+  <table>
+    <tr><th>Підсумок місяця</th><th>Кроків</th><th>Що це значить</th></tr>
+    <tr><td>менше 50%</td><td><b>0</b></td><td>місяць не зараховано — служба стоїть, але нічого не втрачається</td></tr>
+    <tr><td>50–89%</td><td><b>+1</b></td><td>норматив виконано — стандартний крок угору</td></tr>
+    <tr><td>90–129%</td><td><b>+1.5</b></td><td>сильний місяць — півтори кроки</td></tr>
+    <tr><td>130–149%</td><td><b>+2</b></td><td>дуже сильний — подвійний крок</td></tr>
+    <tr><td>150%+</td><td><b>+3</b></td><td>перепригування! максимум за один місяць</td></tr>
+  </table>
+
+  <h3>Комбо за стабільність — складні відсотки дисципліни</h3>
+  <table>
+    <tr><th>Серія сильних місяців</th><th>Нагорода</th></tr>
+    <tr><td>105%+ два місяці поспіль</td><td><b>+1 крок</b> екстра</td></tr>
+    <tr><td>90%+ три місяці поспіль</td><td><b>+1 крок</b> екстра</td></tr>
+    <tr><td>80%+ п'ять місяців поспіль</td><td><b>+1 крок</b> екстра</td></tr>
+  </table>
+  <p class="small">Комбо працюють разом: місяці 105%+ рахуються і в серію 90%+, і в серію 80%+ одночасно — стабільність множиться.</p>
+
+  <h3>Сходи: скільки кроків до кожного звання</h3>
+  <table>
+    <tr><th>Кроків</th><th>Звання</th><th>Кроків</th><th>Звання</th></tr>
+    <tr><td>0</td><td>🪖 Рекрут — стартова точка</td><td>14</td><td>⭐ Капітан</td></tr>
+    <tr><td>1</td><td>🎖 Солдат — перший зарахований місяць!</td><td>15–17</td><td>Майор → Полковник</td></tr>
+    <tr><td>2–3</td><td>Старший солдат → Молодший сержант</td><td>18–20</td><td>Бригадний генерал → Генерал-лейтенант</td></tr>
+    <tr><td>4</td><td>🎗 Сержант</td><td>21</td><td>👑 <b>Генерал</b> — вершина армійської кар'єри</td></tr>
+    <tr><td>5–10</td><td>сержантські звання аж до Головного майстер-сержанта</td><td>22–28</td><td>⚔️ Генеральна старшина → <b>Гетьман</b></td></tr>
+    <tr><td>11–13</td><td>офіцери: Молодший лейтенант → Старший лейтенант</td><td>29–56</td><td>🔱 легенди: Король, Царь, Імператор… аж до ✨ Нескореного Світла</td></tr>
+  </table>
+  <div class="rule">Звання = просто число зібраних кроків. 14 кроків — Капітан. 21 — Генерал. Без винятків і прихованих умов.</div>
+
+  <div class="pager"><span>Трекер дня · treker.pp.ua</span><span>3 / 4</span></div>
+</div>
+
+<!-- ============ СТОРІНКА 4: ШЛЯХИ + ГАРАНТІЇ ============ -->
+<div class="page">
+  <h2><span class="n">4</span>Чотири шляхи нагору — обери свій темп</h2>
+  <div class="path p1"><b>🐢 Спокійний — стабільні 50–80% щомісяця</b><span>+1 крок/міс. Солдат за 1–2 міс · Сержант за 4–5 · Лейтенант приблизно за рік · Генерал за ~2 роки (комбо 80%×5 трохи прискорює). Дисципліна без насилля — повільно, але невблаганно.</span></div>
+  <div class="path p2"><b>🚶 Хороший — стабільні 90–105%</b><span>+1.5 кроки/міс, комбо 90%×3 додає ще +1 кожен третій місяць. Ефективно ~1.8/міс: Сержант за 2–3 міс · Капітан за ~8 міс · Генерал приблизно за рік.</span></div>
+  <div class="path p3"><b>🏃 Швидкий — стабільні 105–130%</b><span>Понад норму кожен місяць: комбо 105%×2 спрацьовує кожен другий місяць — ефективно ~2 кроки/міс. Капітан за 7 міс · Генерал за 10–11 міс.</span></div>
+  <div class="path p4"><b>🚀 Максимум — 150%+ щомісяця</b><span>Перепригування +3/міс + всі комбо разом ≈ 3.5–4 кроки/міс. Генерал за ~6 міс · Гетьман за ~8 · Нескорене Світло за півтора року. Це режим «життя як спецоперація» — не вимагай його від себе.</span></div>
+
+  <h2 style="margin-top:5mm"><span class="n">5</span>Гарантії: чому системі можна вірити</h2>
+  <div class="rule good">🛡 <b>Звання ніколи не знижується впродовж року.</b> Отримав Генерала — він твій до 31 грудня, навіть якщо потім провальний місяць. Програма запам'ятовує найвище досягнуте і ніколи не показує нижче.</div>
+  <div class="rule warn">🗓 <b>1 січня — чесний новий сезон.</b> Лічильник обнуляється і ти знову Рекрут — але це не втрата: минулий рік назавжди записаний у Залі поваги як «бойова картка» з твоїм званням року. Це сезонний спорт, а не втрата прогресу.</div>
+  <ul>
+    <li><b>Провальний місяць (менше 50%) нічого не віднімає</b> — служба просто стоїть на місці, серія кроків не згорає.</li>
+    <li><b>Незакритий місяць рахується частково</b> — прогрес видно в живу, смуга біля звання показує, скільки відсотків лишилось до наступного.</li>
+    <li><b>Сценарій «Генерал у червні, Майор у липні» неможливий</b> — математично: закриті місяці не переписуються, а захист не дає показувати нижче досягнутого.</li>
+  </ul>
+
+  <h3>Прискорювачі — використовуй все</h3>
+  <ul>
+    <li>⚔️ <b>Квести ×2</b> — не пропускай підсвічене завдання дня, це найпростіші бали.</li>
+    <li>💯 <b>Бонуси 100%</b> — 7 щомісяця, рятують провальні дні для рангу.</li>
+    <li>🎂 <b>День народження</b> — вкажи в профілі: день рахується як 150% безкоштовно.</li>
+    <li>🔥 <b>Серія і щити</b> — 7 днів серії = щит, що прощає один провалений день.</li>
+    <li>🏆 <b>Досягнення</b> — кожне додає крихітний, але вічний плюс до відсотка місяця.</li>
+    <li>⭐ <b>Якість виконання</b> — високі оцінки дають і більший відсоток дня, і додатковий XP атрибутам.</li>
+  </ul>
+  <p class="small" style="margin-top:3mm">Версія гіда: грудень 2025 · відповідає логіці програми v336. Якщо правила колись зміняться — гід оновимо.</p>
+
+  <div class="pager"><span>Трекер дня · treker.pp.ua</span><span>4 / 4</span></div>
+</div>
+
+</body>
+</html>
