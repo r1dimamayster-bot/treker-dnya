@@ -51,3 +51,13 @@ if (existsSync(stylesPath)) {
     } else console.log('patch-android: !! не знайдено стилів NoActionBar — статус-бар не пропатчено');
   }
 }
+
+/* ---- 3. точні сповіщення (без цього Android може затримувати нагадування) ---- */
+xml = readFileSync(manifestPath, 'utf8');
+if (xml.includes('SCHEDULE_EXACT_ALARM')) {
+  console.log('patch-android: SCHEDULE_EXACT_ALARM уже є');
+} else {
+  xml = xml.replace('<uses-permission', '<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n    <uses-permission');
+  writeFileSync(manifestPath, xml);
+  console.log('patch-android: SCHEDULE_EXACT_ALARM додано');
+}
