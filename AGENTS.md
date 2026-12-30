@@ -51,3 +51,10 @@ GitHub Pages сам редіректить r1dimamayster-bot.github.io/treker-dn
 
 ## Свайп-навігація
 Порядок = візуальний порядок навпанелі: primaryTabs() + решта TABS. LOCK лише для input/textarea/select/dialog/.modal/.sheet/.rank-scroll — НЕ додавати великі контейнери (календар, кнопки), інакше свайп мертвий на більшості екрана.
+
+## Аватарки/фото (v330)
+- Всі фото від input[type=file] стискаються: аватарки через openAvatarCropper (256px jpeg), мрії/нотатки через imgCompressFile. НІКОЛИ не зберігати r.result сирий у сховище — квота localStorage.
+- Кроппер: прев'ю має використовувати ОКРЕМИЙ objectURL (той що з imgFromFile — відкликаний одразу після decode).
+- objectURL/img у WebView працюють, але великі PNG-шум декодуються секундами на емуляторі — не баг.
+- CSP: connect-src має включати https://treker.pp.ua — інакше перевірка оновлень падає у нативній апці (WebView origin = https://localhost).
+- Chrome/Edge headless на цій машині повертають порожній dump-dom (env-проблема) — не використовувати для тестів, тестувати на емуляторі.
