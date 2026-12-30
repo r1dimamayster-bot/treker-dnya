@@ -64,3 +64,14 @@ GitHub Pages сам редіректить r1dimamayster-bot.github.io/treker-dn
 - sync-web.mjs має ЯВНИЙ список файлів — новий js-модуль треба додавати туди, інакше в APK його нема.
 - input[type=time] у Chromium: текст значення центрується/їде вправо — лікується .t-in::-webkit-date-and-time-value{text-align:left}.
 - Емулятор після install -r вантажить апку 8-15с (splash) — робити sleep 8-10 перед shot.
+
+
+## Headless-перевірка десктопу (v333)
+- Chrome потребує --headless=new (старий --headless прибрано), інакше тихо нічого не робить.
+- Профілі tests/dt-profN — одноразові: старий профіль кешує css. Сід: спочатку dump-dom test-seed.html, потім screenshot app.html (ДВА окремі виклики powershell, не в одному -Command).
+- tests/crop.ps1 — кроп скриншотів через System.Drawing (pip/PIL у WSL немає).
+- test-probe.html — iframe-зонд: читає getComputedStyle і пише в <pre id=out>, читаємо через dump-dom.
+
+## Каскад CSS — пастки !important (v333 інцидент)
+Блок «компактна Продуктивність дня» (~рядок 2899) має flex-direction:row !important — ПІЗНІШЕ правило з однаковою специфічністю перемагає. Не боротися !important-ами нарощуючи, а розділяти за медіа: десктоп ≥1121px — вертикально (вузька колонка 230px), мобільний — компактний рядок.
+#mainNav: на десктопі grid 10 колонок і «Ще» ВИДНО завжди (у ньому профіль/тема/синх/відгук — не лише вкладки). Правило #mainNav .more{display:none} було залишком старого дизайну.
