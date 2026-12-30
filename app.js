@@ -4506,6 +4506,7 @@ document.addEventListener('click', async e => {
   }
   else if (a === 'rank-chart') openRankChart();
   else if (a === 'timeline') openTimeline();
+  else if (a === 'rank-how') { if (typeof openRankHow === 'function') openRankHow(+el.dataset.r); }
   else if (a === 'acc-switch') openAccEdit();
   else if (a === 'app-update') {
     if (_saveTimer) _saveNow();

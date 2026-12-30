@@ -32,12 +32,12 @@
   const intensity = () => 1 + Math.min(9, (Date.now() - t0) / 60000 / 6);
 
   function spawn() {
-    if (flakes.length > Math.min(260, 70 * intensity())) return;
+    if (flakes.length > Math.min(240, 18 * intensity())) return;
     flakes.push({
       x: Math.random() * W,
       y: -8,
       r: 1 + Math.random() * 2.2,          // радіус сніжинки
-      v: .4 + Math.random() * .9,          // швидкість падіння
+      v: .8 + Math.random() * 1.3,          // швидкість падіння
       ph: Math.random() * Math.PI * 2,     // фаза гойдання
       sw: .3 + Math.random() * .6          // амплітуда гойдання
     });
@@ -62,7 +62,7 @@
     const dt = Math.min(50, now - last); last = now;
     acc += dt;
     /* частота появи сніжинок масштабується інтенсивністю */
-    const need = intensity() * dt / 90;
+    const need = intensity() * dt / 200;
     for (let i = 0; i < need; i++) spawn();
     if (Math.random() < need % 1) spawn();
 
