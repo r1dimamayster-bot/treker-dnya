@@ -22,3 +22,5 @@ test-seed-dark.html
 test-drive.html
 test-cache.html
 fix-*.py
+test-probe.html
+tests/dt-prof*/

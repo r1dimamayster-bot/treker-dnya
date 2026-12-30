@@ -1,7 +1,7 @@
-const CACHE = 'td-web-v332';  /* бамп версії при кожному релізі — інакше клієнти не отримають оновлення */
-const ASSETS = ['.', 'index.html', 'app.html', 'styles.css?v=332', 'app.js?v=332', 'game.js?v=332', 'snow.js?v=332', 'packs.js?v=332', 'quotes.js?v=332',
+const CACHE = 'td-web-v333';  /* бамп версії при кожному релізі — інакше клієнти не отримають оновлення */
+const ASSETS = ['.', 'index.html', 'app.html', 'styles.css?v=333', 'app.js?v=333', 'game.js?v=333', 'snow.js?v=333', 'packs.js?v=333', 'quotes.js?v=333',
   'bg-presets/bg1.jpg','bg-presets/bg2.jpg','bg-presets/bg3.jpg','bg-presets/bg4.jpg','bg-presets/bg5.jpg','bg-presets/bg6.jpg','bg-presets/bg7.jpg',
-  'vendor/supabase-2.121.0.js', 'cloud.js?v=332', 'profile.js?v=332', 'updates.js?v=332', 'logo.svg', 'privacy.html', 'terms.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+  'vendor/supabase-2.121.0.js', 'cloud.js?v=333', 'profile.js?v=333', 'updates.js?v=333', 'logo.svg', 'privacy.html', 'terms.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));

@@ -484,7 +484,10 @@ main{padding:16px 4px 6px}
 .grid-2 > .card{min-width:0}
 .grid-today{display:grid;grid-template-columns:230px 1fr 290px;gap:14px}
 .grid-today > .card{min-width:0;align-self:start}
-.grid-today .progress-wrap{flex-direction:column;align-items:center;gap:16px}
+.grid-today .progress-wrap{flex-direction:column!important;align-items:center;gap:16px}
+.grid-today .progress-wrap .ring{width:122px;height:122px}
+.grid-today .progress-wrap .ring svg{width:100%;height:auto}
+.grid-today .card-prod .stat-row{width:100%}
 .grid-today .stat-row{width:100%;gap:10px}
 .today-col{display:flex;flex-direction:column;gap:12px;min-width:0;align-self:start}
 .act-split{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -508,12 +511,12 @@ main{padding:16px 4px 6px}
 .stat-row .s-item .s-cap{font-size:12px;color:var(--muted)}
 
 /* плитки 2×2 продуктивності — скрізь: і на мобільному, і у вузькій десктопній колонці */
-.grid-today .card-prod .stat-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.grid-today .card-prod .stat-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%}
 .grid-today .card-prod .stat-row .s-item{display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:3px;padding:11px 8px;border:none;border-radius:14px;text-align:center;
+  gap:3px;padding:11px 8px;border:none;border-radius:14px;text-align:center;min-width:0;white-space:normal;flex:none;
   background:var(--fill,rgba(30,40,16,.05));box-shadow:inset 0 0 0 1px rgba(30,40,16,.06)}
-.grid-today .card-prod .stat-row .s-item .s-num{order:1;font-size:19px;font-weight:800;letter-spacing:-.01em;min-width:0;text-align:center}
-.grid-today .card-prod .stat-row .s-item .s-cap{order:2;font-size:10.5px;color:var(--muted);text-align:center;line-height:1.25}
+.grid-today .card-prod .stat-row .s-item .s-num{order:1;font-size:19px;font-weight:800;letter-spacing:-.01em;min-width:0;text-align:center;white-space:normal}
+.grid-today .card-prod .stat-row .s-item .s-cap{order:2;font-size:10.5px;color:var(--muted);text-align:center;line-height:1.25;white-space:normal}
 
 /* timeline */
 .timeline{list-style:none;margin:14px 0 0;padding:0;position:relative}
@@ -2647,13 +2650,13 @@ body .task-table .check:is([data-action=toggle],[data-action=temp-done]):not(.on
 .rank-panel .rank-badge .rank-name{display:block;font-size:12px;margin-top:5px}
 .rank-panel{overflow-wrap:anywhere}
 #syncBadge:is([data-state=storage],[data-state=conflict],[data-state=error]){background:#742d22}
-#mainNav{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;overflow:visible;
+#mainNav{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;overflow:visible;
   background:var(--dark);border-radius:19px;padding:5px;margin:12px 0;color:#f1f5e9}
 #mainNav .pill,.sheet button{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-width:0;height:auto;
   min-height:46px;font:600 13px "Inter",sans-serif;border:0;border-radius:14px;padding:8px 3px;cursor:pointer}
 #mainNav .pill:not(.active){color:inherit;background:transparent}
 #mainNav .pill:not(.active):hover{background:#ffffff18}
-#mainNav .more{display:none}
+#mainNav .more{display:flex}
 #mainNav svg,.sheet svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .sheet{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:18px;border-radius:24px;
   width:min(430px,94vw);max-height:86dvh;box-shadow:0 20px 80px #1119;line-height:1.55}
@@ -2906,6 +2909,15 @@ body.no-hero .panel{padding-top:6px}
 @media (max-width:400px){
   .card-prod .ring svg{width:88px;height:88px}
   .card-prod .stat-row .s-item .s-num{font-size:13.5px}
+}
+/* на десктопі картка у вузькій колонці 230px — компактний рядок не влазить, тож вертикально */
+@media (min-width:1121px){
+  .card-prod .progress-wrap{flex-direction:column !important;gap:10px}
+  .card-prod .stat-row{width:100% !important;flex:none}
+  .card-prod .stat-row .s-item{align-items:center;padding:9px 6px !important;border-radius:12px;
+    background:var(--fill,rgba(30,40,16,.05));box-shadow:inset 0 0 0 1px rgba(30,40,16,.06)}
+  .card-prod .stat-row .s-item .s-num{text-align:center}
+  .card-prod .stat-row .s-item .s-cap{text-align:center}
 }
 
 /* ---------- пачка 4a: пресети фонів, підтримка, сповіщення цитати ---------- */
