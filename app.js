@@ -370,30 +370,46 @@ function _scoreCalc(dateStr) {
   const n = ts.length;
   const qid = recordedQuest(dateStr);
   // база = середнє % завдань; бонуси/штрафи — плоскі % дня поверх
-  let sum = 0, bonus = 0, maxSum = 0, potSum = 0, potBonus = 0, done = 0, failN = 0, r10n = 0;
+  let sum = 0, bonus = 0, maxSum = 0, potSum = 0, potBonus = 0, done = 0, failN = 0, r10n = 0, nAvg = 0;
+  let smallDone = 0, smallPot = 0;
   const blist = [], plist = [];
   const failPen = () => Math.min(3, 0.5 + ++failN * 0.5);   // 1й −1 · 2й −1.5 · 3й −2 · 5й+ −3
   // комбо десяток: 1-3 → +1 · 4 → +1.5 · 5 → +2 · далі +0.2
   let potentialTens = 0;
   const tenBonus = n => n === 4 ? 1.5 : n >= 5 ? 2 + (n - 5) * 0.2 : 1;
+  const tmOf = t => t.w * 10 + (t.prio || 3) * 10;
+  // дрібне завдання (max < 50) не тягне середнє дня вниз — виконане дає натомість маленький плоский бонус.
+  // правило працює лише коли в дні є хоч одна велика справа — інакше всі завдання рахуються звичайно
+  const hasBig = ts.some(t => tmOf(t) >= 50);
   for (const t of ts) {
-    const tm = t.w * 10 + (t.prio || 3) * 10;
+    const tm = tmOf(t);
+    const small = hasBig && tm < 50;
     const lb = dreamOfTask(t.id) ? 1.1 : 1;          // завдання прив'язане до мрії → +10% ваги
-    maxSum += tm;
+    if (!small) maxSum += tm;
     const e = entry(dateStr, t.id);
     if (e?.done) {
       done++;
       const r = e.rating || 10;
       const c = tm * r / 10 * lb * (t.id === qid ? 2 : 1);
-      sum += c; potSum += c;
-      if (r >= 7) {
-        blist.push({ id: t.id, std: r === 10 ? tenBonus(++r10n) : r / 10 });
-        plist.push(r === 10 ? tenBonus(++potentialTens) : r / 10);
+      if (small) { smallDone++; smallPot++; }        // дрібні — поза середнім, бонус нижче
+      else {
+        sum += c; potSum += c; nAvg++;
+        if (r >= 7) {
+          blist.push({ id: t.id, std: r === 10 ? tenBonus(++r10n) : r / 10 });
+          plist.push(r === 10 ? tenBonus(++potentialTens) : r / 10);
+        }
       }
     }
-    else if (e?.fail) { const p = failPen(); bonus -= p; potBonus -= p; }
-    else { potSum += tm * lb * (t.id === qid ? 2 : 1); plist.push(tenBonus(++potentialTens)); }
+    else if (e?.fail) { const p = failPen(); bonus -= p; potBonus -= p; if (!small) nAvg++; }
+    else {
+      if (!small) { nAvg++; plist.push(tenBonus(++potentialTens)); potSum += tm * lb * (t.id === qid ? 2 : 1); }
+      else smallPot++;
+    }
   }
+  // виконані дрібні справи — маленький плоский бонус, максимум +3 за день
+  const smallBonus = Math.min(3, smallDone);
+  bonus += smallBonus;
+  potBonus += Math.min(3, smallPot);
   // >20 завдань: 5 найменших бонусів (21–25) → ×3…×3.4; поза 25 — без бонусу
   const bmap = {};
   blist.sort((a, b) => b.std - a.std);
@@ -407,9 +423,9 @@ function _scoreCalc(dateStr) {
     plist.forEach((x, i) => { plist[i] = i < 20 ? x : i < 25 ? x * (3 + (i - 20) * 0.1) : 0; });
   }
   potBonus += plist.reduce((a, x) => a + x, 0);
-  return { n, done, pct: n ? Math.round(sum / n + bonus) : 0,
-           maxPct: n ? Math.round(maxSum / n) : 0,
-           potPct: n ? Math.round(potSum / n + potBonus) : 0,
+  return { n, done, pct: nAvg ? Math.round(sum / nAvg + bonus) : 0,
+           maxPct: nAvg ? Math.round(maxSum / nAvg) : 0,
+           potPct: nAvg ? Math.round(potSum / nAvg + potBonus) : 0,
            got: Math.round(sum * 10) / 10, tot: maxSum, bmap };
 }
 /* квест: 3 рази на тиждень у випадкові дні (стабільні протягом тижня — seed від ISO-тижня),
