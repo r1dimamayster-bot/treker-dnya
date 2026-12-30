@@ -1,0 +1,5 @@
+$chrome = "C:\Program Files\Google\Chrome\Application\chrome.exe"
+$prof = "F:\1127\treker-dnya\tests\chrome-prof"
+$out = "F:\1127\treker-dnya\tests\webshots"
+& $chrome --headless --disable-gpu --no-first-run --user-data-dir="$prof" --window-size="412,900" --virtual-time-budget=8000 --dump-dom "http://localhost:53315/app.html" 2>$null | Out-File -Encoding utf8 "$out\dom-today.html"
+Write-Output "dump done"

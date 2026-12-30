@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co; worker-src 'self'; object-src 'none'; base-uri 'self'">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#9aa79c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Трекер дня">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="description" content="Трекер дня — трекер звичок з гейміфікацією: військові звання, серії, досягнення. Працює в браузері та офлайн.">
+<meta property="og:title" content="Трекер дня">
+<meta property="og:description" content="Трекер звичок і продуктивності: звання, серії, досягнення. Почни локально без Google.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="icon-512.png">
+<title>Трекер дня</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="styles.css?v=326">
+</head>
+<body>
+<script>
+/* тема миттєво — ще до першого рендера, щоб не було спалаху світлої */
+try {
+  const _a = JSON.parse(localStorage.getItem('habitTracker.v1') || 'null');
+  const _t = ((_a && _a.accounts && _a.accounts[_a.current] || {}).data || {}).game?.theme;
+  if (_t === 'dark' || _t === 'sand') document.body.classList.add(_t);
+} catch {}
+</script>
+<script>
+/* автолікування кешу: якщо сторінку віддано зі старого кешу SW — стираємо все й перезавантажуємо.
+   VER тримаємо синхронним із ?v= та td-web-v */
+(async () => {
+  const VER = 326;
+  window.VER = VER;
+  try {
+    const t = await fetch('sw.js?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
+    const m = t.match(/td-web-v(\d+)/);
+    if (m && +m[1] > VER && sessionStorage.getItem('td.reload') !== m[1]) {
+      sessionStorage.setItem('td.reload', m[1]);
+      const keys = await caches.keys();
+      await Promise.all(keys.filter(k => k.startsWith('td-web-v')).map(k => caches.delete(k)));
+      const regs = navigator.serviceWorker ? await navigator.serviceWorker.getRegistrations() : [];
+      await Promise.all(regs.map(r => r.unregister()));
+      location.reload();
+    }
+  } catch {}
+})();
+</script>
+<script>if(location.protocol.startsWith("http"))document.body.classList.add("web")</script>
+<div class="wctl">
+  <button class="wbtn ico" data-action="win-min" title="Згорнути">—</button>
+  <button class="wbtn ico" data-action="win-full" title="Вікно / на весь екран">◱</button>
+  <button class="wbtn ico" data-action="win-close" title="Вийти">✕</button>
+</div>
+<div class="night-snow" aria-hidden="true"><i>❄</i><i>❅</i><i>❄</i><i>❆</i><i>❄</i></div>
+<div class="page">
+  <div class="panel-wrap">
+    <div class="panel">
+    <div class="top-row">
+      <header class="hero">
+        <div class="hero-top">
+          <div class="hero-lft">
+            <div class="hero-date" id="heroDate"></div>
+          </div>
+          <div class="hero-rgt">
+            <button id="syncBadge" class="sync-dot" data-action="sync-status" hidden><i class="sdot"></i></button>
+            <button class="wbtn ico" id="themeBtn" data-action="theme" aria-label="Змінити тему"></button>
+            <button class="wbtn ico" id="installBtn" data-action="install-app" title="Встановити застосунок">↓</button>
+            <button class="wbtn ico" id="widgetBtn" hidden data-action="widget" title="Віджет">◧</button>
+            <button class="wbtn ico" id="notesBtn" hidden data-action="notesw" title="Блокнот">🗒</button>
+            <button class="wbtn ico" id="timerBtn" hidden data-action="timer-open" title="Таймер">⏱</button>
+            <button class="wbtn ico" id="panelBtn" hidden data-action="panel-open" title="Винести цю вкладку на другий екран">🖥</button>
+            <button class="wbtn ico" data-action="acc-switch" title="Профіль і налаштування" aria-label="Профіль і налаштування"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
+          </div>
+        </div>
+        <div class="hero-main">
+          <div class="hero-tt">
+            <h1 class="hero-title">Огляд дня</h1>
+            <div class="hero-sub" id="heroSub"></div>
+          </div>
+        </div>
+      </header>
+      <button class="rank-panel" data-action="rank-chart" title="Військове звання — графік шляху за всі роки">
+        <div class="rank-badge" id="rankBadge"></div>
+      </button>
+    </div>
+    <nav class="pills" id="mainNav" aria-label="Розділи"></nav>
+    <div id="gsHost"></div>
+    <main id="view"></main>
+    </div>
+  </div>
+</div>
+<dialog id="addMenu" class="sheet" aria-labelledby="addTitle">
+  <form method="dialog"><h2 id="addTitle">Що додати?</h2><button aria-label="Закрити">×</button></form>
+  <div id="addChoices"></div>
+</dialog>
+<dialog id="moreDialog" class="sheet" aria-labelledby="moreTitle">
+  <form method="dialog"><h2 id="moreTitle">Ще</h2><button aria-label="Закрити">×</button></form>
+  <div id="moreTabs"></div>
+  <button data-action="acc-switch">Профіль і налаштування</button>
+  <button data-action="install-app">Встановити застосунок</button>
+  <button data-action="app-update">Перевірити оновлення</button>
+</dialog>
+<dialog id="conflictDialog" class="sheet" aria-labelledby="conflictTitle">
+  <form method="dialog"><h2 id="conflictTitle">Дві версії прогресу</h2><button aria-label="Закрити">×</button></form>
+  <p>Обидві копії мають зміни. Автоматичну синхронізацію призупинено. Вибір стосується всіх профілів.</p>
+  <p id="conflictDates"></p>
+  <button data-action="sync-choice" data-source="local">Залишити дані з цього пристрою</button>
+  <button data-action="sync-choice" data-source="remote">Завантажити дані з хмари</button>
+</dialog>
+<div id="boot"><style>
+  #boot{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#161b12}
+  #boot .bs{position:relative;font-size:96px;line-height:1;color:#39422f}
+  #boot .bs b{position:absolute;inset:0;color:#d5f24e;clip-path:inset(100% 0 0 0);animation:bsFill 1.5s ease-in-out infinite}
+  #boot .bt{position:absolute;margin-top:120px;color:#8a9478;font:600 14px system-ui;letter-spacing:.12em}
+  @keyframes bsFill{0%{clip-path:inset(100% 0 0 0)}60%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 0)}}
+  #boot.off{opacity:0;transition:.35s;pointer-events:none}
+</style><div class="bs">★<b>★</b></div><div class="bt">ТРЕКЕР ДНЯ</div></div>
+<div class="modal-backdrop" id="modalBackdrop" hidden onclick="if(event.target===this){try{pendingRate=null}catch(e){}this.hidden=true;}">
+  <div class="modal" id="modal"></div>
+</div>
+<div class="modal-backdrop dlg-bd" id="dlgBackdrop" hidden>
+  <div class="modal dlg" id="dlgBox"></div>
+</div>
+<div class="acc-backdrop" id="accBackdrop" hidden>
+  <div class="acc-box" id="accBox"></div>
+</div>
+<div class="alarm-backdrop" id="alarmBackdrop" hidden>
+  <div class="alarm" id="alarmBox"></div>
+</div>
+<div class="alarm-backdrop" id="pvBackdrop" hidden>
+  <div class="pv" id="pvBox"></div>
+</div>
+<input type="file" id="accImportFile" accept=".json,application/json" hidden>
+<script src="profile.js?v=326"></script>
+<script src="cloud.js?v=326"></script>
+<script src="quotes.js?v=326"></script>
+<script src="packs.js?v=326"></script>
+<script src="app.js?v=326"></script>
+<script src="game.js?v=326"></script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+</body>
+</html>

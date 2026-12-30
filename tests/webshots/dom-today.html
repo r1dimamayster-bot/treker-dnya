@@ -1,0 +1,275 @@
+﻿<!DOCTYPE html>
+<html lang="uk"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co; worker-src 'self'; object-src 'none'; base-uri 'self'">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#9aa79c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="╨в╤А╨╡╨║╨╡╤А ╨┤╨╜╤П">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="description" content="╨в╤А╨╡╨║╨╡╤А ╨┤╨╜╤П тАФ ╤В╤А╨╡╨║╨╡╤А ╨╖╨▓╨╕╤З╨╛╨║ ╨╖ ╨│╨╡╨╣╨╝╤Ц╤Д╤Ц╨║╨░╤Ж╤Ц╤Ф╤О: ╨▓╤Ц╨╣╤Б╤М╨║╨╛╨▓╤Ц ╨╖╨▓╨░╨╜╨╜╤П, ╤Б╨╡╤А╤Ц╤Ч, ╨┤╨╛╤Б╤П╨│╨╜╨╡╨╜╨╜╤П. ╨Я╤А╨░╤Ж╤О╤Ф ╨▓ ╨▒╤А╨░╤Г╨╖╨╡╤А╤Ц ╤В╨░ ╨╛╤Д╨╗╨░╨╣╨╜.">
+<meta property="og:title" content="╨в╤А╨╡╨║╨╡╤А ╨┤╨╜╤П">
+<meta property="og:description" content="╨в╤А╨╡╨║╨╡╤А ╨╖╨▓╨╕╤З╨╛╨║ ╤Ц ╨┐╤А╨╛╨┤╤Г╨║╤В╨╕╨▓╨╜╨╛╤Б╤В╤Ц: ╨╖╨▓╨░╨╜╨╜╤П, ╤Б╨╡╤А╤Ц╤Ч, ╨┤╨╛╤Б╤П╨│╨╜╨╡╨╜╨╜╤П. ╨Я╨╛╤З╨╜╨╕ ╨╗╨╛╨║╨░╨╗╤М╨╜╨╛ ╨▒╨╡╨╖ Google.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="icon-512.png">
+<title>╨в╤А╨╡╨║╨╡╤А ╨┤╨╜╤П</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" media="all" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="styles.css?v=328">
+<script src="vendor/supabase-2.121.0.js"></script></head>
+<body class="web">
+<script>
+/* ╤В╨╡╨╝╨░ ╨╝╨╕╤В╤В╤Ф╨▓╨╛ тАФ ╤Й╨╡ ╨┤╨╛ ╨┐╨╡╤А╤И╨╛╨│╨╛ ╤А╨╡╨╜╨┤╨╡╤А╨░, ╤Й╨╛╨▒ ╨╜╨╡ ╨▒╤Г╨╗╨╛ ╤Б╨┐╨░╨╗╨░╤Е╤Г ╤Б╨▓╤Ц╤В╨╗╨╛╤Ч */
+try {
+  const _a = JSON.parse(localStorage.getItem('habitTracker.v1') || 'null');
+  const _t = ((_a && _a.accounts && _a.accounts[_a.current] || {}).data || {}).game?.theme;
+  if (_t === 'dark' || _t === 'sand') document.body.classList.add(_t);
+} catch {}
+</script>
+<script>
+/* ╨░╨▓╤В╨╛╨╗╤Ц╨║╤Г╨▓╨░╨╜╨╜╤П ╨║╨╡╤И╤Г: ╤П╨║╤Й╨╛ ╤Б╤В╨╛╤А╤Ц╨╜╨║╤Г ╨▓╤Ц╨┤╨┤╨░╨╜╨╛ ╨╖╤Ц ╤Б╤В╨░╤А╨╛╨│╨╛ ╨║╨╡╤И╤Г SW тАФ ╤Б╤В╨╕╤А╨░╤Ф╨╝╨╛ ╨▓╤Б╨╡ ╨╣ ╨┐╨╡╤А╨╡╨╖╨░╨▓╨░╨╜╤В╨░╨╢╤Г╤Ф╨╝╨╛.
+   VER ╤В╤А╨╕╨╝╨░╤Ф╨╝╨╛ ╤Б╨╕╨╜╤Е╤А╨╛╨╜╨╜╨╕╨╝ ╤Ц╨╖ ?v= ╤В╨░ td-web-v */
+(async () => {
+  const VER = 328;
+  window.VER = VER;
+  try {
+    const t = await fetch('sw.js?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
+    const m = t.match(/td-web-v(\d+)/);
+    if (m && +m[1] > VER && sessionStorage.getItem('td.reload') !== m[1]) {
+      sessionStorage.setItem('td.reload', m[1]);
+      const keys = await caches.keys();
+      await Promise.all(keys.filter(k => k.startsWith('td-web-v')).map(k => caches.delete(k)));
+      const regs = navigator.serviceWorker ? await navigator.serviceWorker.getRegistrations() : [];
+      await Promise.all(regs.map(r => r.unregister()));
+      location.reload();
+    }
+  } catch {}
+})();
+</script>
+<script>if(location.protocol.startsWith("http"))document.body.classList.add("web")</script>
+<div class="wctl">
+  <button class="wbtn ico" data-action="win-min" title="╨Ч╨│╨╛╤А╨╜╤Г╤В╨╕">тАФ</button>
+  <button class="wbtn ico" data-action="win-full" title="╨Т╤Ц╨║╨╜╨╛ / ╨╜╨░ ╨▓╨╡╤Б╤М ╨╡╨║╤А╨░╨╜">тЧ▒</button>
+  <button class="wbtn ico" data-action="win-close" title="╨Т╨╕╨╣╤В╨╕">тЬХ</button>
+</div>
+<div class="night-snow" aria-hidden="true"><i>тЭД</i><i>тЭЕ</i><i>тЭД</i><i>тЭЖ</i><i>тЭД</i></div>
+<div class="page">
+  <div class="panel-wrap">
+    <div class="panel">
+    <div class="top-row">
+      <header class="hero">
+        <div class="hero-top">
+          <div class="hero-lft">
+            <div class="hero-date" id="heroDate">╨Т╤Ц╨▓╤В╨╛╤А╨╛╨║, 29 ╨│╤А╤Г╨┤╨╜╤П 2026</div>
+          </div>
+          <div class="hero-rgt">
+            <button class="wbtn ico" id="installBtn" data-action="install-app" title="╨Т╤Б╤В╨░╨╜╨╛╨▓╨╕╤В╨╕ ╨╖╨░╤Б╤В╨╛╤Б╤Г╨╜╨╛╨║">тЖУ</button>
+            <button class="wbtn ico" id="widgetBtn" hidden="" data-action="widget" title="╨Т╤Ц╨┤╨╢╨╡╤В">тЧз</button>
+            <button class="wbtn ico" id="notesBtn" hidden="" data-action="notesw" title="╨С╨╗╨╛╨║╨╜╨╛╤В">ЁЯЧТ</button>
+            <button class="wbtn ico" id="timerBtn" hidden="" data-action="timer-open" title="╨в╨░╨╣╨╝╨╡╤А">тП▒</button>
+            <button class="wbtn ico" id="panelBtn" hidden="" data-action="panel-open" title="╨Т╨╕╨╜╨╡╤Б╤В╨╕ ╤Ж╤О ╨▓╨║╨╗╨░╨┤╨║╤Г ╨╜╨░ ╨┤╤А╤Г╨│╨╕╨╣ ╨╡╨║╤А╨░╨╜">ЁЯЦе</button>
+          </div>
+        </div>
+        <div class="hero-main">
+          <div class="hero-tt">
+            <h1 class="hero-title">╨Ю╨│╨╗╤П╨┤ ╨┤╨╜╤П</h1>
+            <div class="hero-sub" id="heroSub">╨Т╨╕╨║╨╛╨╜╨░╨╜╨╛ 1/4 ┬╖ 16%</div>
+          </div>
+        </div>
+      </header>
+      <button class="rank-panel" data-action="rank-chart" title="╨Т╤Ц╨╣╤Б╤М╨║╨╛╨▓╨╡ ╨╖╨▓╨░╨╜╨╜╤П тАФ ╨│╤А╨░╤Д╤Ц╨║ ╤И╨╗╤П╤Е╤Г ╨╖╨░ ╨▓╤Б╤Ц ╤А╨╛╨║╨╕">
+        <div class="rank-badge" id="rankBadge"><svg width="70" height="96" viewBox="0 0 70 96">
+        <rect x="3" y="3" width="64" height="90" rx="9" fill="#232b1e" stroke="#8a9678" stroke-width="2"></rect><rect x="23" y="80" width="24" height="5" rx="2.5" fill="#8a9678" opacity=".6"></rect></svg>
+      <span class="rank-name" style="color:#8a9678">╨а╨╡╨║╤А╤Г╤В</span>
+      <span class="rank-grp">╤А╤П╨┤╨╛╨▓╨╕╨╣ ╤Б╨║╨╗╨░╨┤</span></div>
+      </button>
+    </div>
+    <nav class="pills" id="mainNav" aria-label="╨а╨╛╨╖╨┤╤Ц╨╗╨╕"><button class="pill active" data-action="tab" data-tab="today" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v15H4z M8 3v4m8-4v4M8 13l3 3 5-5"></path></svg>╨б╤М╨╛╨│╨╛╨┤╨╜╤Ц</button><button class="pill" data-action="tab" data-tab="hero">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6q0 5-8 9-8-4-8-9V6zM8 13l4-4 4 4"></path></svg>╨У╨╡╤А╨╛╨╣<i class="nav-dot"></i></button><button class="pill" data-action="tab" data-tab="stats">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M9 16v-5m5 5V5m5 11V9"></path></svg>╨б╤В╨░╤В╨╕╤Б╤В╨╕╨║╨░</button><button class="pill" data-action="tab" data-tab="misc">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h7l2 2h9v12H3zM3 11h18"></path></svg>╨Ю╤А╨│╨░╨╜╨░╨╣╨╖╨╡╤А</button><button class="pill secondary" data-action="tab" data-tab="cal">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3zM7 3v4m10-4v4M3 10h18M8 14h1m5 0h1m-7 3h1"></path></svg>╨Ъ╨░╨╗╨╡╨╜╨┤╨░╤А</button><button class="pill secondary" data-action="tab" data-tab="awards">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H3q0 6 5 6m9-6h4q0 6-5 6m-4 3v5m-4 0h8"></path></svg>╨Э╨░╨│╨╛╤А╨╛╨┤╨╕</button><button class="pill secondary" data-action="tab" data-tab="quotes">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v12H10l-5 4v-4H3zM8 10h8m-8 3h5"></path></svg>╨ж╨╕╤В╨░╤В╨╕</button><button class="pill secondary" data-action="tab" data-tab="guide">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1zM12 6v14"></path></svg>╨Ф╨╛╨▓╤Ц╨┤╨╜╨╕╨║</button><button class="pill secondary" data-action="tab" data-tab="support">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C7 16.5 3 13 3 8.8 3 6 5 4 7.5 4c1.7 0 3.3.9 4.5 2.6C13.2 4.9 14.8 4 16.5 4 19 4 21 6 21 8.8c0 4.2-4 7.7-9 12.2z"></path></svg>╨Я╤Ц╨┤╤В╤А╨╕╨╝╨║╨░</button><button class="pill more" data-action="more" aria-haspopup="dialog" aria-controls="moreDialog">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.1m6.9 0h.1m6.9 0h.1" stroke-width="4"></path></svg>╨й╨╡</button></nav>
+    <div id="gsHost"><div class="gstrip" data-action="tab" data-tab="hero" title="╨Я╤А╨╛╤Д╤Ц╨╗╤М ╨│╨╡╤А╨╛╤П">
+    <span class="gs-ava">ЁЯЫбя╕П</span>
+    <span class="gs-lvl" title="╨Ч╨▓╨░╨╜╨╜╤П ╤А╨╛╨║╤Г">╨а╨╡╨║╤А╤Г╤В</span>
+    <div class="gs-xp" title="4% ╨╝╤Ц╤Б╤П╤Ж╤П ┬╖ ╨┤╨╛ ┬л╨б╨╛╨╗╨┤╨░╤В┬╗ 50%"><i style="width:8%"></i></div>
+    <span class="gs-hp" title="╨д╨╛╤А╨╝╨░ тАФ ╤Б╨╡╤А╨╡╨┤╨╜╤П ╨┐╤А╨╛╨┤╤Г╨║╤В╨╕╨▓╨╜╤Ц╤Б╤В╤М ╨╖╨░ 3 ╨┤╨╜╤Ц">╨д╨╛╤А╨╝╨░ 21</span>
+    <span class="gs-timer" id="gsTimer" data-action="timer-open" title="╨в╨░╨╣╨╝╨╡╤А тАФ ╨▓╤Ц╨┤╨║╤А╨╕╤В╨╕ ╨▓╤Ц╨┤╨╢╨╡╤В"></span>
+  </div></div>
+    <main id="view"><section class="grid-today">
+    <div class="today-col">
+      <div class="day-brief"><span class="db-main"><b>ЁЯМЖ ╨Ф╨╛╨▒╤А╨╛╨│╨╛ ╨▓╨╡╤З╨╛╤А╨░!</b> 3 ╨╖╨░╨▓╨┤╨░╨╜╤М ╨┐╨╛╨┐╨╡╤А╨╡╨┤╤Г</span></div>
+      <div class="act-split">
+        <div class="add-wrap">
+          <button class="btn lime act-btn" data-action="add-menu" aria-controls="addMenu" aria-haspopup="dialog">я╝Л ╨Ф╨╛╨┤╨░╤В╨╕</button>
+        </div>
+        <button class="btn ghost act-btn" data-action="tmgr-open">╨Ь╨╛╤Ч ╨╖╨░╨▓╨┤╨░╨╜╨╜╤П</button>
+      </div>
+      <div class="card card-prod">
+        <div class="card-label">╨Я╤А╨╛╨┤╤Г╨║╤В╨╕╨▓╨╜╤Ц╤Б╤В╤М ╨┤╨╜╤П</div>
+      <div class="progress-wrap">
+        <div class="ring">
+    <svg width="150" height="150" viewBox="0 0 150 150">
+      <circle cx="75" cy="75" r="64" fill="none" style="stroke:var(--ring-trk,#e8ebe2)" stroke-width="13"></circle>
+      <circle cx="75" cy="75" r="64" fill="none" style="stroke:var(--ring-ink,#1b2018)" stroke-width="13" stroke-linecap="round" stroke-dasharray="402.1238596594935" stroke-dashoffset="337.7840421139745"></circle>
+    </svg>
+    <div class="ring-val"><div><b>16%</b><br><span>╨┐╤А╨╛╨┤╤Г╨║╤В╨╕╨▓╨╜╤Ц╤Б╤В╤М</span></div></div>
+  </div>
+        <div class="stat-row">
+          <div class="s-item"><div class="s-num">1 / 4</div><div class="s-cap">╨╖╨░╨▓╨┤╨░╨╜╤М ╨▓╨╕╨║╨╛╨╜╨░╨╜╨╛</div></div>
+          <div class="s-item"><div class="s-num">60 / 210</div><div class="s-cap">╨▒╨░╨╗╤Ц╨▓ ╨╖╤Ц╨▒╤А╨░╨╜╨╛</div></div>
+          <div class="s-item"><div class="s-num">0</div><div class="s-cap">╨┤╨╜╤Ц╨▓ ╨┐╨╛╤Б╨┐╤Ц╨╗╤М тЙе 80%</div></div>
+          <div class="s-item"><div class="s-num">тАФ</div><div class="s-cap">╨┐╨╗╨░╨╜ ╨┤╨╜╤П, ╤Е╨▓</div></div>
+        </div>
+      </div>
+      <div class="muted" style="text-align:center;font-size:11px;margin-top:2px">╨▒╨░╨╖╨░ 53% ┬╖ ╨╖ ╨▒╨╛╨╜╤Г╤Б╨░╨╝╨╕ ╨┤╨╛ 70%</div>
+    </div>
+    </div>
+    <div class="card card-tasks">
+      <div class="card-head"><h3>╨Ч╨░╨▓╨┤╨░╨╜╨╜╤П ┬╖ ╤Б╤М╨╛╨│╨╛╨┤╨╜╤Ц</h3>
+        <div class="week-nav">
+          <button class="btn ghost sm" data-action="pause" title="╨▓╤Ц╨┤╨┐╤Г╤Б╤В╨║╨░ / ╤Е╨▓╨╛╤А╨╛╨▒╨░ тАФ ╨┤╨╡╨╜╤М ╨╜╨╡ ╤А╨░╤Е╤Г╤Ф╤В╤М╤Б╤П"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-2px"><rect x="6" y="4" width="4" height="16" rx="1.2"></rect><rect x="14" y="4" width="4" height="16" rx="1.2"></rect></svg></button>
+          <button class="btn ghost sm" data-action="hide-done" title="╤Б╤Е╨╛╨▓╨░╤В╨╕ ╨▓╨╕╨║╨╛╨╜╨░╨╜╤Ц"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="vertical-align:-3px"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
+          <button class="nav-btn" data-action="day-prev" title="╨┐╨╛╨┐╨╡╤А╨╡╨┤╨╜╤Ц╨╣ ╨┤╨╡╨╜╤М">тА╣</button>
+          <span class="dp-wrap"><input type="date" class="date-in" id="dayPicker" value="2026-12-29" min="2026-12-28"><span class="dp-label">29 ╨│╤А╤Г.</span></span>
+          <button class="btn ghost sm" data-action="day-now" title="╨┐╨╛╨▓╨╡╤А╨╜╤Г╤В╨╕╤Б╤М ╨╜╨░ ╤Б╤М╨╛╨│╨╛╨┤╨╜╤Ц">тЧО</button>
+          <button class="nav-btn" data-action="day-next" title="╨╜╨░╤Б╤В╤Г╨┐╨╜╨╕╨╣ ╨┤╨╡╨╜╤М">тА║</button>
+        </div></div>
+      <table class="task-table">
+        <thead><tr><th></th><th></th><th>╨Ч╨░╨▓╨┤╨░╨╜╨╜╤П</th><th>╨Ъ╨░╤В╨╡╨│╨╛╤А╤Ц╤П</th><th>╨Т╨░╨│╨░</th><th></th></tr></thead>
+        <tbody><tr class="row-done  " data-drag="t1">
+      <td class="grip-td"><span class="grip" draggable="true" data-drag="t1" title="╤В╤П╨│╨╜╨╕, ╤Й╨╛╨▒ ╨╖╨╝╤Ц╨╜╨╕╤В╨╕ ╨┐╨╛╤А╤П╨┤╨╛╨║">тЛотЛо</span></td>
+      <td><div class="cell-btns">
+        <button class="check on" data-action="toggle" aria-pressed="true" aria-label="╨Т╨╕╨║╨╛╨╜╨░╨╜╨╛: ╨а╨░╨╜╨║╨╛╨▓╨░ ╨┐╤А╨╛╨▒╤Ц╨╢╨║╨░" data-date="2026-12-29" data-id="t1" title="╨▓╨╕╨║╨╛╨╜╨░╨╜╨╛">тЬУ</button>
+        <button class="check x " data-action="fail" data-date="2026-12-29" data-id="t1" title="╨╜╨╡ ╨▓╨╕╨║╨╛╨╜╨░╨╜╨╛">тЬХ</button>
+        <button class="check tmr" data-action="timer-start" data-id="t1" title="╤В╨░╨╣╨╝╨╡╤А / ╨┐╨╛╨╝╨╛╨┤╨╛╤А╨╛ ╨┐╤Ц╨┤ ╨╖╨░╨┤╨░╤З╤Г">тП▒</button>
+      </div></td>
+      <td class="task-name"><span class="nm-click" data-action="task-menu" data-date="2026-12-29" data-id="t1"><span class="nm-text">╨а╨░╨╜╨║╨╛╨▓╨░ ╨┐╤А╨╛╨▒╤Ц╨╢╨║╨░</span> <i class="st-chip" title="╤Б╨╡╤А╤Ц╤П: 2 ╨╖╨░╨┐╨╗╨░╨╜╨╛╨▓╨░╨╜╨╕╤Е ╨┤╨╜╤Ц╨▓ ╨┐╨╛╤Б╨┐╤Ц╨╗╤М ╨▓╨╕╨║╨╛╨╜╨░╨╜╨╛">ЁЯФе2</i></span></td>
+      <td><span class="cat-chip" style="background:#cfe4f2">╨б╨┐╨╛╤А╤В</span><i class="clvl" title="╤А╤Ц╨▓╨╡╨╜╤М ╨║╨░╤В╨╡╨│╨╛╤А╤Ц╤Ч ┬╖ 114 XP">╤А0</i></td>
+      <td><span class="w-badge xp" title="╨┐╤А╨╕╨╜╨╡╤Б╨╗╨╛ +60% ╨┤╨╜╤П +1% ╨▒╨╛╨╜╤Г╤Б">+60%<i class="bn">+1</i></span></td>
+      <td>
+        </td>
+    </tr><tr class="  " data-drag="t2">
+      <td class="grip-td"><span class="grip" draggable="true" data-drag="t2" title="╤В╤П╨│╨╜╨╕, ╤Й╨╛╨▒ ╨╖╨╝╤Ц╨╜╨╕╤В╨╕ ╨┐╨╛╤А╤П╨┤╨╛╨║">тЛотЛо</span></td>
+      <td><div class="cell-btns">
+        <button class="check " data-action="toggle" aria-pressed="false" aria-label="╨Т╨╕╨║╨╛╨╜╨░╨╜╨╛: ╨з╨╕╤В╨░╤В╨╕ 20 ╤Е╨▓╨╕╨╗╨╕╨╜" data-date="2026-12-29" data-id="t2" title="╨▓╨╕╨║╨╛╨╜╨░╨╜╨╛">тЬУ</button>
+        <button class="check x " data-action="fail" data-date="2026-12-29" data-id="t2" title="╨╜╨╡ ╨▓╨╕╨║╨╛╨╜╨░╨╜╨╛">тЬХ</button>
+        <button class="check tmr" data-action="timer-start" data-id="t2" title="╤В╨░╨╣╨╝╨╡╤А / ╨┐╨╛╨╝╨╛╨┤╨╛╤А╨╛ ╨┐╤Ц╨┤ ╨╖╨░╨┤╨░╤З╤Г">тП▒</button>
+      </div></td>
+      <td class="task-name"><span class="nm-click" data-action="task-menu" data-date="2026-12-29" data-id="t2"><span class="nm-text">╨з╨╕╤В╨░╤В╨╕ 20 ╤Е╨▓╨╕╨╗╨╕╨╜</span></span></td>
+      <td><span class="cat-chip" style="background:#d9e9cd">╨Ф╤Г╤Е╨╛╨▓╨╜╨╡</span><i class="clvl" title="╤А╤Ц╨▓╨╡╨╜╤М ╨║╨░╤В╨╡╨│╨╛╤А╤Ц╤Ч ┬╖ 40 XP">╤А0</i></td>
+      <td><span class="w-badge" title="╨╝╨░╨║╤Б╨╕╨╝╤Г╨╝ ╨╖╨░╨▓╨┤╨░╨╜╨╜╤П">50%</span></td>
+      <td>
+        </td>
+    </tr><tr class="  " data-drag="t3">
+      <td class="grip-td"><span class="grip" draggable="true" data-drag="t3" title="╤В╤П╨│╨╜╨╕, ╤Й╨╛╨▒ ╨╖╨╝╤Ц╨╜╨╕╤В╨╕ ╨┐╨╛╤А╤П╨┤╨╛╨║">тЛотЛо</span></td>
+      <td><div class="cell-btns">
+        <button class="check " data-action="toggle" aria-pressed="false" aria-label="╨Т╨╕╨║╨╛╨╜╨░╨╜╨╛: ╨Р╨╜╨│╨╗╤Ц╨╣╤Б╤М╨║╨░ тАФ 15 ╤Б╨╗╤Ц╨▓" data-date="2026-12-29" data-id="t3" title="╨▓╨╕╨║╨╛╨╜╨░╨╜╨╛">тЬУ</button>
+        <button class="check x " data-action="fail" data-date="2026-12-29" data-id="t3" title="╨╜╨╡ ╨▓╨╕╨║╨╛╨╜╨░╨╜╨╛">тЬХ</button>
+        <button class="check tmr" data-action="timer-start" data-id="t3" title="╤В╨░╨╣╨╝╨╡╤А / ╨┐╨╛╨╝╨╛╨┤╨╛╤А╨╛ ╨┐╤Ц╨┤ ╨╖╨░╨┤╨░╤З╤Г">тП▒</button>
+      </div></td>
+      <td class="task-name"><span class="nm-click" data-action="task-menu" data-date="2026-12-29" data-id="t3"><span class="nm-text">╨Р╨╜╨│╨╗╤Ц╨╣╤Б╤М╨║╨░ тАФ 15 ╤Б╨╗╤Ц╨▓</span></span></td>
+      <td><span class="cat-chip" style="background:#eceee8">╨а╨╛╨▒╨╛╤В╨░</span><i class="clvl" title="╤А╤Ц╨▓╨╡╨╜╤М ╨║╨░╤В╨╡╨│╨╛╤А╤Ц╤Ч ┬╖ 0 XP">╤А0</i></td>
+      <td><span class="w-badge" title="╨╝╨░╨║╤Б╨╕╨╝╤Г╨╝ ╨╖╨░╨▓╨┤╨░╨╜╨╜╤П">50%</span></td>
+      <td>
+        </td>
+    </tr><tr class="   row-quest" data-drag="t4">
+      <td class="grip-td"><span class="grip" draggable="true" data-drag="t4" title="╤В╤П╨│╨╜╨╕, ╤Й╨╛╨▒ ╨╖╨╝╤Ц╨╜╨╕╤В╨╕ ╨┐╨╛╤А╤П╨┤╨╛╨║">тЛотЛо</span></td>
+      <td><div class="cell-btns">
+        <button class="check " data-action="toggle" aria-pressed="false" aria-label="╨Т╨╕╨║╨╛╨╜╨░╨╜╨╛: ╨Т╤Ц╨┤╨╢╨╕╨╝╨░╨╜╨╜╤П 30 ╤А╨░╨╖╤Ц╨▓" data-date="2026-12-29" data-id="t4" title="╨▓╨╕╨║╨╛╨╜╨░╨╜╨╛">тЬУ</button>
+        <button class="check x " data-action="fail" data-date="2026-12-29" data-id="t4" title="╨╜╨╡ ╨▓╨╕╨║╨╛╨╜╨░╨╜╨╛">тЬХ</button>
+        <button class="check tmr" data-action="timer-start" data-id="t4" title="╤В╨░╨╣╨╝╨╡╤А / ╨┐╨╛╨╝╨╛╨┤╨╛╤А╨╛ ╨┐╤Ц╨┤ ╨╖╨░╨┤╨░╤З╤Г">тП▒</button>
+      </div></td>
+      <td class="task-name"><span class="nm-click" data-action="task-menu" data-date="2026-12-29" data-id="t4"><span class="nm-text">╨Т╤Ц╨┤╨╢╨╕╨╝╨░╨╜╨╜╤П 30 ╤А╨░╨╖╤Ц╨▓</span><i class="q-chip" title="╨║╨▓╨╡╤Б╤В ╨┤╨╜╤П тАФ ╨▓╨╕╨║╨╛╨╜╨░╨╜╨╜╤П ╨┤╨░╤Ф ├Ч2 ╨▒╨░╨╗╨╕">тЪФ ╨║╨▓╨╡╤Б╤В ├Ч2</i></span></td>
+      <td><span class="cat-chip" style="background:#cfe4f2">╨б╨┐╨╛╤А╤В</span><i class="clvl" title="╤А╤Ц╨▓╨╡╨╜╤М ╨║╨░╤В╨╡╨│╨╛╤А╤Ц╤Ч ┬╖ 114 XP">╤А0</i></td>
+      <td><span class="w-badge" title="╨╝╨░╨║╤Б╨╕╨╝╤Г╨╝ ╨╖╨░╨▓╨┤╨░╨╜╨╜╤П">50%</span></td>
+      <td>
+        </td>
+    </tr></tbody>
+      </table>
+      <div class="quick-temp">
+        <input type="text" id="qtText" maxlength="140" placeholder="╤А╨░╨╖╨╛╨▓╨░ ╤Б╨┐╤А╨░╨▓╨░ ╨╜╨░ ╤Б╤М╨╛╨│╨╛╨┤╨╜╤ЦтАж">
+        <input type="time" id="qtTime" title="╤З╨░╤Б (╨╜╨╡╨╛╨▒╨╛╨▓'╤П╨╖╨║╨╛╨▓╨╛ тАФ ╨╖ ╤З╨░╤Б╨╛╨╝ ╤Б╨┐╤А╨░╨▓╨░ ╤Б╨┐╤А╨░╤Ж╤О╤Ф ╨▒╤Г╨┤╨╕╨╗╤М╨╜╨╕╨║╨╛╨╝)">
+        <button class="btn sm" data-action="qt-add">╨Ф╨╛╨┤╨░╤В╨╕ ╤Б╨┐╤А╨░╨▓╤Г</button>
+      </div>
+    </div>
+    <div class="card card-flow">
+      <div class="card-head"><h3>╨е╤Ц╨┤ ╨┤╨╜╤П</h3><span class="muted">╤Б╤М╨╛╨│╨╛╨┤╨╜╤Ц</span></div>
+      <div class="quest-line">тЪФ <b>╨Ъ╨▓╨╡╤Б╤В ╨┤╨╜╤П:</b> ╨Т╤Ц╨┤╨╢╨╕╨╝╨░╨╜╨╜╤П 30 ╤А╨░╨╖╤Ц╨▓ <span class="muted">тАФ ├Ч2 ╨▒╨░╨╗╨╕ ╨╖╨░ ╨▓╨╕╨║╨╛╨╜╨░╨╜╨╜╤П</span></div>
+      
+      <ul class="timeline"><li class="t-item "><i class="t-dot"></i>
+        <div class="t-time">20:59</div>
+        <div class="t-name">╨а╨░╨╜╨║╨╛╨▓╨░ ╨┐╤А╨╛╨▒╤Ц╨╢╨║╨░</div>
+        <div class="t-sub">+<span class="t-pts">3</span> ╨▒╨░╨╗╤Ц╨▓</div>
+      </li></ul>
+    </div>
+  </section></main>
+    </div>
+  </div>
+</div>
+<dialog id="addMenu" class="sheet" aria-labelledby="addTitle">
+  <form method="dialog"><h2 id="addTitle">╨й╨╛ ╨┤╨╛╨┤╨░╤В╨╕?</h2><button aria-label="╨Ч╨░╨║╤А╨╕╤В╨╕">├Ч</button></form>
+  <div id="addChoices"></div>
+</dialog>
+<dialog id="moreDialog" class="sheet" aria-labelledby="moreTitle">
+  <form method="dialog"><h2 id="moreTitle">╨й╨╡</h2><button aria-label="╨Ч╨░╨║╤А╨╕╤В╨╕">├Ч</button></form>
+  <div id="moreTabs"><button class="pill secondary" data-action="tab" data-tab="cal">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3zM7 3v4m10-4v4M3 10h18M8 14h1m5 0h1m-7 3h1"></path></svg>╨Ъ╨░╨╗╨╡╨╜╨┤╨░╤А</button><button class="pill secondary" data-action="tab" data-tab="awards">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H3q0 6 5 6m9-6h4q0 6-5 6m-4 3v5m-4 0h8"></path></svg>╨Э╨░╨│╨╛╤А╨╛╨┤╨╕</button><button class="pill secondary" data-action="tab" data-tab="quotes">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v12H10l-5 4v-4H3zM8 10h8m-8 3h5"></path></svg>╨ж╨╕╤В╨░╤В╨╕</button><button class="pill secondary" data-action="tab" data-tab="guide">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1zM12 6v14"></path></svg>╨Ф╨╛╨▓╤Ц╨┤╨╜╨╕╨║</button><button class="pill secondary" data-action="tab" data-tab="support">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C7 16.5 3 13 3 8.8 3 6 5 4 7.5 4c1.7 0 3.3.9 4.5 2.6C13.2 4.9 14.8 4 16.5 4 19 4 21 6 21 8.8c0 4.2-4 7.7-9 12.2z"></path></svg>╨Я╤Ц╨┤╤В╤А╨╕╨╝╨║╨░</button></div>
+  <div class="more-rows">
+    <button class="more-row" data-action="acc-switch"><span class="mr-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg></span><span class="mr-t">╨Я╤А╨╛╤Д╤Ц╨╗╤М ╤Ц ╨╜╨░╨╗╨░╤И╤В╤Г╨▓╨░╨╜╨╜╤П</span></button>
+    <button class="more-row" id="themeBtn" data-action="theme" title="╨в╨╡╨╝╨░: ╤Б╨▓╤Ц╤В╨╗╨░ тАФ ╨╜╨░╤В╨╕╤Б╨╜╨╕ ╨┤╨╗╤П ╨╜╨░╤Б╤В╤Г╨┐╨╜╨╛╤Ч"><span class="mr-ic">ЁЯОи</span><span class="mr-t">╨в╨╡╨╝╨░: ╤Б╨▓╤Ц╤В╨╗╨░</span></button>
+    <button class="more-row sync-dot ok" id="syncBadge" data-action="sync-status" title="╨Ч╨▒╨╡╤А╨╡╨╢╨╡╨╜╨╛ ╨╜╨░ ╤Ж╤М╨╛╨╝╤Г ╨┐╤А╨╕╤Б╤В╤А╨╛╤Ч" data-state="saved" aria-label="╨Ч╨▒╨╡╤А╨╡╨╢╨╡╨╜╨╛ ╨╜╨░ ╤Ж╤М╨╛╨╝╤Г ╨┐╤А╨╕╤Б╤В╤А╨╛╤Ч"><span class="mr-ic"><i class="sdot"></i></span><span class="mr-t">╨б╨╕╨╜╤Е╤А╨╛╨╜╤Ц╨╖╨░╤Ж╤Ц╤П</span></button>
+    <button class="more-row" data-action="install-app"><span class="mr-ic">тЖУ</span><span class="mr-t">╨Т╤Б╤В╨░╨╜╨╛╨▓╨╕╤В╨╕ ╨╖╨░╤Б╤В╨╛╤Б╤Г╨╜╨╛╨║</span></button>
+    <button class="more-row" data-action="acc-rate-open"><span class="mr-ic">ЁЯТм</span><span class="mr-t">╨Э╨░╨┐╨╕╤Б╨░╤В╨╕ ╤А╨╛╨╖╤А╨╛╨▒╨╜╨╕╨║╤Г</span></button>
+    <button class="more-row" data-action="app-update"><span class="mr-ic">тЯ│</span><span class="mr-t">╨Я╨╡╤А╨╡╨▓╤Ц╤А╨╕╤В╨╕ ╨╛╨╜╨╛╨▓╨╗╨╡╨╜╨╜╤П</span></button>
+  </div>
+</dialog>
+<dialog id="conflictDialog" class="sheet" aria-labelledby="conflictTitle">
+  <form method="dialog"><h2 id="conflictTitle">╨Ф╨▓╤Ц ╨▓╨╡╤А╤Б╤Ц╤Ч ╨┐╤А╨╛╨│╤А╨╡╤Б╤Г</h2><button aria-label="╨Ч╨░╨║╤А╨╕╤В╨╕">├Ч</button></form>
+  <p>╨Ю╨▒╨╕╨┤╨▓╤Ц ╨║╨╛╨┐╤Ц╤Ч ╨╝╨░╤О╤В╤М ╨╖╨╝╤Ц╨╜╨╕. ╨Р╨▓╤В╨╛╨╝╨░╤В╨╕╤З╨╜╤Г ╤Б╨╕╨╜╤Е╤А╨╛╨╜╤Ц╨╖╨░╤Ж╤Ц╤О ╨┐╤А╨╕╨╖╤Г╨┐╨╕╨╜╨╡╨╜╨╛. ╨Т╨╕╨▒╤Ц╤А ╤Б╤В╨╛╤Б╤Г╤Ф╤В╤М╤Б╤П ╨▓╤Б╤Ц╤Е ╨┐╤А╨╛╤Д╤Ц╨╗╤Ц╨▓.</p>
+  <p id="conflictDates"></p>
+  <button data-action="sync-choice" data-source="local">╨Ч╨░╨╗╨╕╤И╨╕╤В╨╕ ╨┤╨░╨╜╤Ц ╨╖ ╤Ж╤М╨╛╨│╨╛ ╨┐╤А╨╕╤Б╤В╤А╨╛╤О</button>
+  <button data-action="sync-choice" data-source="remote">╨Ч╨░╨▓╨░╨╜╤В╨░╨╢╨╕╤В╨╕ ╨┤╨░╨╜╤Ц ╨╖ ╤Е╨╝╨░╤А╨╕</button>
+</dialog>
+
+<div class="modal-backdrop" id="modalBackdrop" hidden="" onclick="if(event.target===this){try{pendingRate=null}catch(e){}this.hidden=true;}">
+  <div class="modal" id="modal"></div>
+</div>
+<div class="modal-backdrop dlg-bd" id="dlgBackdrop" hidden="">
+  <div class="modal dlg" id="dlgBox"></div>
+</div>
+<div class="acc-backdrop" id="accBackdrop" hidden="">
+  <div class="acc-box" id="accBox"></div>
+</div>
+<div class="alarm-backdrop" id="alarmBackdrop" hidden="">
+  <div class="alarm" id="alarmBox"></div>
+</div>
+<div class="alarm-backdrop" id="pvBackdrop" hidden="">
+  <div class="pv" id="pvBox"></div>
+</div>
+<input type="file" id="accImportFile" accept=".json,application/json" hidden="">
+<script src="profile.js?v=328"></script>
+<script src="cloud.js?v=328"></script>
+<script src="quotes.js?v=328"></script>
+<script src="packs.js?v=328"></script>
+<script src="app.js?v=328"></script>
+<script src="game.js?v=328"></script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+
+
+</body></html>

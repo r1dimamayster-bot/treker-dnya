@@ -1,21 +1,27 @@
-/* ================= сніг (v331) =================
-   Падає потихеньку поверх усього, накопичується біля нижнього краю.
-   Чим довше сесія — тим густіше падає й швидше росте замет;
-   за ~годину безперервного сидіння може вкрити весь екран.
-   Струс телефона (devicemotion) змітає весь сніг. */
+/* ================= сніг (v332) =================
+   Жартівлива фіча: у нас сніг іде навіть тоді, коли надворі його немає!
+   У повітрі — лише кілька сніжинок (щоб не відволікали),
+   а замет унизу росте ВІД ЧАСУ: за ~годину сесії екран замітає повністю.
+   Закрив і відкрив застосунок — і сніг розтанув. Вимикається в налаштуваннях. */
 (function snowInit() {
+  if (localStorage.getItem('tdSnowOff') === '1') return;
+
   const cv = document.createElement('canvas');
   cv.id = 'snowCv';
   cv.setAttribute('aria-hidden', 'true');
-  document.addEventListener('DOMContentLoaded', () => document.body.appendChild(cv));
+  cv.style.cssText = 'position:fixed;inset:0;z-index:9999;pointer-events:none';
   if (document.body) document.body.appendChild(cv);
+  else document.addEventListener('DOMContentLoaded', () => document.body.appendChild(cv));
 
   const ctx = cv.getContext('2d');
   let W = 0, H = 0, DPR = 1;
-  const COLS = 48;                 // стовпчики замету вздовж низу екрана
+  const COLS = 48;
   let drifts = new Array(COLS).fill(0);
   const flakes = [];
   const t0 = Date.now();
+
+  /* хвилястість поверхні замету — випадкові множники на стовпчик */
+  const bumpy = new Array(COLS).fill(0).map(() => .78 + Math.random() * .22);
 
   function resize() {
     DPR = Math.min(2, window.devicePixelRatio || 1);
@@ -27,49 +33,44 @@
   resize();
   addEventListener('resize', resize);
 
-  /* інтенсивність: перші хвилини — рідкісні сніжинки, далі густіше.
-     rate 1 ≈ спокійний сніг; до 60 хвилин сесії виростає приблизно вдесятеро */
-  const intensity = () => 1 + Math.min(9, (Date.now() - t0) / 60000 / 6);
+  /* замет росте строго від часу: H за 60 хвилин сесії */
+  const targetDrift = () => Math.min(1, (Date.now() - t0) / 3600000) * H;
 
   function spawn() {
-    if (flakes.length > Math.min(120, 6 * intensity())) return;
+    if (flakes.length >= 9) return;   // у повітрі завжди лише жменька сніжинок
     flakes.push({
       x: Math.random() * W,
       y: -8,
-      r: 1 + Math.random() * 2.2,          // радіус сніжинки
-      v: .8 + Math.random() * 1.3,          // швидкість падіння
-      ph: Math.random() * Math.PI * 2,     // фаза гойдання
-      sw: .3 + Math.random() * .6          // амплітуда гойдання
+      r: 1 + Math.random() * 1.6,
+      v: .8 + Math.random() * 1.1,
+      ph: Math.random() * Math.PI * 2,
+      sw: .3 + Math.random() * .5
     });
   }
 
-  function snowline(x) {                   // висота замету в точці x (px від низу)
+  function snowline(x) {
     const c = Math.max(0, Math.min(COLS - 1, Math.floor(x / W * COLS)));
     return drifts[c];
   }
 
-  function land(f) {
-    const c = Math.max(0, Math.min(COLS - 1, Math.floor(f.x / W * COLS)));
-    const add = f.r * .35;
-    drifts[c] += add;
-    /* сніг розповзається на сусідні стовпчики — замет рівніший */
-    if (c > 0) drifts[c - 1] += add * .4;
-    if (c < COLS - 1) drifts[c + 1] += add * .4;
-  }
-
-  let last = performance.now(), acc = 0;
+  let last = performance.now(), acc = 0, joked = false;
   function frame(now) {
     const dt = Math.min(50, now - last); last = now;
+
+    /* плавно доганяємо цільову висоту замету */
+    const tgt = targetDrift();
+    for (let i = 0; i < COLS; i++) {
+      const want = Math.min(H, tgt * bumpy[i]);
+      if (drifts[i] < want) drifts[i] = Math.min(want, drifts[i] + dt * .02);
+    }
+
+    /* рідкісні сніжинки — одна приблизно на півтори секунди */
     acc += dt;
-    /* частота появи сніжинок масштабується інтенсивністю */
-    const need = intensity() * dt / 800;
-    for (let i = 0; i < need; i++) spawn();
-    if (Math.random() < need % 1) spawn();
+    if (acc > 1500) { acc = 0; spawn(); }
 
     ctx.clearRect(0, 0, W, H);
 
-    /* замет: біла хвиляста маса від низу екрана */
-    const maxDrift = Math.max(...drifts);
+    const maxDrift = Math.max.apply(null, drifts);
     if (maxDrift > 0.5) {
       ctx.beginPath();
       ctx.moveTo(0, H);
@@ -89,11 +90,10 @@
       g.addColorStop(1, 'rgba(226,238,248,.97)');
       ctx.fillStyle = g;
       ctx.fill();
-      /* блискітки на поверхні замету */
       ctx.fillStyle = 'rgba(255,255,255,.8)';
       for (let i = 0; i < COLS; i += 3) {
         const y = H - drifts[i];
-        if (drifts[i] > 6) {
+        if (drifts[i] > 6 && drifts[i] < H - 30) {
           ctx.beginPath();
           ctx.arc(i * cw + 6, y + 4 + (i % 5), 1.1, 0, 7);
           ctx.fill();
@@ -101,15 +101,29 @@
       }
     }
 
-    /* сніжинки */
+    /* жарт, коли екран замело повністю */
+    if (tgt >= H && !joked) {
+      joked = true;
+      const fs = Math.max(15, Math.round(W / 24));
+      ctx.font = 'bold ' + fs + 'px system-ui,sans-serif';
+      ctx.textAlign = 'center';
+      const cx = W / 2, cy = H * .32;
+      const lines = [
+        '❄️ Тебе замело! ❄️',
+        'Надворі снігу немає, а в нас — є!',
+        'Закрий і відкрий застосунок — і сніг розтане 🙂'
+      ];
+      ctx.fillStyle = 'rgba(30,45,70,.92)';
+      lines.forEach((t, k) => ctx.fillText(t, cx, cy + k * (fs * 1.7)));
+    }
+
     ctx.fillStyle = 'rgba(255,255,255,.92)';
     for (let i = flakes.length - 1; i >= 0; i--) {
       const f = flakes[i];
       f.ph += dt / 900;
       f.x += Math.sin(f.ph) * f.sw * dt / 16;
       f.y += f.v * dt / 16;
-      const floor = H - snowline(f.x) - f.r;
-      if (f.y >= floor) { land(f); flakes.splice(i, 1); continue; }
+      if (f.y >= H - snowline(f.x) - f.r) { flakes.splice(i, 1); continue; }
       if (f.x < -10) f.x = W + 8; else if (f.x > W + 10) f.x = -8;
       ctx.beginPath();
       ctx.arc(f.x, f.y, f.r, 0, 7);

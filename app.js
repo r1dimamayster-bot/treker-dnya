@@ -1113,7 +1113,7 @@ const TOUR = [
   ['🎖', 'Стеж за героєм', 'Смуга показує звання, прогрес до наступного звання та форму за три дні. Натисни її, щоб побачити <b>рекорди й досягнення</b>.', '.gstrip'],
   ['🗂', 'Зазирни в органайзер', 'У <b>Справах</b> плануй разові нагадування без балів, у <b>Блокноті</b> записуй ідеї, а в <b>Мріях</b> відстежуй цілі. Усе це можна створити через «Додати».', '#mainNav'],
   ['☁', 'Де зберігається прогрес?', 'У меню <b>«Ще»</b> живе індикатор синхронізації: сіра крапка — дані на пристрої, зелена — у хмарі. Натисни її, щоб увійти через Google або повторити синхронізацію.', '[data-action="more"]'],
-  ['❄', 'Маленький секрет', 'Помічаєш сніг? Він падає, поки ти в програмі, і потроху накопичується унизу. Якщо насипле занадто багато — просто закрий і відкрий програму, і все чисто.', '#mainNav'],
+  ['❄', 'Маленький секрет', 'У нас сніг іде, навіть коли надворі його немає! Чим довше сидиш у програмі — тим більше насипає, а за годину може замести весь екран. Закрий і відкрий програму — і сніг розтане. Не подобається — вимкни в налаштуваннях профілю.', '#mainNav'],
   ['⚙', 'Налаштуй під себе', 'У меню <b>«Ще»</b> відкрий <b>Профіль і налаштування</b>: там фон верхньої панелі з готовими варіантами, тема, вкладки для телефона, час цитати дня, резервна копія й повтор цього навчання.', '[data-action="more"]'],
 ];
 let _tourStep = 0;
@@ -2639,6 +2639,13 @@ function openAccEdit() {
         ${[['light','🌿 Світла'],['dark','🌙 Темна'],['sand','🏜 Пісочна']].map(([k, l]) =>
           `<button class="btn ghost sm${(S.game.theme || 'light') === k ? ' acc-theme-on' : ''}" data-action="acc-theme" data-v="${k}">${l}</button>`).join('')}
       </div>
+    </div>
+    <div class="acc-block">
+      <div class="acc-bh">❄️ Сніг</div>
+      <div class="acc-mng" style="margin-top:8px">
+        <button class="btn ghost sm${localStorage.getItem('tdSnowOff') === '1' ? '' : ' acc-theme-on'}" data-action="snow-toggle">${localStorage.getItem('tdSnowOff') === '1' ? 'вимкнено' : 'увімкнено ✓'}</button>
+      </div>
+      <div class="muted" style="font-size:11.5px;margin-top:6px">жартівлива фіча: у нас сніг іде, навіть коли надворі його немає. Чим довше сидиш у програмі — тим більше насипає</div>
     </div>
 
     <div class="acc-group">Сповіщення</div>
@@ -4517,6 +4524,19 @@ document.addEventListener('click', async e => {
     } catch { uiAlert('Не вдалося перевірити оновлення. Перевір інтернет.'); }
   }
   else if (a === 'acc-exit-site') { if (_saveTimer) _saveNow(); if (!localSaveFailed) location.href = 'index.html'; }
+  else if (a === 'snow-toggle') {
+    const off = localStorage.getItem('tdSnowOff') === '1';
+    if (off) {
+      localStorage.removeItem('tdSnowOff');
+      save();
+      location.reload();
+      return;
+    }
+    localStorage.setItem('tdSnowOff', '1');
+    const cvv = document.getElementById('snowCv');
+    if (cvv) cvv.remove();
+    openAccEdit();
+  }
   else if (a === 'qnotif-toggle') {
     const qn = (S.game.qNotif = S.game.qNotif || { time: '09:00' });
     qn.on = !qn.on;

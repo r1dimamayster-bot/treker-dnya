@@ -1,0 +1,5 @@
+2026/12/29-22:15:38.300 bdc Recovering log #3
+2026/12/29-22:15:38.300 bdc Level-0 table #5: started
+2026/12/29-22:15:38.315 bdc Level-0 table #5: 130 bytes OK
+2026/12/29-22:15:38.369 bdc Delete type=0 #3
+2026/12/29-22:15:38.370 bdc Delete type=3 #2

@@ -1,0 +1,5 @@
+2026/12/30-09:14:20.920 5eec Recovering log #3
+2026/12/30-09:14:20.920 5eec Level-0 table #5: started
+2026/12/30-09:14:20.943 5eec Level-0 table #5: 178 bytes OK
+2026/12/30-09:14:21.010 5eec Delete type=0 #3
+2026/12/30-09:14:21.010 5eec Delete type=3 #2
