@@ -10,7 +10,7 @@ const www = join(here, 'www');
 
 const FILES = [
   'app.html', 'index.html', 'styles.css', 'app.js', 'game.js', 'cloud.js', 'profile.js',
-  'quotes.js', 'packs.js', 'updates.js', 'sw.js', 'logo.svg', 'manifest.webmanifest',
+  'quotes.js', 'packs.js', 'updates.js', 'snow.js', 'sw.js', 'logo.svg', 'manifest.webmanifest',
   'privacy.html', 'terms.html', 'icon-180.png', 'icon-192.png', 'icon-512.png'
 ];
 // mobile.js живе в папці mobile/ — канонічний файл нативної логіки
