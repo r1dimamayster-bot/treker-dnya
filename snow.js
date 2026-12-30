@@ -32,7 +32,7 @@
   const intensity = () => 1 + Math.min(9, (Date.now() - t0) / 60000 / 6);
 
   function spawn() {
-    if (flakes.length > Math.min(160, 10 * intensity())) return;
+    if (flakes.length > Math.min(120, 6 * intensity())) return;
     flakes.push({
       x: Math.random() * W,
       y: -8,
@@ -50,7 +50,7 @@
 
   function land(f) {
     const c = Math.max(0, Math.min(COLS - 1, Math.floor(f.x / W * COLS)));
-    const add = f.r * .15;
+    const add = f.r * .35;
     drifts[c] += add;
     /* сніг розповзається на сусідні стовпчики — замет рівніший */
     if (c > 0) drifts[c - 1] += add * .4;
@@ -62,7 +62,7 @@
     const dt = Math.min(50, now - last); last = now;
     acc += dt;
     /* частота появи сніжинок масштабується інтенсивністю */
-    const need = intensity() * dt / 400;
+    const need = intensity() * dt / 800;
     for (let i = 0; i < need; i++) spawn();
     if (Math.random() < need % 1) spawn();
 
@@ -119,20 +119,5 @@
   }
   requestAnimationFrame(frame);
 
-  /* струс телефона змітає сніг: різке прискорення понад поріг, не частіше ніж раз на 2 с */
   window._snowClear = () => { drifts = drifts.map(() => 0); flakes.length = 0; };
-  let lastShake = 0, lx = null, ly = null, lz = null;
-  addEventListener('devicemotion', e => {
-    const a = e.accelerationIncludingGravity;
-    if (!a || a.x == null) return;
-    if (lx !== null) {
-      const d = Math.abs(a.x - lx) + Math.abs(a.y - ly) + Math.abs(a.z - lz);
-      if (d > 32 && Date.now() - lastShake > 2000) {
-        lastShake = Date.now();
-        drifts = drifts.map(() => 0);
-        flakes.length = 0;
-      }
-    }
-    lx = a.x; ly = a.y; lz = a.z;
-  });
 })();
