@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="styles.css?v=340">
+<link rel="stylesheet" href="styles.css?v=341">
 </head>
 <body>
 <script>
@@ -36,7 +36,7 @@ try {
 /* автолікування кешу: якщо сторінку віддано зі старого кешу SW — стираємо все й перезавантажуємо.
    VER тримаємо синхронним із ?v= та td-web-v */
 (async () => {
-  const VER = 340;
+  const VER = 341;
   window.VER = VER;
   try {
     const t = await fetch('sw.js?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
@@ -120,7 +120,7 @@ try {
   #boot .bs{position:relative;width:150px;height:150px}
   #boot .bs svg{position:absolute;inset:0;width:100%;height:100%}
   #boot .bs .fill{clip-path:inset(100% 0 0 0);animation:bsFill 1.6s ease-in-out infinite}
-  #boot .bt{position:absolute;margin-top:200px;color:#8a9478;font:600 14px system-ui;letter-spacing:.12em}
+  #boot .bt{position:absolute;left:0;right:0;top:50%;margin-top:104px;text-align:center;color:#c9cfae;font:700 22px system-ui;letter-spacing:.22em}
   @keyframes bsFill{0%{clip-path:inset(100% 0 0 0)}55%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 0)}}
   #boot.off{opacity:0;transition:.35s;pointer-events:none}
 </style><div class="bs"><svg viewBox="80 100 352 320"><defs>
@@ -139,7 +139,15 @@ try {
   </g>
 </defs>
 <use href="#bootMark" fill="#39422f" stroke="#39422f"/>
-</svg><svg class="fill" viewBox="80 100 352 320"><use href="#bootMark" fill="url(#bootFlag)" stroke="url(#bootFlag)"/></svg></div><div class="bt">ТРЕКЕР ДНЯ</div></div>
+</svg><svg class="fill" viewBox="80 100 352 320">
+<g transform="translate(190 172)"><g fill="#ffd500">
+  <path d="M0 -46 L6.5 -24 L-6.5 -24 Z"/><path d="M0 -46 L6.5 -24 L-6.5 -24 Z" transform="rotate(45)"/>
+  <path d="M0 -46 L6.5 -24 L-6.5 -24 Z" transform="rotate(90)"/><path d="M0 -46 L6.5 -24 L-6.5 -24 Z" transform="rotate(135)"/>
+  <path d="M0 -46 L6.5 -24 L-6.5 -24 Z" transform="rotate(-45)"/><path d="M0 -46 L6.5 -24 L-6.5 -24 Z" transform="rotate(-90)"/>
+  <path d="M0 -46 L6.5 -24 L-6.5 -24 Z" transform="rotate(-135)"/>
+</g><circle r="27" fill="#ffd500"/></g>
+<path d="M120 290 L206 376 L392 190" fill="none" stroke="#005bbb" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></div><div class="bt">ТРЕКЕР ДНЯ</div></div>
 <div class="modal-backdrop" id="modalBackdrop" hidden onclick="if(event.target===this){try{pendingRate=null}catch(e){}this.hidden=true;}">
   <div class="modal" id="modal"></div>
 </div>
@@ -156,13 +164,13 @@ try {
   <div class="pv" id="pvBox"></div>
 </div>
 <input type="file" id="accImportFile" accept=".json,application/json" hidden>
-<script src="profile.js?v=340"></script>
-<script src="cloud.js?v=340"></script>
-<script src="quotes.js?v=340"></script>
-<script src="packs.js?v=340"></script>
-<script src="app.js?v=340"></script>
-<script src="game.js?v=340"></script>
-<script src="snow.js?v=340"></script>
+<script src="profile.js?v=341"></script>
+<script src="cloud.js?v=341"></script>
+<script src="quotes.js?v=341"></script>
+<script src="packs.js?v=341"></script>
+<script src="app.js?v=341"></script>
+<script src="game.js?v=341"></script>
+<script src="snow.js?v=341"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
 </body>
 </html>

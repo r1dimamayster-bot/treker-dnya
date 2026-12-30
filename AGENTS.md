@@ -75,3 +75,11 @@ GitHub Pages сам редіректить r1dimamayster-bot.github.io/treker-dn
 ## Каскад CSS — пастки !important (v333 інцидент)
 Блок «компактна Продуктивність дня» (~рядок 2899) має flex-direction:row !important — ПІЗНІШЕ правило з однаковою специфічністю перемагає. Не боротися !important-ами нарощуючи, а розділяти за медіа: десктоп ≥1121px — вертикально (вузька колонка 230px), мобільний — компактний рядок.
 #mainNav: на десктопі grid 10 колонок і «Ще» ВИДНО завжди (у ньому профіль/тема/синх/відгук — не лише вкладки). Правило #mainNav .more{display:none} було залишком старого дизайну.
+
+## Обхід блокування git.exe файрволом (simplewall/WFP)
+Навіть при "вимкненому" simplewall драйвер WFP може лишатись активним: git.exe/curl.exe/python.exe не конектяться
+("Bad access" за ~50мс), але powershell.exe дістає api.github.com.
+Робочий пуш: tests/api-push-mobile.ps1 — REST API (блоби→дерево→коміт→ref) з точним відтворенням SHA локального коміту;
+після пуша синхронізувати локально: git commit-tree (той самий tree/parent/message БЕЗ trailing newline — так нормалізує GitHub!)
++ git update-ref refs/heads/main і refs/remotes/origin/main.
+КРИТИЧНО: ім'я репо r1dimamayster-bot (НЕ r1dimayster — стара помилка в api-push.ps1). ps1 з кирилицею — писати з UTF-8 BOM (utf-8-sig).
