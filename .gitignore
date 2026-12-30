@@ -24,3 +24,5 @@ test-cache.html
 fix-*.py
 test-probe.html
 tests/dt-prof*/
+mobile/keystore-pass.txt
+mobile/treker-release.keystore
