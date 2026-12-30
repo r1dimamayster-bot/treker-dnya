@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>seed-cal</title></head><body>
+<script>
+// Сід для перевірки календаря/теплової мапи: багато історії + одразу вкладка «Календар».
+(function () {
+  const today = new Date();
+  const fmt = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const ds = fmt(today);
+  const yest = fmt(new Date(today.getTime() - 864e5));
+  const mk = (id, name, cat, w, diff) => ({ id, name, cat, w, days: [0,1,2,3,4,5,6], mdays: null, date: null, metric: null, from: fmt(new Date(today.getTime() - 70 * 864e5)), prio: 3, diff0: diff || 5, time: null, est: null });
+  const data = {
+    tasks: [
+      mk('t1', 'Ранкова пробіжка', 'sport', 3, 5),
+      mk('t2', 'Читати 20 хвилин', 'faith', 2, 4),
+      mk('t3', 'Англійська — 15 слів', 'work', 2, 6),
+      mk('t4', 'Віджимання 30 разів', 'sport', 2, 7)
+    ],
+    log: {},
+    temp: [],
+    notes: [],
+    dreams: [],
+    game: { started: yest, onboard: 1, tourDone: 1, theme: 'light', qdayDay: ds, yearReported: new Date().getFullYear() },
+    ui: { tab: 'cal', range: 'week', noteId: null, dayOffset: 0 },
+    appTime: 0,
+    timer: null
+  };
+  // 60 днів історії з різним відсотком виконання
+  for (let back = 60; back >= 1; back--) {
+    const d = new Date(today.getTime() - back * 864e5);
+    const key = fmt(d);
+    const r = {};
+    const p = (back * 37) % 100; // детермінований «випадковий» відсоток
+    if (p > 20) r.t1 = { done: true, rating: 8, diff: 5, ts: d.getTime() };
+    if (p > 45) r.t2 = { done: true, rating: 7, diff: 4, ts: d.getTime() };
+    if (p > 65) r.t3 = { done: true, rating: 9, diff: 6, ts: d.getTime() };
+    if (p > 85) r.t4 = { done: true, rating: 8, diff: 7, ts: d.getTime() };
+    if (Object.keys(r).length) data.log[key] = r;
+  }
+  data.log[ds] = { t1: { done: true, rating: 10, diff: 5, ts: Date.now() - 36e5 } };
+  const ACC = {
+    current: 'test',
+    accounts: { test: { profile: { name: 'Тестер', bday: '', photo: null, pw: '' }, data } }
+  };
+  localStorage.setItem('habitTracker.v1', JSON.stringify(ACC));
+  document.body.textContent = 'seeded-cal'; setTimeout(() => { location.href = 'app.html'; }, 300);
+})();
+</script>
+</body></html>

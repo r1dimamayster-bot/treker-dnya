@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="styles.css?v=334">
+<link rel="stylesheet" href="styles.css?v=335">
 </head>
 <body>
 <script>
@@ -36,7 +36,7 @@ try {
 /* автолікування кешу: якщо сторінку віддано зі старого кешу SW — стираємо все й перезавантажуємо.
    VER тримаємо синхронним із ?v= та td-web-v */
 (async () => {
-  const VER = 334;
+  const VER = 335;
   window.VER = VER;
   try {
     const t = await fetch('sw.js?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
@@ -58,7 +58,6 @@ try {
   <button class="wbtn ico" data-action="win-full" title="Вікно / на весь екран">◱</button>
   <button class="wbtn ico" data-action="win-close" title="Вийти">✕</button>
 </div>
-<div class="night-snow" aria-hidden="true"><i>❄</i><i>❅</i><i>❄</i><i>❆</i><i>❄</i></div>
 <div class="page">
   <div class="panel-wrap">
     <div class="panel">
@@ -140,13 +139,13 @@ try {
   <div class="pv" id="pvBox"></div>
 </div>
 <input type="file" id="accImportFile" accept=".json,application/json" hidden>
-<script src="profile.js?v=334"></script>
-<script src="cloud.js?v=334"></script>
-<script src="quotes.js?v=334"></script>
-<script src="packs.js?v=334"></script>
-<script src="app.js?v=334"></script>
-<script src="game.js?v=334"></script>
-<script src="snow.js?v=334"></script>
+<script src="profile.js?v=335"></script>
+<script src="cloud.js?v=335"></script>
+<script src="quotes.js?v=335"></script>
+<script src="packs.js?v=335"></script>
+<script src="app.js?v=335"></script>
+<script src="game.js?v=335"></script>
+<script src="snow.js?v=335"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
 </body>
 </html>

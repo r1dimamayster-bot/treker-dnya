@@ -333,8 +333,10 @@ function _computeGameCalc(until) {
     xpDays: {}, totalDone: 0, totalFails: 0, doneDates: [],
   };
   const days = Object.keys(S.log).sort();
-  for (const ds of days) {
-    if (until && ds > until) break;
+  const tds = fmtD(today());
+  const endDs = until && until < tds ? until : tds;
+  for (let _d = days.length ? new Date(days[0] + 'T12:00:00') : null; _d && fmtD(_d) <= endDs; _d = addDays(_d, 1)) {
+    const ds = fmtD(_d);
     if (pausedDay(ds)) continue;
     const entries = S.log[ds] || {};
     const ts = tasksFor(ds);
@@ -349,6 +351,7 @@ function _computeGameCalc(until) {
       const tmCat = t.w * 10 + (t.prio || 3) * 10;
       g.catPot[t.cat] = (g.catPot[t.cat] || 0) + tmCat;
       if (e?.fail) g.totalFails++;
+      else if (!e?.done && ds < tds) g.totalFails++;   // минулий день без відмітки — завдання не виконано
       if (!e?.done) { allDone = false; continue; }
       didAny = true; g.totalDone++;
       g.catEarn[t.cat] = (g.catEarn[t.cat] || 0) + tmCat * (e.rating || 10) / 10;
@@ -457,9 +460,20 @@ const achComeback = () => { let prev = null, n = 0;
   return n; };
 const achNoFailRun = () => { let c = 0, b = 0;
   const days = achDays(); if (!days.length) return 0;
-  for (let d = new Date(days[0] + 'T12:00:00'); fmtD(d) <= fmtD(today()); d = addDays(d, 1)) {
-    const ds = fmtD(d), sc = score(ds), day = S.log[ds] || {};
-    c = (sc.n > 0 && !Object.values(day).some(e => e.fail)) ? c + 1 : 0;
+  const tds = fmtD(today());
+  for (let d = new Date(days[0] + 'T12:00:00'); fmtD(d) <= tds; d = addDays(d, 1)) {
+    const ds = fmtD(d), sc = score(ds);
+    if (sc.n <= 0) continue;                     // день без завдань — нейтральний: не рахує і не рве
+    if (pausedDay(ds)) continue;                 // пауза — нейтральна
+    const day = S.log[ds] || {};
+    let bad = 0, doneN = 0;
+    for (const t of tasksFor(ds)) {
+      const e = day[t.id];
+      if (e?.done) doneN++;
+      else if (e?.fail) bad++;
+      else if (ds < tds) bad++;                  // минулий день без відмітки — пропущено = провал
+    }
+    c = (doneN > 0 && !bad) ? c + 1 : 0;
     b = Math.max(b, c); }
   return b; };
 const achPerfRun = g => { let c = 0, b = 0, prev = null;
@@ -856,6 +870,13 @@ function onChange() {
   // але лише якщо користувач СПРАВДІ ніколи не мав звання (ні поточного, ні рекорду, ні нагород років)
   const rbAny = typeof g_.rankBest === 'number' ? g_.rankBest > 0 : Object.values(g_.rankBest || {}).some(v => v > 0);
   if (g_.ach.soldier && ri === 0 && !rbAny && !(g_.maxLevel > 0) && !(g_.awards || []).length) { delete g_.ach.soldier; changed = true; }
+  // щити серії: дні, поглинуті щитом у поточній серії, — фіксуємо (для звань/досягнень/теплової мапи)
+  for (const ds of (streakInfo().absorbed || [])) if (!g_.frozen[ds]) { g_.frozen[ds] = 1; changed = true; }
+  // разове виправлення v335: «Чистий тиждень» міг видатись через пропущені дні — забираємо нечесне
+  if (!g_.achFix2) {
+    g_.achFix2 = 1; changed = true;
+    if (g_.ach.nofail7 && achNoFailRun() < 7) delete g_.ach.nofail7;
+  }
   // «могильна плита»: досягнення, яке колись видано, ніколи не сповіщає повторно
   g_.achEver = g_.achEver || {};
   for (const k in g_.ach) g_.achEver[k] = 1;
@@ -1543,16 +1564,17 @@ function streakInfo() {
     return sc.n > 0 && (sc.pct >= 80 || frozenDay(ds));
   };
   let d = today(), count = 0, skips = 0, guard = 0;
+  const absorbed = [];
   if (ok(fmtD(d)) !== true) d = addDays(d, -1);         // сьогодні ще не закритий — стартуємо з учора
   while (guard++ < 4000) {
     const ds = fmtD(d), r = ok(ds);
     if (r === true) count++;
     else if (r === 'pause') { /* пропускаємо день без наслідків */ }
-    else if (Math.floor(count / 7) > skips) skips++;    // щит поглинає провалений день
+    else if (Math.floor(count / 7) > skips) { skips++; absorbed.push(ds); }   // щит поглинає провалений день
     else break;
     d = addDays(d, -1);
   }
-  return { n: count, shields: Math.max(0, Math.floor(count / 7) - skips) };
+  return { n: count, shields: Math.max(0, Math.floor(count / 7) - skips), absorbed };
 }
 const _streakDays = streakDays;
 streakDays = () => streakInfo().n;

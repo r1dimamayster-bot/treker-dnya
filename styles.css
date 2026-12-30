@@ -389,24 +389,6 @@ body{
 .hero-ctr{display:flex;justify-content:center}
 .hero-rgt{display:flex;align-items:center;gap:8px;flex:1;justify-content:flex-end;position:relative;z-index:5}
 .hdr-sep{width:1px;height:22px;background:rgba(255,255,255,.18);border-radius:1px;margin:0 3px;flex:none}
-.night-snow{display:none}
-@media(prefers-reduced-motion:no-preference){
-  body.dark:not(:has(#modalBackdrop:not([hidden]),#accBackdrop:not([hidden]),dialog[open])) .night-snow{
-    display:block;position:fixed;inset:0;z-index:35;overflow:hidden;pointer-events:none;user-select:none}
-  .night-snow i{position:absolute;top:-24px;left:8%;font:16px/1 sans-serif;color:#effaff;opacity:0;
-    animation:snowfall 31s 1s linear infinite}
-  .night-snow i:nth-child(2){left:74%;font-size:11px;animation-delay:7s;animation-duration:37s}
-  .night-snow i:nth-child(3){left:42%;font-size:13px;animation-delay:14s;animation-duration:42s}
-  .night-snow i:nth-child(4){left:88%;animation-delay:20s;animation-duration:33s}
-  .night-snow i:nth-child(5){left:25%;font-size:10px;animation-delay:26s;animation-duration:39s}
-  @keyframes snowfall{
-    0%{transform:translate(0,0);opacity:0}
-    4%{opacity:.52}
-    15%{transform:translate(3vw,50vh) rotate(90deg);opacity:.35}
-    29%{opacity:.46}
-    31%,100%{transform:translate(-2vw,calc(100vh + 36px)) rotate(200deg);opacity:0}
-  }
-}
 .tour-head,.tour-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .tour-head{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px}
 .tour-head button{background:none;border:0;padding:9px 0;color:var(--ink);font:inherit;cursor:pointer}
