@@ -32,7 +32,7 @@
   const intensity = () => 1 + Math.min(9, (Date.now() - t0) / 60000 / 6);
 
   function spawn() {
-    if (flakes.length > Math.min(240, 18 * intensity())) return;
+    if (flakes.length > Math.min(160, 10 * intensity())) return;
     flakes.push({
       x: Math.random() * W,
       y: -8,
@@ -62,7 +62,7 @@
     const dt = Math.min(50, now - last); last = now;
     acc += dt;
     /* частота появи сніжинок масштабується інтенсивністю */
-    const need = intensity() * dt / 200;
+    const need = intensity() * dt / 400;
     for (let i = 0; i < need; i++) spawn();
     if (Math.random() < need % 1) spawn();
 
