@@ -4487,7 +4487,7 @@ document.addEventListener('click', async e => {
     const acc = ACC.accounts[ACC.current];
     if (!acc) return;
     const n = +el.dataset.n;
-    const dims = {1:[1024,1536],2:[736,1308],3:[736,1308],4:[606,1077],5:[736,1308],6:[736,1308],7:[736,1249]}[n] || [736,1308];
+    const dims = [1080, 1620];
     const profile = {...acc.profile, bg:'bg-presets/bg' + n + '.jpg', bgW:dims[0], bgH:dims[1], bgX:50, bgY:50, bgOp: acc.profile.bgOp == null ? 45 : acc.profile.bgOp};
     const accounts = {...ACC.accounts, [ACC.current]:{...acc, profile}};
     if (!persistAcc({...ACC, accounts})) return uiAlert('Не вдалося зберегти фон.');
