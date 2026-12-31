@@ -538,6 +538,7 @@ const ACHS = [
   { id: 'dreamok', i: '🏆', n: 'Здійснена мрія',   d: 'одну мрію виконано',                    c: g => g.dreamDone >= 1 },
   // Серії, обсяги, пульс, рівні
   { id: 'st14',    i: '🗓️', n: 'Два тижні вогню',  d: 'серія 14 днів поспіль',                 c: g => g.maxStreak >= 14, p: g => [g.maxStreak, 14] },
+  { id: 'tasks50', i: '🥉', n: 'Півсотні',         d: '50 виконаних завдань',                  c: g => g.totalDone >= 50,  p: g => [g.totalDone, 50] },
   { id: 'tasks100',i: '✅', n: 'Сотня',            d: '100 виконаних завдань',                 c: g => g.totalDone >= 100, p: g => [g.totalDone, 100] },
   { id: 'tasks500',i: '🏅', n: 'П’ятисотий',      d: '500 виконаних завдань',                 c: g => g.totalDone >= 500, p: g => [g.totalDone, 500] },
   { id: 'mo1',     i: '📅', n: 'Місяць вогню',     d: 'закрити місяць на ≥80%',                  c: g => rankInfo().mScores.some(x => x >= 80) },
@@ -630,7 +631,7 @@ const ACH_GROUP = {
   mo1:'meta', mo3:'meta', mo6:'meta', mo9:'meta', perfm:'meta',
   soldier:'meta', serg:'meta', officer:'meta', captain:'meta', general:'meta', starshina:'meta', obozny:'meta', hetman:'meta',
   king:'meta', tsar:'meta', emperor:'meta', world:'meta', galaxy:'meta', eternal:'meta', light:'meta',
-  tasks100:'prog', tasks500:'prog', tasks1k:'prog', days50:'prog', days200:'prog', xp5k:'prog', xp20k:'prog',
+  tasks50:'prog', tasks100:'prog', tasks500:'prog', tasks1k:'prog', days50:'prog', days200:'prog', xp5k:'prog', xp20k:'prog',
   rate9:'prog', quest10:'prog', catl5:'prog', allcats:'prog', onboard:'prog', tmr10:'prog', tmr100:'prog',
   btnall:'prog', taball:'prog', qa30:'prog', pz7:'prog', shield1:'prog', shield5:'prog', quote1:'prog'
 };
@@ -889,10 +890,16 @@ function onChange() {
   for (const k in g_.ach) g_.achEver[k] = 1;
   g_.achNew = g_.achNew || {};                    // розблоковані, але ще не переглянуті — бейдж у розділі
   const newAch = [];
+  // звання-досягнення не відкликаються — військове звання, раз зароблене, лишається в історії
+  const RANK_ACH = { soldier:1, serg:1, officer:1, captain:1, general:1, starshina:1, obozny:1, hetman:1, king:1, tsar:1, emperor:1, world:1, galaxy:1, eternal:1, light:1 };
   for (const a of ACHS) {
     if (!g_.ach[a.id] && a.c(g)) {
       g_.ach[a.id] = achRealDate(a); changed = true;
       if (!g_.achEver[a.id]) { g_.achEver[a.id] = 1; g_.achNew[a.id] = 1; newAch.push(a); }
+    }
+    else if (g_.ach[a.id] && !RANK_ACH[a.id] && !a.c(g)) {
+      // античит: умова більше не виконується (напр. скасовано виконання) — бонус відкликається
+      delete g_.ach[a.id]; changed = true;
     }
   }
   // ≤3 нових — окремі тости; більше — одне підсумкове (розділ позначить непереглянуті)

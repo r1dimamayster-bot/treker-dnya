@@ -9,6 +9,15 @@ const UPDATES = [
   },
 ];
 
+/* ---------- Дорожня карта: заплановані оновлення (показуються окремим блоком) ---------- */
+const ROADMAP = [
+  { i: '👥', t: 'Друзі', x: 'Додавай друзів за кодом — бачитимете прогрес одне одного й підтримуватимете серії разом.' },
+  { i: '🏆', t: 'Рейтинг між друзями', x: 'Тижневі таблиці лідерів: хто стабільніший, у кого довша серія, хто набрав більше балів.' },
+  { i: '🎓', t: 'Наставник', x: 'Досвідчений користувач може стати наставником: бачить твої дні, підказує й допомагає тримати дисципліну.' },
+  { i: '🌍', t: 'Світова статистика', x: 'Анонімні зведені дані всіх користувачів: середня продуктивність країни, найпопулярніші звички, рекордні серії.' },
+  { i: '🌐', t: 'Нові мови інтерфейсу', x: 'Англійська, польська, німецька, французька та іспанська — Трекер дня стане зрозумілим для друзів за кордоном.' },
+];
+
 /* «до/після» для оновлення фону: стандартні теми vs фото користувача */
 function bgCompareHTML() {
   const shot = (src, cap) =>
@@ -76,6 +85,13 @@ function bgCompareHTML() {
 .upd-zoom img{max-width:min(1100px,94vw);max-height:88vh;border-radius:16px;
   box-shadow:0 30px 90px rgba(0,0,0,.7);animation:updIn .3s cubic-bezier(.2,1.1,.3,1)}
 .uc-photo{background-size:cover;background-position:center;border-radius:12px;height:80px}
+/* дорожня карта */
+.upd-roadmap{margin-top:22px;padding-top:8px;border-top:2px solid rgba(200,227,90,.25)}
+.upd-rm-h{font-size:19px;font-weight:800;color:#f2f6ea;padding:14px 0 2px}
+.upd-rm-sub{font-size:12.5px;color:#8a9578;margin:0 0 4px}
+.upd-rm .upd-ico{background:linear-gradient(145deg,rgba(120,150,220,.16),rgba(120,150,220,.04));border-color:rgba(120,150,220,.3)}
+.upd-soon{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  color:#8fb4e8;border:1px solid rgba(120,150,220,.45);border-radius:999px;padding:2px 8px;vertical-align:2px;margin-left:6px}
 @media(max-width:560px){.uc-row2,.uc-row3{grid-template-columns:1fr}}
 `;
   document.head.appendChild(css);
@@ -97,6 +113,15 @@ function bgCompareHTML() {
           ${u.imgs ? `<div class="uc-row" style="margin-top:10px">${u.imgs.map(src => `<div class="uc-photo" style="background-image:url('${src}')"></div>`).join('')}</div>` : ''}
           <span class="upd-date">${u.d}</span></div>
       </div>`).join('')}
+      <div class="upd-roadmap">
+        <div class="upd-rm-h">🔭 Далі в планах</div>
+        <p class="upd-rm-sub">те, над чим уже працюємо — з\'явиться в наступних оновленнях</p>
+        ${ROADMAP.map(r => `
+        <div class="upd-item upd-rm">
+          <div class="upd-ico">${r.i}</div>
+          <div style="flex:1;min-width:0"><h4>${r.t} <span class="upd-soon">скоро</span></h4><p>${r.x}</p></div>
+        </div>`).join('')}
+      </div>
     </div>
   </div>`;
   document.body.appendChild(bd);

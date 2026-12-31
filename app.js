@@ -953,7 +953,6 @@ function vToday() {
 
   return `<section class="grid-today">
     <div class="today-col">
-      ${dayBrief(sel)}
       <div class="act-split">
         <div class="add-wrap">
           <button class="btn lime act-btn" data-action="add-menu" aria-controls="addMenu" aria-haspopup="dialog">＋ Додати</button>
@@ -1128,7 +1127,7 @@ const TOUR = [
   ['✓', 'Відмічай виконане', 'Натисни квадрат біля завдання й оціни результат. Виконаний рядок стане зеленим. Натисни <b>назву завдання</b>, щоб відкрити інші дії.', '.card-tasks tbody tr:first-child'],
   ['⠿', 'Зміни порядок', 'Відкрий <b>Мої завдання</b>. Затисни ⠿ і перетягни рядок. Олівець відкриває назву, категорію та розклад.', '[data-action="tmgr-open"]'],
   ['📅', 'Керуй днем', 'Стрілки змінюють дату, <b>◎</b> повертає на сьогодні. Око ховає виконане, а <b>⏸</b> ставить дні на паузу без втрати серії.', '.card-tasks .week-nav'],
-  ['🎯', 'Збирай серію', 'Кільце показує продуктивність дня. Набирай <b>80% або більше</b>, щоб продовжити серію. Кожні сім днів серії дають щит від одного пропуску.', '.card-prod .ring'],
+  ['🎯', 'Збирай серію', 'Кільце показує продуктивність дня. Набирай <b>80% або більше</b>, щоб продовжити серію. Кожні сім днів серії дають щит від одного пропуску. Тричі на тиждень буває <b>квест</b> — випадкове завдання дня з подвійними балами ⚔️.', '.card-prod .ring'],
   ['🎖', 'Стеж за героєм', 'Смуга показує звання, прогрес до наступного звання та форму за три дні. Натисни її, щоб побачити <b>рекорди й досягнення</b>.', '.gstrip'],
   ['🗂', 'Зазирни в органайзер', 'У <b>Справах</b> плануй разові нагадування без балів, у <b>Блокноті</b> записуй ідеї, а в <b>Мріях</b> відстежуй цілі. Усе це можна створити через «Додати».', '#mainNav'],
   ['☁', 'Де зберігається прогрес?', 'У меню <b>«Ще»</b> живе індикатор синхронізації: сіра крапка — дані на пристрої, зелена — у хмарі. Натисни її, щоб увійти через Google або повторити синхронізацію.', '[data-action="more"]'],
@@ -1584,7 +1583,7 @@ function vStats() {
   ${catRows ? `<section class="card"><div class="card-head"><h3>Ефективність категорій</h3>
     <span class="muted">середнє по днях · клацни рядок — розбивка по днях</span></div>
     <div class="cat-rows">${catRows}</div></section>` : ''}
-  <section class="card" style="margin-top:18px">
+  <section class="card eff-card" style="margin-top:18px">
     <div class="card-head" data-action="eff-toggle" style="cursor:pointer"><h3>Ефективність по завданнях ${effTableOpen ? '▾' : '▸'}</h3><span class="muted">${{ week: 'цей тиждень', month: 'останні 30 днів', all: 'весь час' }[S.ui.range]} · день ${score(ds0).pct}%${typeof monthScore === 'function' ? ` · місяць ${Math.round(monthScore(new Date().getFullYear(), new Date().getMonth()))}%` : ''} · досягнень ${typeof G === 'function' ? Object.keys(G().ach).length : '—'}/${typeof ACHS !== 'undefined' ? ACHS.length : '—'}</span></div>
     ${effTableOpen ? `<table class="task-table">
       <thead><tr><th>Завдання</th><th>Категорія</th><th>Виконано</th><th>Провали</th><th></th><th></th></tr></thead>
@@ -2040,7 +2039,51 @@ function monthForecast() {
 /* теплова мапа року в стилі GitHub: 7 рядків (Пн–Нд) × ~53 колонки тижнів.
    Колір клітинки = % дня: сіре — без завдань/без відміток, блідо-червоне — 0% або
    провали ≥ виконаних, помаранч→лайм→зелений — 1–100%, бірюза — понад 100%. */
+/* мобільна річна мапа: повернута вертикально — 7 колонок (Пн–Нд) × 53 рядки-тижні.
+   Телефон гортaє вниз природно, клітинки великі й читабельні. */
+function heatmapYearVertSVG(y) {
+  const CW = 34, GAP = 5, ST = CW + GAP, PL = 44, PT = 24;
+  const d0 = fmtD(today());
+  const w0 = mondayOf(new Date(y, 0, 1));
+  const seg = (a, b, u) => a.map((c, i) => Math.round(c + (b[i] - c) * u)).join(',');
+  const col = sc => {
+    if (sc.pct <= 0) return '#f0b9ae';
+    if (sc.pct > 100) return '#2fbf71';
+    const t = sc.pct / 100;
+    const C = t < .5 ? [[232,150,60],[213,242,78]] : [[213,242,78],[125,176,92]];
+    return `rgb(${seg(C[0], C[1], t < .5 ? t * 2 : (t - .5) * 2)})`;
+  };
+  const cells = [];
+  for (let d = new Date(y, 0, 1); d.getFullYear() === y; d = addDays(d, 1)) {
+    const ds = fmtD(d), sc = score(ds);
+    const day = S.log[ds];
+    let fl = 0;
+    if (day) for (const e of Object.values(day)) if (e.fail) fl++;
+    let fill = '#e8eae2';
+    let txt = 'без завдань';
+    if (_paused(ds)) { fill = '#c9d4e8'; txt = '⏸ пауза'; }
+    else if (sc.n && ds <= d0) {
+      if (!day) { txt = 'без відміток'; }
+      else if (sc.pct <= 0 || (fl > 0 && fl >= sc.done)) { fill = '#f0b9ae'; txt = sc.pct + '%'; }
+      else { fill = col(sc); txt = sc.pct + '%'; }
+    } else if (sc.n) txt = 'попереду';
+    const wk = Math.floor((d - w0) / 604800000);
+    cells.push(`<rect x="${PL + dayIdx(d) * ST}" y="${PT + wk * ST}" width="${CW}" height="${CW}" rx="7"
+      fill="${fill}"><title>${ds.split('-').reverse().join('.')}: ${txt}</title></rect>`);
+  }
+  const rows = Math.floor((new Date(y, 11, 31) - w0) / 604800000) + 1;
+  const dlbl = DAYS.map((n, c) =>
+    `<text class="hm-lab" x="${PL + c * ST + CW / 2}" y="${PT - 8}" text-anchor="middle">${n}</text>`).join('');
+  const mlbl = MONTHS_S.map((n, m) =>
+    `<text class="hm-lab" x="${PL - 8}" y="${PT + Math.floor((new Date(y, m, 1) - w0) / 604800000) * ST + CW / 2 + 4}" text-anchor="end">${n}</text>`).join('');
+  const lg = ['#e8eae2', '#e8963c', '#d5f24e', '#7db05c', '#2fbf71'].map(c => `<i style="background:${c}"></i>`).join('');
+  return `<svg class="chart-svg hm-svg hm-yvert" viewBox="0 0 ${PL + 7 * ST} ${PT + rows * ST + 4}">${dlbl}${mlbl}${cells.join('')}</svg>
+    <div class="hm-legend"><span>менше</span>${lg}<span>більше</span>
+      <span class="hm-hint">сіре — без даних · червоне — 0% або провали · бірюза — понад 100%</span></div>`;
+}
+
 function heatmapSVG(y) {
+  if (typeof matchMedia === 'function' && matchMedia('(max-width:760px)').matches) return heatmapYearVertSVG(y);
   const CW = 11, GAP = 3, ST = CW + GAP, PL = 30, PT = 16;
   const d0 = fmtD(today());
   const w0 = mondayOf(new Date(y, 0, 1));
@@ -2295,6 +2338,21 @@ function vSupport() {
       </div>
     </div>
     <div class="muted" style="font-size:11.5px;margin-top:14px">Банка відкривається у браузері — там Apple Pay / Google Pay або картка будь-якого банку.</div>
+  </section>
+  <section class="card" style="margin-top:16px">
+    <div class="card-head"><h3>👋 Про розробника</h3></div>
+    <div style="font-size:14px;line-height:1.65;color:var(--ink)">
+      <p style="margin:0 0 10px">Привіт! Я — незалежний український розробник. «Трекер дня» я зробив для себе:
+      хотів трекер звичок, де дисципліна відчувається не як нудні галочки, а як служба — зі званнями,
+      серіями та чесними правилами. Сподобалося — тепер він і в тебе.</p>
+      <p style="margin:0 0 10px">Застосунок живе без реклами та підписок. Якщо маєш ідею, знайшов помилку
+      або просто хочеш сказати дякую — пиши, я читаю все:</p>
+      <div style="display:flex;flex-direction:column;gap:8px;margin:12px 0">
+        <a class="btn ghost" href="mailto:dailytracker.ua@gmail.com" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px">✉️ dailytracker.ua@gmail.com</a>
+        <a class="btn ghost" href="https://treker.pp.ua" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px">🌐 treker.pp.ua</a>
+      </div>
+      <div class="muted" style="font-size:12px">Зроблено в Україні 🇺🇦 · версія ${typeof VER !== 'undefined' ? VER : ''}</div>
+    </div>
   </section>`;
 }
 
@@ -2585,7 +2643,10 @@ function openAccEdit() {
   const done = Object.values(S.log || {}).reduce((a, d) =>
     a + Object.values(d || {}).filter(e => e?.done).length, 0);
   const sd = accShareData();
-  const meta = p.bday ? 'нар. ' + p.bday.split('-').reverse().join('.') + accAge(p.bday) : '';
+  const locTxt = [p.city, p.region ? p.region + ' обл.' : ''].filter(Boolean).join(', ');
+  const meta0 = p.bday ? 'нар. ' + p.bday.split('-').reverse().join('.') + accAge(p.bday) : '';
+  const metaTxt = [meta0, locTxt].filter(Boolean).join(' · ');
+  const meta = esc(metaTxt) + ` <button class="acc-editname" data-action="acc-locedit" title="змінити місце">✎</button>`;
   const cloud = cloudOn();
   const row = (id, ico, title, tag, body) => `<div class="acc-block">
       <button class="acc-bh acc-coll-h" data-action="acc-coll" data-t="${id}" aria-expanded="false" aria-controls="${id}">
@@ -2601,7 +2662,7 @@ function openAccEdit() {
       <input type="file" id="accEditPhotoFile" accept="image/*" hidden>
       <div class="acc-hero-mid">
         <b>${esc(p.name || 'Мій акаунт')} <button class="acc-editname" data-action="acc-rename" title="перейменувати">✎</button></b>
-        <span>${esc(meta) || 'особистий профіль'}</span>
+        <span>${metaTxt ? meta : 'особистий профіль'}</span>
         <div class="acc-rankrow">${rk ? `<span class="acc-ins">${accInsigniaSvg(rk.idx, 18, 25)}</span><em style="color:${rcol}">${rankOf(rk.idx)}</em>` : ''}${sd.lv ? `<i>· рівень ${sd.lv}</i>` : ''}</div>
       </div>
     </div>
@@ -3418,7 +3479,7 @@ function paintRange(inp) {
 }
 
 /* ================= модалка ================= */
-function openModal(id) {
+function openTaskForm(id) {
   const t = id ? S.tasks.find(t => t.id === id) : null;
   const days = t ? t.days : ALL;
   const rep = t?.date ? 'once' : t?.mdays?.length ? 'month' : (t && t.days.length === 7 ? 'day' : 'week');
@@ -3495,6 +3556,11 @@ function openModal(id) {
       <button class="btn" data-action="save-task" data-id="${t ? t.id : ''}">Зберегти</button>
     </div>`;
   document.getElementById('modalBackdrop').hidden = false;
+  wireTaskForm(m, t);
+}
+
+/* спільна розв'язка слухачів форми завдання — використовується і повною формою, і візардом */
+function wireTaskForm(m, t) {
   const PRIO_N = ['низький', 'середній', 'важливий', 'дуже важливий', 'критичний'];
   const updMax = () => {
     const pr = +m.querySelector('#fPrio').value;
@@ -3545,6 +3611,130 @@ function openModal(id) {
   }));
   m.querySelector('#fName').focus();
 }
+
+/* -------- візард створення завдання (пошаровий) -------- */
+function openModal(id) {
+  if (id) return openTaskForm(id);   // редагування — повна форма
+  openTaskWiz();
+}
+
+function openTaskWiz() {
+  const m = document.getElementById('modal');
+  m.classList.remove('wide', 'accwide');
+  const EXAMPLES = ['Ранкова зарядка', 'Читання 20 сторінок', 'Підйом о 6:30', 'Англійська 15 хв',
+                    'Прогулянка 5 км', 'Без солодкого', 'Тренування', 'Вода 2 літри'];
+  m.innerHTML = `
+    <h3 class="add-heading">${addIcon('task')}Нове завдання</h3>
+    <div class="wiz-dots"><i class="on"></i><i></i><i></i><i></i></div>
+
+    <div class="wiz-step" data-s="1">
+      <div class="f-sec">Крок 1 · Що ти хочеш робити?</div>
+      <div class="f-row"><label>Назва завдання</label>
+        <input type="text" id="fName" placeholder="Наприклад: Читання книги" maxlength="120"></div>
+      <div class="wiz-ex"><span class="muted">або обери ідею:</span>
+        <div class="wiz-ex-chips">${EXAMPLES.map(x => `<button type="button" class="wiz-chip" data-x="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+      </div>
+    </div>
+
+    <div class="wiz-step" data-s="2" hidden>
+      <div class="f-sec">Крок 2 · Категорія і час</div>
+      <div class="f-row"><label>Категорія <span class="f-info" title="Група завдань. Категорії качаються окремо — виконання дає XP категорії і піднімає її рівень">i</span></label>
+        <select id="fCat">${Object.entries(CATS).map(([k, c]) =>
+          `<option value="${k}">${c.n}</option>`).join('')}
+          <option value="__new" class="f-newcat">＋ Нова категорія…</option></select></div>
+      <div class="f-row"><label>Час виконання <span class="f-opt">— необов'язково</span> <span class="f-info" title="Плановий час виконання — показується біля назви і нагадує в стрічці">i</span></label>
+        <input type="time" id="fTime" class="t-in" value=""></div>
+      <div class="f-row"><label class="f-check"><input type="checkbox" id="fHasM"> Рахувати кількість (сторінки, км, грн…) <span class="f-opt">— необов'язково</span></label>
+        <div id="fMbox" class="f-mbox" style="display:none">
+          <label class="f-sublabel">Чим вимірюємо</label>
+          <div class="f-units">
+            ${['хв', 'стор.', 'км', 'грн', 'рази', 'кг'].map(u =>
+              `<button type="button" class="f-unit" data-u="${u}">${u}</button>`).join('')}
+          </div>
+          <input type="text" id="fUnit" class="f-unit-in" value="" placeholder="…або своя одиниця (напр. км греблі)">
+        </div></div>
+    </div>
+
+    <div class="wiz-step" data-s="3" hidden>
+      <div class="f-sec">Крок 3 · Скільки балів варте?</div>
+      <div class="f-row"><label>Важкість: <span class="w-out" id="fWv">5</span> / 10 <span class="f-info" title="Наскільки велика це справа. Дрібна (полити квіти) — 1–3 · звичайна — 4–6 · велика (тренування) — 7–10. Більша вага = більше відсотків у підсумку дня">i</span></label>
+        <div class="w-range-row"><input type="range" class="f-range" id="fW" min="1" max="10" step="1" value="5"></div>
+      </div>
+      <div class="f-row"><label>Пріоритет: <b id="fPv">3 — важливий</b> <span class="f-info" title="Наскільки терміново. Кожен рівень додає +10% до максимуму балів">i</span></label>
+        <input type="range" class="f-range" id="fPrio" min="1" max="5" step="1" value="3">
+      </div>
+      <input type="hidden" id="fD0" value="5"><span id="fD0v" hidden>5</span>
+    </div>
+
+    <div class="wiz-step" data-s="4" hidden>
+      <div class="f-sec">Крок 4 · Коли виконувати?</div>
+      <div class="f-row"><label>Повтор</label>
+        <select id="fRep">
+          <option value="week" selected>дні тижня</option>
+          <option value="day">щодня</option>
+          <option value="month">дати місяця</option>
+          <option value="once">один раз (дата)</option>
+        </select></div>
+      <div class="f-row" id="fWeekBox"><label>Дні виконання</label>
+        <div class="day-chips">${DAYS.map((n, i) =>
+          `<label class="day-chip"><input type="checkbox" class="fDay" value="${i}"><span>${n}</span></label>`).join('')}</div>
+        <div class="f-presets">
+          <button type="button" class="f-pre" data-days="0,1,2,3,4,5,6">Всі</button>
+          <button type="button" class="f-pre" data-days="0,1,2,3,4">Будні</button>
+          <button type="button" class="f-pre" data-days="5,6">Вихідні</button>
+        </div></div>
+      <div class="f-row" id="fMonthBox" style="display:none"><label>Числа місяця</label>
+        <div class="day-chips mdays">${Array.from({ length: 31 }, (_, i) => i + 1).map(dn =>
+          `<label class="day-chip"><input type="checkbox" class="fMDay" value="${dn}"><span>${dn}</span></label>`).join('')}</div>
+      </div>
+      <div class="f-row" id="fOnceBox" style="display:none"><label>Дата виконання</label>
+        <input type="date" id="fDate" class="date-in" value="${fmtD(addDays(today(), S.ui.dayOffset || 0))}">
+      </div>
+      <div class="f-row" id="fFromBox"><label>Діє з дати</label>
+        <input type="date" id="fFrom" class="date-in" value="${fmtD(today())}">
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn ghost" data-action="close-modal">Скасувати</button>
+      <button class="btn ghost" id="wizBack" hidden>← Назад</button>
+      <button class="btn" id="wizNext">Далі →</button>
+      <button class="btn lime" data-action="save-task" data-id="" id="wizSave" hidden>Зберегти ✓</button>
+    </div>`;
+  document.getElementById('modalBackdrop').hidden = false;
+
+  let ws = 1;
+  const showW = n => {
+    ws = n;
+    m.querySelectorAll('.wiz-step').forEach(s => s.hidden = +s.dataset.s !== n);
+    m.querySelectorAll('.wiz-dots i').forEach((d, k) => d.classList.toggle('on', k < n));
+    m.querySelector('#wizBack').hidden = n === 1;
+    m.querySelector('#wizNext').hidden = n === 4;
+    m.querySelector('#wizSave').hidden = n !== 4;
+    if (n === 4) {   // показати правильні розкладні блоки
+      const v = m.querySelector('#fRep').value;
+      m.querySelector('#fWeekBox').style.display = v === 'week' ? '' : 'none';
+      m.querySelector('#fMonthBox').style.display = v === 'month' ? '' : 'none';
+      m.querySelector('#fOnceBox').style.display = v === 'once' ? '' : 'none';
+      m.querySelector('#fFromBox').style.display = v === 'once' ? 'none' : '';
+    }
+  };
+  m.querySelector('#wizNext').addEventListener('click', () => {
+    if (ws === 1) {
+      const nm = m.querySelector('#fName');
+      if (!nm.value.trim()) { nm.focus(); nm.classList.add('shake'); setTimeout(() => nm.classList.remove('shake'), 500); return; }
+    }
+    if (ws < 4) showW(ws + 1);
+  });
+  m.querySelector('#wizBack').addEventListener('click', () => { if (ws > 1) showW(ws - 1); });
+  m.querySelectorAll('.wiz-chip').forEach(b => b.addEventListener('click', () => {
+    m.querySelector('#fName').value = b.dataset.x;
+    showW(2);
+  }));
+  wireTaskForm(m, null);
+  showW(1);
+}
+
 
 /* примітка до завдання на конкретний день */
 /* ---------- мобільна шторка дій по завданню ---------- */
@@ -4425,7 +4615,9 @@ document.addEventListener('click', async e => {
     const id = 'a' + Date.now();
     const data = freshData(accPackGet ? accPackGet() : 'empty');
     data.game = {name, started:fmtD(today())};
-    ACC.accounts[id] = {profile:{name, bday, photo:accNewPhoto, pw}, data};
+    const region = document.getElementById('accRegion').value;
+    const city = document.getElementById('accCity').value.trim();
+    ACC.accounts[id] = {profile:{name, bday, region, city, photo:accNewPhoto, pw}, data};
     enterAccount(id, true);
   }
   else if (a === 'acc-del') {
@@ -4445,6 +4637,21 @@ document.addEventListener('click', async e => {
         render();
         openAccEdit();
       }
+    }
+  }
+  else if (a === 'acc-locedit') {
+    const cur = ACC.accounts[ACC.current];
+    if (!cur) return;
+    cur.profile = cur.profile || {};
+    const obl = ['','Вінницька','Волинська','Дніпропетровська','Донецька','Житомирська','Закарпатська','Запорізька','Івано-Франківська','Київська','Кіровоградська','Луганська','Львівська','Миколаївська','Одеська','Полтавська','Рівненська','Сумська','Тернопільська','Харківська','Херсонська','Хмельницька','Черкаська','Чернівецька','Чернігівська','АР Крим','м. Київ'];
+    const lst = obl.map((o,i) => (i ? i + '. ' : '0. — не вказувати — ') + o).join('\n');
+    const rN = parseInt((await uiPrompt('Обери номер області:\n' + lst, String(Math.max(0, obl.indexOf(cur.profile.region || ''))), '📍 Область')) || '', 10);
+    if (!isNaN(rN) && rN >= 0 && rN < obl.length) {
+      cur.profile.region = obl[rN] || '';
+      const ct = ((await uiPrompt('Місто/селище:', cur.profile.city || '', '📍 Місто')) || '').trim();
+      cur.profile.city = ct;
+      persistAcc();
+      openAccEdit();
     }
   }
   else if (a === 'acc-bgpick') {
@@ -5602,6 +5809,11 @@ function showAccNew() {
     <div id="createError" role="alert" class="acc-err"></div>
     <div class="f-row"><label>Ім'я</label><input type="text" id="accName" class="acc-in" placeholder="напр. Дмитро" maxlength="30"></div>
     <div class="f-row"><label>День народження</label><input type="date" id="accBday" class="acc-in"></div>
+    <div class="f-row"><label>Область (не обов'язково)</label><select id="accRegion" class="acc-in">
+      <option value="">— не вказувати —</option>
+      ${['Вінницька','Волинська','Дніпропетровська','Донецька','Житомирська','Закарпатська','Запорізька','Івано-Франківська','Київська','Кіровоградська','Луганська','Львівська','Миколаївська','Одеська','Полтавська','Рівненська','Сумська','Тернопільська','Харківська','Херсонська','Хмельницька','Черкаська','Чернівецька','Чернігівська','АР Крим','м. Київ'].map(r => `<option>${r}</option>`).join('')}
+    </select></div>
+    <div class="f-row"><label>Місто (не обов'язково)</label><input type="text" id="accCity" class="acc-in" placeholder="напр. Львів" maxlength="40"></div>
     <div class="f-row"><label>Фото (не обов'язково)</label>
       <div style="display:flex;gap:10px;align-items:center">
         <span class="acc-ph sm" id="accPhotoPrev">${accNewPhoto ? `<img src="${accNewPhoto}">` : '🧍'}</span>

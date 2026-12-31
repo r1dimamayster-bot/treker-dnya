@@ -1,0 +1,36 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%}iframe{width:100%;height:100%;border:0}#err{position:fixed;top:0;left:0;right:0;background:red;color:white;font:16px monospace;z-index:99;padding:8px;white-space:pre-wrap}</style></head>
+<body>
+<div id="err" hidden></div>
+<iframe id="f" src="app.html#today"></iframe>
+<script>
+const step = +(new URLSearchParams(location.search).get('step') || 1);
+const f = document.getElementById('f');
+const showErr = t => { const e = document.getElementById('err'); e.hidden = false; e.textContent = t; };
+f.onload = () => {
+  setTimeout(() => {
+    try {
+      const w = f.contentWindow;
+      if (typeof w.openModal !== 'function') return showErr('openModal недоступний: ' + typeof w.openModal);
+      const bt = w.document.getElementById('boot');
+      if (bt) bt.style.display = 'none';
+      const st = w.document.createElement('style');
+      st.textContent = '*{animation:none!important;transition:none!important}';
+      w.document.head.appendChild(st);
+      w.openModal(null);
+      const doc = w.document;
+      if (!doc.getElementById('wizNext')) return showErr('wizNext не з\'явився — візард не відкрився');
+      const fill = () => {
+        const nm = doc.getElementById('fName');
+        if (nm && !nm.value) nm.value = 'Читання 20 сторінок';
+      };
+      fill();
+      for (let i = 1; i < step; i++) {
+        fill();
+        doc.getElementById('wizNext').click();
+      }
+    } catch (e) { showErr('ERR: ' + e.message + '\n' + (e.stack || '').slice(0, 300)); }
+  }, 2500);
+};
+</script>
+</body></html>
