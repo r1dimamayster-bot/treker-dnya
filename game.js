@@ -182,6 +182,17 @@ function _rankInfoCalc(y = new Date().getFullYear(), cm = new Date().getMonth())
     const pot = cur >= 150 ? 3 : cur >= 130 ? 2 : cur >= 90 ? 1.5 : cur >= 50 ? 1 : cur / 50;  // незакритий — частково
     idx = Math.min(56, Math.floor(me + pot));
   }
+  // військове звання не відбирають: раз зароблене звання-досягнення — постійна підлога рангу,
+  // інакше екран суперечить сам собі («ти Солдат» + «ще трохи до Солдата»)
+  if (isCur) {
+    try {
+      const RANK_FLOOR = { soldier: 1, serg: 4, officer: 11, captain: 14, general: 21, obozny: 27, hetman: 28, king: 29, tsar: 30, emperor: 31, world: 39, eternal: 54 };
+      const ach = (typeof G === 'function' ? G().ach : null) || {};
+      let fl = -1;
+      for (const k in RANK_FLOOR) if (ach[k]) fl = Math.max(fl, RANK_FLOOR[k]);
+      if (fl >= 0 && idx < fl) idx = fl;
+    } catch (e) {}
+  }
   const ladderNext = Math.min(56, idx + 1);
   const needEq = ladderNext - me;                     // скільки міс.-екв. бракує цього місяця
   const ladderNeed = idx >= 56 ? null
@@ -263,16 +274,22 @@ function vQuotes() {
     </div>`).join('');
   return `<section class="card">
     <div class="card-h"><h3>💬 Цитати (${all.length}${customN ? ` · своїх ${customN}` : ''})</h3></div>
-    <div class="qt-add">
-      <input id="qAddTxt" class="t-in" style="flex:1" maxlength="300" placeholder="«Текст цитати» — Автор"
-        oninput="var c=document.getElementById('qAddCnt');if(c)c.textContent=this.value.length+'/300'"
-        onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('qAddBtn').click();}">
-      <button class="btn sm" id="qAddBtn" data-action="q-add">＋ Додати</button>
-      <button class="btn ghost sm" data-action="q-reset" title="повернути базові цитати (свої лишаться)">↺ Базові</button>
-      <button class="btn danger sm" data-action="q-clear" title="видалити всі цитати — і базові, і свої">🗑 Очистити</button>
+    <div class="qt-addbox">
+      <div class="qt-addbox-h">✍️ Додати свою цитату</div>
+      <textarea id="qAddTxt" class="t-in qt-ta" maxlength="300" rows="2" placeholder="«Текст цитати» — Автор"
+        oninput="var c=document.getElementById('qAddCnt');if(c)c.textContent=this.value.length+'/300'"></textarea>
+      <div class="qt-addrow">
+        <span class="muted" id="qAddCnt" style="font-size:10.5px">0/300</span>
+        <button class="btn lime sm" id="qAddBtn" data-action="q-add">＋ Додати цитату</button>
+      </div>
     </div>
-    <div class="muted" id="qAddCnt" style="font-size:10.5px;margin:-6px 2px 8px;text-align:right">0/300</div>
-    <input class="t-in qt-search" placeholder="🔍 пошук цитати…" oninput="qFilter(this.value)">
+    <div class="qt-listhead">
+      <input class="t-in qt-search" placeholder="🔍 пошук у списку…" oninput="qFilter(this.value)">
+      <div class="qt-mng">
+        <button class="btn ghost sm" data-action="q-reset" title="повернути базові цитати (свої лишаться)">↺ Базові</button>
+        <button class="btn ghost sm danger-t" data-action="q-clear" title="видалити всі цитати — і базові, і свої">🗑 Очистити</button>
+      </div>
+    </div>
     <div class="qt-list">${rows}</div>
   </section>`;
 }
@@ -1213,6 +1230,7 @@ function vHero() {
         </div>
         <div class="g-hero-stats">
           <div class="g-streak" title="Серія днів ≥80%">🔥<b>${streakDays()}</b><span>дн.</span></div>
+          <div class="g-streak g-avgp" title="Середній відсоток виконання за всі дні — основа майбутнього рейтингу">Ø<b>${g.avgPct || 0}</b><span>%</span></div>
         </div>
       </div>
       <div class="g-quote">${quoteOfDay()}</div>

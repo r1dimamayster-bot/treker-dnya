@@ -2538,10 +2538,30 @@ async function accSharePng() {
   const cv = document.createElement('canvas');
   cv.width = 1080; cv.height = 1920;
   const x = cv.getContext('2d');
-  // фон
-  const g = x.createLinearGradient(0, 0, 1080, 1920);
-  g.addColorStop(0, '#3c4a38'); g.addColorStop(.5, '#232b20'); g.addColorStop(1, '#151b13');
-  x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
+  // фон: власне фото користувача (як у застосунку), поверх — темна пелена для читабельності
+  let bgImg = null;
+  if (p.bg) {
+    try {
+      const src = p.bg.startsWith('data:') || p.bg.startsWith('http') ? p.bg : p.bg;
+      bgImg = await new Promise(res => {
+        const im = new Image();
+        im.onload = () => res(im); im.onerror = () => res(null);
+        im.src = src;
+        setTimeout(() => res(null), 4000);
+      });
+    } catch (e) { bgImg = null; }
+  }
+  if (bgImg) {
+    const sc = Math.max(1080 / bgImg.width, 1920 / bgImg.height);
+    x.drawImage(bgImg, (1080 - bgImg.width * sc) / 2, (1920 - bgImg.height * sc) / 2, bgImg.width * sc, bgImg.height * sc);
+    const dim = x.createLinearGradient(0, 0, 0, 1920);
+    dim.addColorStop(0, 'rgba(12,16,10,.72)'); dim.addColorStop(.5, 'rgba(12,16,10,.8)'); dim.addColorStop(1, 'rgba(12,16,10,.88)');
+    x.fillStyle = dim; x.fillRect(0, 0, 1080, 1920);
+  } else {
+    const g = x.createLinearGradient(0, 0, 1080, 1920);
+    g.addColorStop(0, '#3c4a38'); g.addColorStop(.5, '#232b20'); g.addColorStop(1, '#151b13');
+    x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
+  }
   const rg = x.createRadialGradient(540, 640, 60, 540, 640, 800);
   rg.addColorStop(0, 'rgba(213,242,78,.22)'); rg.addColorStop(1, 'rgba(213,242,78,0)');
   x.fillStyle = rg; x.fillRect(0, 0, 1080, 1920);
@@ -2579,20 +2599,27 @@ async function accSharePng() {
           i2.onload = () => res(i2); i2.onerror = rej;
           i2.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
         });
-        x.drawImage(im, 540 - 46 - 150, rankY - 62, 92, 126);
+        x.drawImage(im, 540 - 46 - 170, rankY - 56, 92, 126);
       } catch {}
     }
-    x.fillStyle = rcol; x.font = '800 46px system-ui, sans-serif';
-    x.fillText((typeof rankOf === 'function' ? rankOf(rk.idx) : '').toUpperCase(), svg ? 540 + 60 : 540, rankY);
+    x.fillStyle = rcol; x.font = '800 68px system-ui, sans-serif';
+    x.fillText((typeof rankOf === 'function' ? rankOf(rk.idx) : '').toUpperCase(), svg ? 540 + 60 : 540, rankY + 12);
   }
   if (sd.lv) {
     x.fillStyle = '#d5f24e'; x.font = '700 34px system-ui, sans-serif';
     x.fillText('РІВЕНЬ ' + sd.lv, 540, rankY + 58);
   }
+  // середній відсоток усіх днів — ключова метрика (майбутній рейтинг будуватиметься на ній)
+  const cg = (typeof computeGame === 'function') ? computeGame() : {};
+  const avgP = cg.avgPct || 0;
+  x.fillStyle = 'rgba(213,242,78,.12)';
+  x.beginPath(); x.roundRect(140, 1150, 800, 74, 22); x.fill();
+  x.fillStyle = '#d5f24e'; x.font = '800 40px system-ui, sans-serif';
+  x.fillText('СЕРЕДНІЙ РЕЗУЛЬТАТ: ' + avgP + '%', 540, 1200);
   // статистика — 2×2
   const stats = [[n, 'днів історії'], [done, 'завдань виконано'], [si.n, 'днів серії ≥80%'], [sd.achN, 'нагород']];
   stats.forEach(([v, l], i) => {
-    const bx = 170 + (i % 2) * 380, by = 1240 + Math.floor(i / 2) * 220;
+    const bx = 170 + (i % 2) * 380, by = 1270 + Math.floor(i / 2) * 210;
     x.fillStyle = 'rgba(255,255,255,.07)';
     x.beginPath(); x.roundRect(bx, by, 340, 190, 28); x.fill();
     x.fillStyle = '#d5f24e'; x.font = '800 76px system-ui, sans-serif';
@@ -2756,6 +2783,7 @@ function openAccEdit() {
         <span class="shc-rank" style="color:${rcol}">${rk && typeof rankOf === 'function' ? rankOf(rk.idx) : ''}</span>
         ${sd.lv ? `<span class="shc-lv">рівень ${sd.lv}</span>` : ''}
       </div>
+      <div class="shc-avg">середній результат: <b>${(typeof computeGame === 'function' ? computeGame().avgPct : 0)}%</b></div>
       <div class="shc-stats">
         <div><b>${n}</b><span>днів</span></div>
         <div><b>${done}</b><span>завдань</span></div>
@@ -3722,8 +3750,9 @@ function openTaskWiz() {
   });
   m.querySelector('#wizBack').addEventListener('click', () => { if (ws > 1) showW(ws - 1); });
   m.querySelectorAll('.wiz-chip').forEach(b => b.addEventListener('click', () => {
-    m.querySelector('#fName').value = b.dataset.x;
-    showW(2);
+    const nm = m.querySelector('#fName');
+    nm.value = b.dataset.x;
+    nm.focus();
   }));
   wireTaskForm(m, null);
   showW(1);
@@ -4351,7 +4380,7 @@ document.addEventListener('click', async e => {
   const a = el.dataset.action;
   if (a === 'more') return document.getElementById('moreDialog').showModal();
   if (a === 'whats-new') { document.getElementById('moreDialog').close(); if (window.openUpdates) openUpdates(); return; }
-  if (el.closest('#moreDialog')) document.getElementById('moreDialog').close();
+  if (el.closest('#moreDialog') && a !== 'theme') document.getElementById('moreDialog').close();
   // статистика використання для досягнень
   try {
     const st = (G().stat = G().stat || {});
@@ -4662,7 +4691,17 @@ document.addEventListener('click', async e => {
     const rN = parseInt((await uiPrompt('Обери номер області:\n' + lst, String(Math.max(0, obl.indexOf(cur.profile.region || ''))), '📍 Область')) || '', 10);
     if (!isNaN(rN) && rN >= 0 && rN < obl.length) {
       cur.profile.region = obl[rN] || '';
-      const ct = ((await uiPrompt('Місто/селище:', cur.profile.city || '', '📍 Місто')) || '').trim();
+      const cts = CITIES_UA[cur.profile.region] || [];
+      let ct = '';
+      if (cts.length) {
+        const clst = cts.map((o, i) => (i + 1) + '. ' + o).join('\n');
+        const curI = Math.max(0, cts.indexOf(cur.profile.city || '') + 1);
+        const cN = parseInt((await uiPrompt('Обери номер міста (0 — не вказувати):\n0. — не вказувати —\n' + clst, String(curI), '📍 Місто')) || '', 10);
+        if (!isNaN(cN) && cN >= 0 && cN <= cts.length) ct = cN ? cts[cN - 1] : (cur.profile.city || '');
+        else ct = cur.profile.city || '';
+      } else {
+        ct = ((await uiPrompt('Місто/селище:', cur.profile.city || '', '📍 Місто')) || '').trim();
+      }
       cur.profile.city = ct;
       persistAcc();
       openAccEdit();
@@ -5817,6 +5856,9 @@ function showAccPw(id, err) {
   i.onkeydown = e => { if (e.key === 'Enter') document.querySelector('[data-action="acc-login"]').click(); };
 }
 
+/* міста України по областях: обласні центри + значні міста/смт — вибір без помилок у написанні */
+const CITIES_UA = {"Вінницька": ["Вінниця", "Жмеринка", "Могилів-Подільський", "Хмільник", "Козятин", "Ладижин", "Тульчин", "Гайсин", "Бар", "Калинівка", "Немирів", "Погребище", "Шаргород", "Ямпіль", "Іллінці", "Липовець"], "Волинська": ["Луцьк", "Володимир", "Ковель", "Нововолинськ", "Рожище", "Ківерці", "Локачі", "Маневичі", "Ратне", "Шацьк", "Любомль", "Горохів", "Камінь-Каширський"], "Дніпропетровська": ["Дніпро", "Кривий Ріг", "Кам'янське", "Нікополь", "Павлоград", "Новомосковськ", "Марганець", "Покров", "Жовті Води", "Синельникове", "Тернівка", "Першотравенськ", "Вільногірськ", "П'ятихатки", "Апостолове", "Петропавлівка", "Солоне", "Царичанка"], "Донецька": ["Донецьк", "Маріуполь", "Макіївка", "Горлівка", "Краматорськ", "Слов'янськ", "Бахмут", "Покровськ", "Костянтинівка", "Дружківка", "Лиман", "Торецьк", "Авдіївка", "Волноваха", "Добропілля", "Святогірськ", "Мирноград", "Селидове", "Угледар", "Ясинувата"], "Житомирська": ["Житомир", "Бердичів", "Коростень", "Новоград-Волинський", "Малин", "Овруч", "Радомишль", "Баранівка", "Олевськ", "Андрушівка", "Чуднів", "Попільня", "Ружин", "Народичі"], "Закарпатська": ["Ужгород", "Мукачево", "Хуст", "Берегове", "Виноградів", "Тячів", "Рахів", "Свалява", "Іршава", "Воловець", "Міжгір'я", "Великий Бичків", "Ясіня", "Солотвино"], "Запорізька": ["Запоріжжя", "Мелітополь", "Бердянськ", "Енергодар", "Токмак", "Пологи", "Василівка", "Дніпрорудне", "Гуляйполе", "Оріхів", "Приморськ", "Кам'янка-Дніпровська", "Кирилівка"], "Івано-Франківська": ["Івано-Франківськ", "Калуш", "Коломия", "Долина", "Бурштин", "Надвірна", "Болехів", "Снятин", "Городенка", "Тисмениця", "Косів", "Верховина", "Яремче", "Тлумач", "Рогатин", "Галич"], "Київська": ["Біла Церква", "Бровари", "Бориспіль", "Фастів", "Ірпінь", "Буча", "Вишневе", "Обухів", "Славутич", "Васильків", "Боярка", "Вишгород", "Гостомель", "Миронівка", "Сквира", "Узин", "Яготин", "Кагарлик", "Тетіїв", "Переяслав"], "Кіровоградська": ["Кропивницький", "Олександрія", "Світловодськ", "Знам'янка", "Долинська", "Гайворон", "Новомиргород", "Мала Виска", "Новоукраїнка", "Помічна", "Бобринець"], "Луганська": ["Луганськ", "Сєвєродонецьк", "Лисичанськ", "Рубіжне", "Алчевськ", "Кадіївка", "Кремінна", "Сватове", "Старобільськ", "Новопсков", "Біловодськ", "Марківка", "Троїцьке"], "Львівська": ["Львів", "Дрогобич", "Червоноград", "Стрий", "Самбір", "Трускавець", "Борислав", "Моршин", "Новий Розділ", "Золочів", "Броди", "Буськ", "Городок", "Жовква", "Кам'янка-Бузька", "Миколаїв", "Перемишляни", "Пустомити", "Радехів", "Сколе", "Сокаль", "Старий Самбір", "Стебник", "Турка", "Яворів", "Новояворівськ", "Жидачів", "Рава-Руська", "Винники"], "Миколаївська": ["Миколаїв", "Первомайськ", "Вознесенськ", "Южноукраїнськ", "Новий Буг", "Очаків", "Снігурівка", "Баштанка", "Нова Одеса", "Коблево"], "Одеська": ["Одеса", "Чорноморськ", "Ізмаїл", "Білгород-Дністровський", "Подільськ", "Южне", "Кілія", "Рені", "Балта", "Кодима", "Березівка", "Арциз", "Татарбунари", "Сарата", "Теплодар", "Біляївка", "Роздільна", "Вилкове", "Болград"], "Полтавська": ["Полтава", "Кременчук", "Горішні Плавні", "Лубни", "Миргород", "Гадяч", "Зіньків", "Карлівка", "Кобеляки", "Решетилівка", "Хорол", "Пирятин", "Гребінка", "Диканька", "Шишаки", "Чорнухи", "Нові Санжари"], "Рівненська": ["Рівне", "Вараш", "Дубно", "Острог", "Здолбунів", "Костопіль", "Сарни", "Радивилів", "Березне", "Корець", "Демидівка", "Млинів"], "Сумська": ["Суми", "Конотоп", "Шостка", "Охтирка", "Ромни", "Глухів", "Лебедин", "Путивль", "Білопілля", "Кролевець", "Буринь", "Тростянець", "Ворожба", "Недригайлів", "Ямпіль", "Середина-Буда"], "Тернопільська": ["Тернопіль", "Чортків", "Кременець", "Бережани", "Збараж", "Бучач", "Почаїв", "Залізці", "Гусятин", "Ланівці", "Шумськ", "Підволочиськ", "Скалат", "Теребовля", "Копичинці", "Зборів"], "Харківська": ["Харків", "Лозова", "Ізюм", "Куп'янськ", "Чугуїв", "Балаклія", "Мерефа", "Люботин", "Первомайський", "Вовчанськ", "Дергачі", "Зміїв", "Красноград", "Барвінкове", "Богодухів", "Валки", "Південне", "Солоницівка", "Пісочин"], "Херсонська": ["Херсон", "Нова Каховка", "Каховка", "Олешки", "Скадовськ", "Гола Пристань", "Генічеськ", "Чаплинка", "Берислав", "Таврійськ", "Калинівське", "Великі Копані", "Асканія-Нова"], "Хмельницька": ["Хмельницький", "Кам'янець-Подільський", "Шепетівка", "Нетішин", "Славута", "Старокостянтинів", "Полонне", "Ізяслав", "Волочиськ", "Городок", "Деражня", "Дунаївці", "Красилів", "Летичів", "Чорний Острів", "Ярмолинці"], "Черкаська": ["Черкаси", "Умань", "Сміла", "Золотоноша", "Канів", "Корсунь-Шевченківський", "Шпола", "Звенигородка", "Тальне", "Чигирин", "Христинівка", "Катеринопіль", "Маньківка", "Лисянка"], "Чернівецька": ["Чернівці", "Новодністровськ", "Хотин", "Сторожинець", "Кіцмань", "Заставна", "Вижниця", "Сокиряни", "Новоселиця", "Герца", "Вашківці"], "Чернігівська": ["Чернігів", "Ніжин", "Прилуки", "Бахмач", "Носівка", "Корюківка", "Ічня", "Козелець", "Ріпки", "Сновськ", "Мена", "Седнів", "Куликівка"], "АР Крим": ["Сімферополь", "Севастополь", "Керч", "Ялта", "Феодосія", "Євпаторія", "Алушта", "Бахчисарай", "Джанкой", "Судак", "Саки", "Армянськ", "Красноперекопськ", "Білогірськ", "Щолкіне", "Коктебель"], "м. Київ": ["Київ"]};
+
 let accNewPhoto = null, accPackGet = null;
 function showAccNew() {
   document.getElementById('accBox').innerHTML = `<h2>Новий акаунт</h2>
@@ -5827,7 +5869,9 @@ function showAccNew() {
       <option value="">— не вказувати —</option>
       ${['Вінницька','Волинська','Дніпропетровська','Донецька','Житомирська','Закарпатська','Запорізька','Івано-Франківська','Київська','Кіровоградська','Луганська','Львівська','Миколаївська','Одеська','Полтавська','Рівненська','Сумська','Тернопільська','Харківська','Херсонська','Хмельницька','Черкаська','Чернівецька','Чернігівська','АР Крим','м. Київ'].map(r => `<option>${r}</option>`).join('')}
     </select></div>
-    <div class="f-row"><label>Місто (не обов'язково)</label><input type="text" id="accCity" class="acc-in" placeholder="напр. Львів" maxlength="40"></div>
+    <div class="f-row"><label>Місто (не обов'язково)</label><select id="accCity" class="acc-in" disabled>
+      <option value="">— спочатку оберіть область —</option>
+    </select></div>
     <div class="f-row"><label>Фото (не обов'язково)</label>
       <div style="display:flex;gap:10px;align-items:center">
         <span class="acc-ph sm" id="accPhotoPrev">${accNewPhoto ? `<img src="${accNewPhoto}">` : '🧍'}</span>
@@ -5840,6 +5884,14 @@ function showAccNew() {
     <div class="modal-actions"><button class="btn ghost" data-action="acc-list">← назад</button>
       <button class="btn" data-action="acc-create">Створити</button></div>`;
   accPackGet = renderPackGrid(document.getElementById('accPackGrid'), 'empty');
+  document.getElementById('accRegion').addEventListener('change', ev => {
+    const cs = document.getElementById('accCity');
+    const list = CITIES_UA[ev.target.value] || [];
+    cs.innerHTML = list.length
+      ? '<option value="">— оберіть місто —</option>' + list.map(ct => `<option>${ct}</option>`).join('')
+      : '<option value="">— спочатку оберіть область —</option>';
+    cs.disabled = !list.length;
+  });
   document.getElementById('accPhotoFile').onchange = async e => {
     const f = e.target.files[0];
     e.target.value = '';

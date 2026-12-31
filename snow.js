@@ -55,6 +55,10 @@
 
   let last = performance.now(), acc = 0, joked = false;
   function frame(now) {
+    if (document.body && document.body.classList.contains('sand')) {   // у пустелі снігу не буває
+      cv.style.display = 'none'; requestAnimationFrame(frame); return;
+    }
+    cv.style.display = '';
     const dt = Math.min(50, now - last); last = now;
 
     /* плавно доганяємо цільову висоту замету */

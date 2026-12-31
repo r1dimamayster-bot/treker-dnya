@@ -3065,3 +3065,52 @@ body.sand .sheet button:is(:hover,.active){background:#e7d7ae;color:#171c12}
 body.sand .more-row{background:#f3ead3;color:#2e2718;border-color:#dbcaa7}
 body.sand .more-row:hover{background:#efe0ba}
 .sheet form button:is(:hover,.active){background:var(--panel);color:inherit}
+
+
+/* ---------- v344: візард — поля не вилазять за межі ---------- */
+#modal .wiz-step input, #modal .wiz-step select, #modal .wiz-step textarea {
+  width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;
+}
+#modal .wiz-step .f-2col > * { min-width: 0; }
+#modal input[type="time"]#fTime { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
+
+/* ---------- v344: комірки продуктивності — однаковий розмір ---------- */
+.card-prod .stat-row { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; width: 100%; }
+.card-prod .s-item { display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 64px; padding: 6px 4px; box-sizing: border-box; text-align: center; }
+.card-prod .s-num { min-height: 22px; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+.card-prod .s-cap { font-size: 10.5px; line-height: 1.25; min-height: 26px; display: flex; align-items: flex-start; justify-content: center; }
+@media (max-width: 760px) {
+  .card-prod .stat-row { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .card-prod .s-item { min-height: 58px; }
+}
+
+/* ---------- v344: мрія з фото — читабельність ---------- */
+.photo-veil { opacity: .88; }
+.dream-card.has-photo:hover .photo-veil { opacity: .62; }
+.dream-card.has-photo .dream-name, .dream-card.has-photo .dream-price,
+.dream-card.has-photo .dream-saved, .dream-card.has-photo .dream-bar-txt,
+.dream-card.has-photo .dream-note, .dream-card.has-photo .dream-cat {
+  text-shadow: 0 1px 4px var(--card), 0 0 2px var(--card);
+}
+.dream-card.has-photo .dream-bar { box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
+
+
+/* ---------- v344: цитати — зрозумілий розділ ---------- */
+.qt-addbox { background: rgba(124,156,42,.07); border: 1.5px dashed rgba(124,156,42,.4);
+  border-radius: 14px; padding: 12px; margin-bottom: 14px; }
+body.dark .qt-addbox { background: rgba(213,242,78,.05); border-color: rgba(213,242,78,.3); }
+.qt-addbox-h { font-size: 12.5px; font-weight: 700; color: #6b8b23; margin-bottom: 8px; }
+body.dark .qt-addbox-h { color: #c8e065; }
+.qt-ta { width: 100%; box-sizing: border-box; resize: vertical; font: inherit; font-size: 14px;
+  line-height: 1.45; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); }
+.qt-addrow { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+.qt-listhead { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+.qt-mng { display: flex; gap: 8px; justify-content: flex-end; }
+.qt-mng .btn { font-size: 11.5px; opacity: .85; }
+.qt-search { width: 100%; box-sizing: border-box; }
+
+
+/* ---------- v344: середній % у міні-картці ---------- */
+.shc-avg { font-size: 12px; color: rgba(255,255,255,.85); margin: 2px 0 8px; }
+.shc-avg b { color: #d5f24e; font-size: 14px; }
