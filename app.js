@@ -965,7 +965,7 @@ function vToday() {
         ${ringSVG(sc.pct)}
         <div class="stat-row">
           <div class="s-item"><div class="s-num">${sc.done} / ${sc.n}</div><div class="s-cap">завдань виконано</div></div>
-          <div class="s-item"><div class="s-num">${sc.got} / ${sc.tot}</div><div class="s-cap">балів зібрано</div></div>
+          <div class="s-item"><div class="s-num">${Math.round(sc.got)} / ${Math.round(sc.tot)}</div><div class="s-cap">балів зібрано</div></div>
           <div class="s-item"><div class="s-num">${(() => { const si = (typeof streakInfo === 'function') ? streakInfo() : { n: streakDays(), shields: 0 };
             return `${si.n}${si.shields ? ` <i class="sh-n" title="щит серії: прощає провалений день — 1 за кожні 7 днів серії">🛡${si.shields}</i>` : ''}`; })()}</div><div class="s-cap">днів поспіль ≥ 80%</div></div>
           <div class="s-item"><div class="s-num">${estTot ? fmtDur(estTot) : '—'}</div><div class="s-cap">план дня, хв</div></div>
@@ -1529,14 +1529,11 @@ function vStats() {
   }).filter(Boolean).sort((a, b) => b.pct - a.pct);
 
   const taskRows = perTask.map(({ t, sched, done, fail, pct }) =>
-    `<tr>
-      <td class="task-name"><span class="nm-click" data-action="tchart" data-id="${t.id}" title="графік за весь час">${esc(t.name)}</span>${dreamOfTask(t.id) ? ' <i class="dl-chip" title="пов\'язано з мрією">🔗</i>' : ''}</td>
-      <td><span class="cat-chip" style="${catStyle(t.cat)}">${CATS[t.cat]?.n || ''}</span></td>
-      <td class="muted">${done} / ${sched}</td>
-      <td>${fail ? `<span style="color:#b04030;font-weight:600">${fail} ✕</span>` : '<span class="muted">—</span>'}</td>
-      <td><div class="bar"><i style="width:${Math.min(100, Math.max(0, pct))}%"></i></div></td>
-      <td><b>${pct}%</b></td>
-    </tr>`).join('');
+    `<div class="eff-row">
+      <div class="eff-top"><span class="nm-click eff-name" data-action="tchart" data-id="${t.id}" title="графік за весь час">${esc(t.name)}</span>${dreamOfTask(t.id) ? ' <i class="dl-chip" title="пов\'язано з мрією">🔗</i>' : ''}<b class="eff-pct">${pct}%</b></div>
+      <div class="bar eff-bar"><i style="width:${Math.min(100, Math.max(0, pct))}%"></i></div>
+      <div class="eff-meta"><span class="cat-chip" style="${catStyle(t.cat)}">${CATS[t.cat]?.n || ''}</span><span class="muted">виконано ${done}/${sched}</span>${fail ? `<span class="eff-fail">${fail} ✕</span>` : ''}</div>
+    </div>`).join('');
 
   return `
   <section class="grid-2" style="grid-template-columns:1.6fr 1fr">
@@ -1585,10 +1582,7 @@ function vStats() {
     <div class="cat-rows">${catRows}</div></section>` : ''}
   <section class="card eff-card" style="margin-top:18px">
     <div class="card-head" data-action="eff-toggle" style="cursor:pointer"><h3>Ефективність по завданнях ${effTableOpen ? '▾' : '▸'}</h3><span class="muted">${{ week: 'цей тиждень', month: 'останні 30 днів', all: 'весь час' }[S.ui.range]} · день ${score(ds0).pct}%${typeof monthScore === 'function' ? ` · місяць ${Math.round(monthScore(new Date().getFullYear(), new Date().getMonth()))}%` : ''} · досягнень ${typeof G === 'function' ? Object.keys(G().ach).length : '—'}/${typeof ACHS !== 'undefined' ? ACHS.length : '—'}</span></div>
-    ${effTableOpen ? `<table class="task-table">
-      <thead><tr><th>Завдання</th><th>Категорія</th><th>Виконано</th><th>Провали</th><th></th><th></th></tr></thead>
-      <tbody>${taskRows || '<tr><td colspan="6" class="muted">Немає даних</td></tr>'}</tbody>
-    </table>` : ''}
+    ${effTableOpen ? `<div class="eff-list">${taskRows || '<div class="muted" style="padding:8px 0">Немає даних</div>'}</div>` : ''}
   </section>`;
 }
 
@@ -4325,6 +4319,24 @@ function demoAnim() {
 }
 
 /* ================= події ================= */
+/* миттєве перемикання розділів навпанелі по pointerdown — синтезований click на тачі
+   іноді «з'їдається» першим дотиком, тож не чекаємо його */
+let _navPdTs = 0;
+document.addEventListener('pointerdown', e => {
+  const pill = e.target.closest('#mainNav [data-action="tab"]');
+  if (!pill || !e.isPrimary) return;
+  const id = pill.dataset.tab;
+  if (typeof S === 'undefined' || !S.ui || S.ui.tab === id) return;
+  _navPdTs = Date.now();
+  S.ui.tab = id;
+  if (S.ui.tab === 'misc') S.ui.miscSec = 'home';
+  if (S.ui.tab === 'today') S.ui.dayOffset = 0;
+  try { const st = (G().stat = G().stat || {}); st.tabs = st.tabs || {}; st.tabs[id] = 1; } catch {}
+  if (!PANEL && !hasPy()) history.replaceState(null, '', '#' + S.ui.tab);
+  render();
+  window.scrollTo(0, 0);
+});
+
 document.addEventListener('click', async e => {
   const dEl = e.target.closest('[data-dlg]');           // програмний діалог: ok → значення/true, скасувати → null
   if (dEl) { const inp = document.getElementById('dlgIn');
@@ -4338,6 +4350,7 @@ document.addEventListener('click', async e => {
   }
   const a = el.dataset.action;
   if (a === 'more') return document.getElementById('moreDialog').showModal();
+  if (a === 'whats-new') { document.getElementById('moreDialog').close(); if (window.openUpdates) openUpdates(); return; }
   if (el.closest('#moreDialog')) document.getElementById('moreDialog').close();
   // статистика використання для досягнень
   try {
@@ -4351,6 +4364,7 @@ document.addEventListener('click', async e => {
   } catch {}
   if (a && a.startsWith('q-')) { if (typeof qAct === 'function') qAct(a, el); return; }
   if (a === 'tab') {
+    if (S.ui.tab === el.dataset.tab && Date.now() - _navPdTs < 500) return;   // уже перемкнено pointerdown'ом
     S.ui.tab = el.dataset.tab;
     if (S.ui.tab === 'misc') S.ui.miscSec = 'home';
     if (S.ui.tab === 'today') S.ui.dayOffset = 0;

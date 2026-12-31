@@ -3023,3 +3023,45 @@ body.dark .wiz-dots i{background:#39422c}
 body.dark .wiz-dots i.on{background:#9dc23e}
 #fName.shake{animation:shk .4s;border-color:#c0392b !important}
 @keyframes shk{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* ---- v343: компактні плитки продуктивності — числа не переносяться і не вилазять ---- */
+.grid-today .card-prod .stat-row .s-item .s-num{font-size:15px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.grid-today .card-prod .stat-row .s-item{overflow:hidden;padding:10px 6px}
+
+/* ---- v343: ефективність по завданнях — рядки замість таблиці ---- */
+.eff-list{display:flex;flex-direction:column;margin-top:6px}
+.eff-row{padding:10px 2px;border-bottom:1px solid rgba(120,125,110,.14)}
+.eff-row:last-child{border-bottom:none}
+.eff-top{display:flex;align-items:baseline;gap:6px;min-width:0}
+.eff-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:600}
+.eff-pct{flex:none;font-size:14px;font-variant-numeric:tabular-nums}
+.eff-bar{margin:6px 0 5px}
+.eff-meta{display:flex;align-items:center;gap:10px;font-size:11.5px;flex-wrap:wrap}
+.eff-fail{color:#b04030;font-weight:600}
+
+/* ---- v343: візард — поля не ширші за модалку ---- */
+.wiz-step input[type="text"],.wiz-step input[type="time"],.wiz-step input[type="date"],.wiz-step select{width:100%;max-width:100%;box-sizing:border-box;min-width:0}
+.wiz-step .f-row{min-width:0}
+
+/* ---- v343: картка мрії — рівні ряди й однакові кнопки ---- */
+.dream-card{gap:12px}
+.dream-fund{display:flex;flex-direction:column;gap:8px}
+.dream-fund .bar{min-width:0;width:100%}
+.dream-price{font-size:13.5px;display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}
+.dream-price b{font-size:16px;font-variant-numeric:tabular-nums}
+.dream-saved{display:flex;align-items:center;gap:8px}
+.dream-saved input.metric-in{width:84px;padding:7px 10px;text-align:right;box-sizing:border-box}
+.dream-foot{gap:10px;flex-wrap:wrap}
+.dream-acts{display:flex;align-items:center;gap:7px;margin-left:auto}
+.dream-acts .btn.ghost.sm{width:36px;height:36px;padding:0;display:inline-grid;place-items:center;border-radius:50%;font-size:14px;box-sizing:border-box}
+.dream-acts .check{width:36px;height:36px;display:inline-grid;place-items:center;border-radius:50%;font-size:15px}
+body.dark .dream-saved input.metric-in{background:#2c343c;color:var(--ink)}
+
+/* ---- v343: пісочна тема — читабельність ---- */
+body.sand .day-chip input:checked + span{background:var(--dark);color:#fff8e8;border-color:var(--dark)}
+body.sand .sheet{background:#f7efdf;color:#2e2718;backdrop-filter:none;-webkit-backdrop-filter:none;border-color:#d9c9a8}
+body.sand .sheet button{background:#efe3c8;color:#2e2718}
+body.sand .sheet button:is(:hover,.active){background:#e7d7ae;color:#171c12}
+body.sand .more-row{background:#f3ead3;color:#2e2718;border-color:#dbcaa7}
+body.sand .more-row:hover{background:#efe0ba}
+.sheet form button:is(:hover,.active){background:var(--panel);color:inherit}

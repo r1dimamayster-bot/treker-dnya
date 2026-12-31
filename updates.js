@@ -60,7 +60,7 @@ function bgCompareHTML() {
   width:34px;height:34px;border-radius:50%;font-size:14px;cursor:pointer;transition:background .2s}
 .upd-close:hover{background:rgba(255,255,255,.16)}
 .upd-list{flex:1;overflow-y:auto;padding:8px 24px 26px;scrollbar-width:thin}
-.upd-item{display:flex;padding:18px 0;border-bottom:1px solid rgba(255,255,255,.06);
+.upd-item{display:flex;gap:15px;align-items:flex-start;padding:20px 4px;border-bottom:1px solid rgba(255,255,255,.06);
   opacity:0;transform:translateY(12px);transition:opacity .35s,transform .35s}
 .upd-item.vis{opacity:1;transform:none}
 .upd-item:last-child{border-bottom:none}
@@ -86,7 +86,10 @@ function bgCompareHTML() {
   box-shadow:0 30px 90px rgba(0,0,0,.7);animation:updIn .3s cubic-bezier(.2,1.1,.3,1)}
 .uc-photo{background-size:cover;background-position:center;border-radius:12px;height:80px}
 /* дорожня карта */
-.upd-roadmap{margin-top:22px;padding-top:8px;border-top:2px solid rgba(200,227,90,.25)}
+.upd-roadmap{margin-top:26px;padding-top:20px;border-top:2px solid rgba(200,227,90,.25)}
+.upd-rm{padding:18px 4px}
+.upd-rm h4{margin-top:2px}
+.upd-rm .upd-ico{margin-top:2px}
 .upd-rm-h{font-size:19px;font-weight:800;color:#f2f6ea;padding:14px 0 2px}
 .upd-rm-sub{font-size:12.5px;color:#8a9578;margin:0 0 4px}
 .upd-rm .upd-ico{background:linear-gradient(145deg,rgba(120,150,220,.16),rgba(120,150,220,.04));border-color:rgba(120,150,220,.3)}
@@ -132,6 +135,8 @@ function bgCompareHTML() {
       setTimeout(() => el.classList.add('vis'), 80 + i * 60));
   };
   const close = () => bd.classList.remove('open');
+  window.openUpdates = open;
+  if (window.UPD_NO_BTN) btn.style.display = 'none';
   btn.addEventListener('click', open);
   bd.addEventListener('click', e => { if (e.target === bd || e.target.closest('.upd-close')) close(); });
   const zoom = document.createElement('div');
