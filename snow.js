@@ -20,8 +20,17 @@
   const flakes = [];
   const t0 = Date.now();
 
-  /* хвилястість поверхні замету — випадкові множники на стовпчик */
-  const bumpy = new Array(COLS).fill(0).map(() => .78 + Math.random() * .22);
+  /* хвилястість поверхні замету — плавні довгі хвилі (синуси з випадковими фазами),
+     а не випадковий шум: інакше виходили гострі зубці замість м'яких заметів */
+  const _ph1 = Math.random() * 7, _ph2 = Math.random() * 7, _ph3 = Math.random() * 7;
+  const _k1 = 1.5 + Math.random(), _k2 = 3 + Math.random() * 2, _k3 = 6 + Math.random() * 3;
+  const bumpy = new Array(COLS).fill(0).map((_, i) => {
+    const t = i / (COLS - 1) * Math.PI * 2;
+    return .82
+      + .11 * Math.sin(t * _k1 + _ph1)
+      + .05 * Math.sin(t * _k2 + _ph2)
+      + .02 * Math.sin(t * _k3 + _ph3);
+  });
 
   function resize() {
     DPR = Math.min(2, window.devicePixelRatio || 1);
