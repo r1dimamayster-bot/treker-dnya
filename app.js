@@ -2444,6 +2444,7 @@ function openRankChart() {
   rkBox.addEventListener('wheel', e => {                    // колесо миші гортaє роки вліво/вправо
     if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { rkBox.scrollLeft += e.deltaY; e.preventDefault(); }
   }, { passive: false });
+  setTimeout(() => { rkBox.scrollLeft = rkBox.scrollWidth; }, 30);   // одразу показуємо поточну позицію, а не січень
   const step = () => Math.max(300, rkBox.clientWidth * 0.7);
   m.querySelector('#rkPrev').onclick = () => rkBox.scrollBy({ left: -step(), behavior: 'smooth' });
   m.querySelector('#rkNext').onclick = () => rkBox.scrollBy({ left: step(), behavior: 'smooth' });
@@ -2562,9 +2563,7 @@ async function accSharePng() {
     g.addColorStop(0, '#3c4a38'); g.addColorStop(.5, '#232b20'); g.addColorStop(1, '#151b13');
     x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
   }
-  const rg = x.createRadialGradient(540, 640, 60, 540, 640, 800);
-  rg.addColorStop(0, 'rgba(213,242,78,.22)'); rg.addColorStop(1, 'rgba(213,242,78,0)');
-  x.fillStyle = rg; x.fillRect(0, 0, 1080, 1920);
+
   // смужки текстури
   x.strokeStyle = 'rgba(255,255,255,.03)'; x.lineWidth = 2;
   for (let i = 0; i < 1080; i += 32) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 1920); x.stroke(); }
@@ -2584,12 +2583,7 @@ async function accSharePng() {
   }
   x.restore();
   x.beginPath(); x.arc(cx, cy, r + 6, 0, 7); x.lineWidth = 10; x.strokeStyle = '#d5f24e'; x.stroke();
-  // ім'я, звання
-  x.textAlign = 'center';
-  x.fillStyle = '#eef3e6'; x.font = '800 92px system-ui, sans-serif';
-  x.fillText(p.name || 'Мій акаунт', 540, 950);
-  const sd = accShareData();
-  let rankY = 1030;
+  // інсигнія звання — у правому нижньому кутку кола фото
   if (rk) {
     const svg = accInsigniaSvg(rk.idx, 70, 96);
     if (svg) {
@@ -2599,27 +2593,35 @@ async function accSharePng() {
           i2.onload = () => res(i2); i2.onerror = rej;
           i2.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
         });
-        x.drawImage(im, 540 - 46 - 170, rankY - 56, 92, 126);
+        x.drawImage(im, cx + r - 46, cy + r - 40, 92, 126);
       } catch {}
     }
-    x.fillStyle = rcol; x.font = '800 68px system-ui, sans-serif';
-    x.fillText((typeof rankOf === 'function' ? rankOf(rk.idx) : '').toUpperCase(), svg ? 540 + 60 : 540, rankY + 12);
   }
+  // підпис: спочатку звання, потім ім'я — «Солдат Дмитро»
+  x.textAlign = 'center';
+  const sd = accShareData();
+  let rankY = 980;
+  if (rk) {
+    x.fillStyle = rcol; x.font = '800 60px system-ui, sans-serif';
+    x.fillText((typeof rankOf === 'function' ? rankOf(rk.idx) : '').toUpperCase(), 540, rankY);
+  }
+  x.fillStyle = '#eef3e6'; x.font = '800 84px system-ui, sans-serif';
+  x.fillText(p.name || 'Мій акаунт', 540, rankY + 96);
   if (sd.lv) {
     x.fillStyle = '#d5f24e'; x.font = '700 34px system-ui, sans-serif';
-    x.fillText('РІВЕНЬ ' + sd.lv, 540, rankY + 58);
+    x.fillText('РІВЕНЬ ' + sd.lv, 540, rankY + 150);
   }
   // середній відсоток усіх днів — ключова метрика (майбутній рейтинг будуватиметься на ній)
   const cg = (typeof computeGame === 'function') ? computeGame() : {};
   const avgP = cg.avgPct || 0;
   x.fillStyle = 'rgba(213,242,78,.12)';
-  x.beginPath(); x.roundRect(140, 1150, 800, 74, 22); x.fill();
+  x.beginPath(); x.roundRect(140, 1200, 800, 74, 22); x.fill();
   x.fillStyle = '#d5f24e'; x.font = '800 40px system-ui, sans-serif';
-  x.fillText('СЕРЕДНІЙ РЕЗУЛЬТАТ: ' + avgP + '%', 540, 1200);
+  x.fillText('СЕРЕДНІЙ РЕЗУЛЬТАТ: ' + avgP + '%', 540, 1250);
   // статистика — 2×2
   const stats = [[n, 'днів історії'], [done, 'завдань виконано'], [si.n, 'днів серії ≥80%'], [sd.achN, 'нагород']];
   stats.forEach(([v, l], i) => {
-    const bx = 170 + (i % 2) * 380, by = 1270 + Math.floor(i / 2) * 210;
+    const bx = 170 + (i % 2) * 380, by = 1320 + Math.floor(i / 2) * 200;
     x.fillStyle = 'rgba(255,255,255,.07)';
     x.beginPath(); x.roundRect(bx, by, 340, 190, 28); x.fill();
     x.fillStyle = '#d5f24e'; x.font = '800 76px system-ui, sans-serif';
@@ -2746,7 +2748,7 @@ function openAccEdit() {
     <div class="acc-block">
       <div class="acc-bh">❄️ Сніг</div>
       <div class="acc-mng" style="margin-top:8px">
-        <button class="btn ghost sm${localStorage.getItem('tdSnowOff') === '1' ? '' : ' acc-theme-on'}" data-action="snow-toggle">${localStorage.getItem('tdSnowOff') === '1' ? 'вимкнено' : 'увімкнено ✓'}</button>
+        <button class="btn ghost sm${localStorage.getItem('tdSnowOn') === '1' ? ' acc-theme-on' : ''}" data-action="snow-toggle">${localStorage.getItem('tdSnowOn') === '1' ? 'увімкнено ✓' : 'вимкнено'}</button>
       </div>
       <div class="muted" style="font-size:11.5px;margin-top:6px">жартівлива фіча: у нас сніг іде, навіть коли надворі його немає. Чим довше сидиш у програмі — тим більше насипає</div>
     </div>
@@ -4806,17 +4808,17 @@ document.addEventListener('click', async e => {
   }
   else if (a === 'acc-exit-site') { if (_saveTimer) _saveNow(); if (!localSaveFailed) location.href = 'index.html'; }
   else if (a === 'snow-toggle') {
-    const off = localStorage.getItem('tdSnowOff') === '1';
-    if (off) {
-      localStorage.removeItem('tdSnowOff');
-      save();
-      location.reload();
+    const on = localStorage.getItem('tdSnowOn') === '1';
+    if (on) {
+      localStorage.removeItem('tdSnowOn');
+      const cvv = document.getElementById('snowCv');
+      if (cvv) cvv.remove();
+      openAccEdit();
       return;
     }
-    localStorage.setItem('tdSnowOff', '1');
-    const cvv = document.getElementById('snowCv');
-    if (cvv) cvv.remove();
-    openAccEdit();
+    localStorage.setItem('tdSnowOn', '1');
+    save();
+    location.reload();   // сніг ініціалізується на старті — потрібне перезавантаження
   }
   else if (a === 'qnotif-toggle') {
     const qn = (S.game.qNotif = S.game.qNotif || { time: '09:00' });
@@ -5863,22 +5865,27 @@ let accNewPhoto = null, accPackGet = null;
 function showAccNew() {
   document.getElementById('accBox').innerHTML = `<h2>Новий акаунт</h2>
     <div id="createError" role="alert" class="acc-err"></div>
+    <div class="acc-sec-h">👤 Хто ти</div>
     <div class="f-row"><label>Ім'я</label><input type="text" id="accName" class="acc-in" placeholder="напр. Дмитро" maxlength="30"></div>
     <div class="f-row"><label>День народження</label><input type="date" id="accBday" class="acc-in"></div>
-    <div class="f-row"><label>Область (не обов'язково)</label><select id="accRegion" class="acc-in">
+    <div class="acc-sec-h">📍 Звідки ти</div>
+    <div class="f-row"><label>Область</label><select id="accRegion" class="acc-in">
       <option value="">— не вказувати —</option>
       ${['Вінницька','Волинська','Дніпропетровська','Донецька','Житомирська','Закарпатська','Запорізька','Івано-Франківська','Київська','Кіровоградська','Луганська','Львівська','Миколаївська','Одеська','Полтавська','Рівненська','Сумська','Тернопільська','Харківська','Херсонська','Хмельницька','Черкаська','Чернівецька','Чернігівська','АР Крим','м. Київ'].map(r => `<option>${r}</option>`).join('')}
     </select></div>
-    <div class="f-row"><label>Місто (не обов'язково)</label><select id="accCity" class="acc-in" disabled>
+    <div class="f-row"><label>Місто</label><select id="accCity" class="acc-in" disabled>
       <option value="">— спочатку оберіть область —</option>
     </select></div>
-    <div class="f-row"><label>Фото (не обов'язково)</label>
+    <div class="acc-sec-h">🖼 Фото</div>
+    <div class="f-row"><label>Фото профілю</label>
       <div style="display:flex;gap:10px;align-items:center">
         <span class="acc-ph sm" id="accPhotoPrev">${accNewPhoto ? `<img src="${accNewPhoto}">` : '🧍'}</span>
         <button class="btn ghost sm" data-action="acc-photo">Обрати фото</button>
         <input type="file" id="accPhotoFile" accept="image/*" hidden></div></div>
-    <div class="f-row"><label>Локальний пароль (необов’язково)</label><input type="password" id="accP1" class="acc-in" placeholder="Щонайменше 12 символів" autocomplete="new-password"></div>
+    <div class="acc-sec-h">🔒 Безпека — не обов'язково</div>
+    <div class="f-row"><label>Локальний пароль</label><input type="password" id="accP1" class="acc-in" placeholder="Щонайменше 12 символів" autocomplete="new-password"></div>
     <div class="f-row"><label>Повтори пароль</label><input type="password" id="accP2" class="acc-in" placeholder="ще раз" autocomplete="new-password"></div>
+    <div class="acc-sec-h">🚀 Старт</div>
     <div class="f-row"><label>Стартовий набір завдань</label>
       <div class="pack-grid" id="accPackGrid"></div></div>
     <div class="modal-actions"><button class="btn ghost" data-action="acc-list">← назад</button>

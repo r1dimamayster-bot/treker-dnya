@@ -179,7 +179,16 @@ function _rankInfoCalc(y = new Date().getFullYear(), cm = new Date().getMonth())
   let idx = meC, cur = 0;
   if (isCur) {
     cur = monthScore(y, cm);
-    const pot = cur >= 150 ? 3 : cur >= 130 ? 2 : cur >= 90 ? 1.5 : cur >= 50 ? 1 : cur / 50;  // незакритий — частково
+    const pot0 = cur >= 150 ? 3 : cur >= 130 ? 2 : cur >= 90 ? 1.5 : cur >= 50 ? 1 : cur / 50;  // незакритий — частково
+    // звання — це місяці служби: незакритий місяць дає лише пропорційну частину
+    // за фактично прослуженими днями цього місяця — інакше новачок із кількома
+    // ідеальними днями миттєво стрибав у сержанти
+    const dim = new Date(y, cm + 1, 0).getDate();
+    const mStart = new Date(y, cm, 1);
+    const gs = new Date(gameStart() + 'T12:00:00');
+    const servedFrom = mStart > gs ? mStart : gs;
+    const servedDays = Math.max(1, Math.round((new Date() - servedFrom) / 86400000) + 1);
+    const pot = pot0 * Math.min(1, servedDays / dim);
     idx = Math.min(56, Math.floor(me + pot));
   }
   // військове звання не відбирають: раз зароблене звання-досягнення — постійна підлога рангу,
@@ -1222,10 +1231,10 @@ function vHero() {
         <div class="g-hero-mid">
           <input class="g-name" id="gName" value="${esc(g_.name || '')}" placeholder="ім'я героя" maxlength="24">
           <div class="g-rank" style="color:${rc}">${rankOf(rk.idx)}${rk.idx < 21 ? ` · наступне: «${rankOf(rk.ladderNext)}»` : ''}</div>
-          <div class="g-xpbar"><i style="width:${rk.ladderNeed ? Math.min(100, rk.cur / rk.ladderNeed * 100) : 100}%"></i>
-            <span>${rk.ladderNeed
+          <div class="g-xpbar"><i style="width:${rk.ladderNeed ? Math.min(100, rk.cur / rk.ladderNeed * 100) : 100}%"></i></div>
+          <div class="g-xpcap">${rk.ladderNeed
               ? `${rk.cur}% / ${rk.ladderNeed}% місяця до «${rankOf(rk.ladderNext)}»`
-              : `${rk.cur}% · кап місяця · далі місяць ≥${rk.nextNeed}% → «${rankOf(rk.nextCap)}»`}</span></div>
+              : `${rk.cur}% · кап місяця · далі місяць ≥${rk.nextNeed}% → «${rankOf(rk.nextCap)}»`}</div>
 
         </div>
         <div class="g-hero-stats">
@@ -1565,9 +1574,13 @@ document.addEventListener('change', e => {
   if (e.target.id === 'gName') { G().name = e.target.value.trim(); syncAccProfile(); save(); }
   if (e.target.id === 'gPhotoFile' && e.target.files[0]) {
     const f = e.target.files[0];
-    const r = new FileReader();
-    r.onload = async () => {
-      const dataUrl = r.result, b64 = dataUrl.split(',')[1];
+    e.target.value = '';
+    (async () => {
+      // ОБОВ'ЯЗКОВО стискаємо через кроппер: сире base64 фото з телефона (3-8 МБ)
+      // миттєво переповнює квоту сховища — звідси помилка «не вдалося зберегти зміни»
+      const dataUrl = (typeof openAvatarCropper === 'function') ? await openAvatarCropper(f) : null;
+      if (!dataUrl) return;
+      const b64 = dataUrl.split(',')[1];
       let att = null;
       if (hasPy()) { try { att = await window.pywebview.api.save_attach(f.name, b64); } catch {} }
       const old = G().photo;
@@ -1577,9 +1590,7 @@ document.addEventListener('change', e => {
       G().photo = att ? 'attachments/' + att.file : dataUrl;
       syncAccProfile(); save(); render();
       gToast('📷', 'Фото героя оновлено', 'Виглядаєш на всі 100!');
-    };
-    r.readAsDataURL(f);
-    e.target.value = '';
+    })();
   }
 });
 document.addEventListener('keydown', e => {

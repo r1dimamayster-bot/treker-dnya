@@ -4,7 +4,7 @@
    а замет унизу росте ВІД ЧАСУ: за ~годину сесії екран замітає повністю.
    Закрив і відкрив застосунок — і сніг розтанув. Вимикається в налаштуваннях. */
 (function snowInit() {
-  if (localStorage.getItem('tdSnowOff') === '1') return;
+  if (localStorage.getItem('tdSnowOn') !== '1') return;   // сніг — лише коли користувач сам увімкнув
 
   const cv = document.createElement('canvas');
   cv.id = 'snowCv';
